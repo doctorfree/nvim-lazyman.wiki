@@ -1,29 +1,17 @@
-# Introduction to the Lazyman Neovim configuration
+# Lazyman Neovim Configuration
 
-**[Note:]** this is a placeholder document, not yet accurate. Please come back later!
+The `nvim-lazyman` Neovim configuration is a synthesis of the best features
+from LazyVim, AstroNvim, the Allaman config, and several others combined
+with some features from my `vim-plug` based Vim configuration.
 
-<details>
-<summary>Leader Key Clusters via which-key</summary>
+One of the features of the `nvim-lazyman` Neovim configuration is the
+`lua/configuration.lua` configuration file which allows the user to
+enable or disable a variety of features. For example, this file controls
+which dashboard is used, whether Noice is enabled, which session manager
+is used, which theme is used, and much more.
 
-![](./screenshots/which-key.png)
-
-See `./lua/plugins/which-key.lua` for details.
-
-</details>
-
-<details>
-<summary>Go development</summary>
-
-![](./screenshots/go-dev.png)
-
-</details>
-
-<details>
-<summary>Debugging via DAP</summary>
-
-![](./screenshots/dap.png)
-
-</details>
+This document will attempt to describe the features, options, plugin
+configurations, and key bindings of the `nvim-lazyman` Neovim configuration.
 
 ## Features
 
@@ -31,14 +19,15 @@ See `./lua/plugins/which-key.lua` for details.
 
 - Package management and plugin configuration via [lazy.nvim](https://github.com/folke/lazy.nvim)
 - Mnemonic keyboard mappings inspired by [Spacemacs](https://www.spacemacs.org/) via [which-key.nvim](https://github.com/folke/which-key.nvim); no more than three keystrokes for each keybinding
-- Complete transformation via [noice.nvim](https://github.com/folke/noice.nvim)
-- Fully featured status line via [mini.nvim](https://github.com/echasnovski/mini.nvim)
+- Complete UI transformation via [noice.nvim](https://github.com/folke/noice.nvim)
+- Fully featured status line via [lualine](https://github.com/nvim-lualine/lualine.nvim) and [tabline](https://github.com/kdheepak/tabline.nvim)
 - Terminal integration via [nvim-toggleterm.lua](https://github.com/akinsho/nvim-toggleterm.lua)
 - Fancy notifications via [nvim-notify](https://github.com/rcarriga/nvim-notify)
-- Better writing with [ltex-ls](https://valentjn.github.io/ltex/index.html)
+- Code diagnostics via [LSP](https://github.com/neovim/nvim-lspconfig)
 - Dashboard via [alpha.nvim](https://github.com/goolord/alpha-nvim) with recent files and quick links
-- Multiple preconfigured themes like [catppuccin](https://github.com/catppuccin/nvim), [tokyonight](https://github.com/folke/tokyonight.nvim), [nightfox](https://github.com/EdenEast/nightfox.nvim), and more
-- Fast startup < 150 ms 🚀
+- Multiple preconfigured themes: [catppuccin](https://github.com/catppuccin/nvim), [tokyonight](https://github.com/folke/tokyonight.nvim), [nightfox](https://github.com/EdenEast/nightfox.nvim), [tundra](https://github.com/sam4llis/nvim-tundra), [monokai-pro](https://github.com/loctvl842/monokai-pro.nvim), [kanagawa](https://github.com/rebelot/kanagawa.nvim), [onedarkpro](https://github.com/olimorris/onedarkpro.nvim), and [everforest](https://github.com/neanias/everforest-nvim)
+- Approximately 90 plugins
+- Fast startup < 70 ms 🚀
 
 ### Navigation 🧭
 
@@ -62,21 +51,44 @@ See `./lua/plugins/which-key.lua` for details.
 - Snippets provided by [Luasnip](https://github.com/L3MON4D3/LuaSnip) and [friendly snippets](https://github.com/rafamadriz/friendly-snippets) with autocompletion
 - Schema integration via LSPs for Kubernetes, package.json, GitHub workflows, gitlab-ci.yml, kustomization.yaml, and more
 
-## Try out
+<details>
+<summary>Go development</summary>
+
+![](./screenshots/go-dev.png)
+
+</details>
+
+<details>
+<summary>Debugging via DAP</summary>
+
+![](./screenshots/dap.png)
+
+</details>
+
+## Key bindings
+
+<details>
+<summary>Leader Key Clusters via which-key</summary>
+
+![](./screenshots/which-key.png)
+
+See `./lua/plugins/which-key.lua` for details.
+
+</details>
+
+## Docker
 
 If you have [Docker](https://www.docker.com/) on your system you can try out this config via the provided `Dockerfile`
 
-💡 Due to installing required tools like LSPs, CLI apps, etc. the image is approximately 3 GB large
-
 ### Build the image
 
-There are some issues with building a multi architecture Docker image via GitHub Action. Until I sorted that out, you can build the Docker image locally on your own
+You can build the Docker image locally on your own:
 
 ```sh
 docker build -t nvim .
 ```
 
-### Just start nvim
+### Start neovim
 
 ```sh
 docker run --name nvim --rm -it nvim

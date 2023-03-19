@@ -1,11 +1,3 @@
----
-title: LAZYMAN
-section: 1
-header: User Manual
-footer: lazyman 1.0.1
-date: March 13, 2023
----
-
 ## NAME
 
 lazyman - install, initialize, and manage multiple Neovim configurations
