@@ -1,4 +1,12 @@
-## The nvims shell function
+<h1 align="center">Neovim Configuration Fuzzy Selector</h1>
+
+<div align="center">
+<p float="left">
+  <img src="https://raw.githubusercontent.com/wiki/doctorfree/nvim-lazyman/screenshots/nvims.png" style="width:250px;height:400px;">
+  <img src="https://raw.githubusercontent.com/wiki/doctorfree/nvim-lazyman/screenshots/nvims2.png" style="width:250px;height:400px;">
+</p>
+
+</div>
 
 The nvims Neovim configuration fuzzy selector:
 <p float="left">
