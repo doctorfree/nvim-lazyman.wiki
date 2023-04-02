@@ -10,6 +10,7 @@ Neovim configuration.
 - [Lazyman Neovim Configuration](Lazyman-Configuration)
 - [Lazyman Command Man Page](Lazyman-Manual)
 - [Notes](Notes)
+- [Neovim config fuzzy selector](Nvims)
 - [Lazyman Multiple Neovim Configuration Management](Multiple-Neovim) (TBD)
 - [Sample Lazy Profile](Lazy-Profile)
 - [Sample Mason Installed](Mason-Installed)
