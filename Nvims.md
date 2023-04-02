@@ -2,8 +2,8 @@
 
 <div align="center">
 <p float="left">
-  <img src="screenshots/nvims.png" style="width:250px;height:400px;">
-  <img src="screenshots/nvims2.png" style="width:250px;height:400px;">
+  <img src="screenshots/nvims.png" style="width:200px;height:320px;">
+  <img src="screenshots/nvims2.png" style="width:200px;height:320px;">
 </p>
 </div>
 
