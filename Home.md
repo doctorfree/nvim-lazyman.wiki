@@ -11,3 +11,5 @@ Neovim configuration.
 - [Lazyman Command Man Page](Lazyman-Manual)
 - [Notes](Notes)
 - [Lazyman Multiple Neovim Configuration Management](Multiple-Neovim) (TBD)
+- [Sample Lazy Profile](Lazy-Profile)
+- [Sample Mason Installed](Mason-Installed)

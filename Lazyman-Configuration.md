@@ -17,8 +17,7 @@ configurations, and key bindings of the `nvim-lazyman` Neovim configuration.
 
 The primary feature of the `nvim-lazyman` Neovim configuration is the inclusion
 of the `lazyman` command to easily install, initialize, manage, and explore
-multiple Neovim configurations. See the [Usage](#usage) section below for
-details on how to use the `lazyman` command.
+multiple Neovim configurations.
 
 ### General ⚙️
 
