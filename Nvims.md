@@ -2,17 +2,10 @@
 
 <div align="center">
 <p float="left">
-  <img src="https://raw.githubusercontent.com/wiki/doctorfree/nvim-lazyman/screenshots/nvims.png" style="width:250px;height:400px;">
-  <img src="https://raw.githubusercontent.com/wiki/doctorfree/nvim-lazyman/screenshots/nvims2.png" style="width:250px;height:400px;">
-</p>
-
-</div>
-
-The nvims Neovim configuration fuzzy selector:
-<p float="left">
   <img src="screenshots/nvims.png" style="width:250px;height:400px;">
   <img src="screenshots/nvims2.png" style="width:250px;height:400px;">
 </p>
+</div>
 
 The `lazyman` installation and configuration automatically configures
 convenience aliases and an `nvims` shell function for the installed
