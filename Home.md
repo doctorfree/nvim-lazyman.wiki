@@ -1,3 +1,11 @@
+<h1 align="center">Lazyman Neovim Configuration Manager</h1>
+
+<div align="center">
+<p float="left">
+  <img src="screenshots/lazymenu.png" style="width:800px;height:600px;">
+</p>
+</div>
+
 Welcome to the [nvim-lazyman](https://github.com/doctorfree/nvim-lazyman#readme) wiki!
 
 Lazyman provides a `lazyman` command to easily install and initialize several
