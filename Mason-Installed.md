@@ -7,31 +7,20 @@ A sample list of Mason installed packages for `nvim-lazyman`
                 https://github.com/williamboman/mason.nvim
 
   Installed
-    ◍ ansible-language-server
-    ◍ awk-language-server
+    ◍ ruff
+    ◍ pyright
     ◍ bash-language-server
-    ◍ black
-    ◍ cmake-language-server
     ◍ cssmodules-language-server
-    ◍ debugpy
     ◍ dockerfile-language-server
-    ◍ eslint-lsp
-    ◍ eslint_d
-    ◍ google-java-format
-    ◍ jq
     ◍ json-lsp
     ◍ ltex-ls
     ◍ lua-language-server
+    ◍ markdownlint
     ◍ marksman
     ◍ prettier
-    ◍ pyright
-    ◍ rnix-lsp
     ◍ shellcheck
     ◍ shfmt
-    ◍ sql-formatter
-    ◍ sqlls
     ◍ stylua
-    ◍ taplo
     ◍ terraform-ls
     ◍ texlab
     ◍ tflint
@@ -45,6 +34,7 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ ada-language-server
     ◍ alex
     ◍ angular-language-server
+    ◍ ansible-language-server
     ◍ ansible-lint
     ◍ antlers-language-server
     ◍ apex-language-server
@@ -53,10 +43,13 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ astro-language-server
     ◍ autoflake
     ◍ autopep8
+    ◍ awk-language-server
+    ◍ azure-pipelines-language-server
     ◍ bash-debug-adapter
     ◍ beancount-language-server
     ◍ beautysh
     ◍ bicep-lsp
+    ◍ black
     ◍ blackd-client
     ◍ blade-formatter
     ◍ blue
@@ -67,14 +60,17 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ buf
     ◍ buf-language-server
     ◍ buildifier
+    ◍ bzl
     ◍ cbfmt
     ◍ cfn-lint
     ◍ chrome-debug-adapter
     ◍ clang-format
     ◍ clangd
+    ◍ clarinet
     ◍ clarity-lsp
     ◍ clj-kondo
     ◍ clojure-lsp
+    ◍ cmake-language-server
     ◍ cmakelang
     ◍ cmakelint
     ◍ codelldb
@@ -84,6 +80,7 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ commitlint
     ◍ cpplint
     ◍ cpptools
+    ◍ cql-language-server
     ◍ crystalline
     ◍ csharp-language-server
     ◍ csharpier
@@ -94,6 +91,7 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ cuelsp
     ◍ curlylint
     ◍ dart-debug-adapter
+    ◍ debugpy
     ◍ delve
     ◍ deno
     ◍ dhall-lsp
@@ -115,6 +113,8 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ erg-language-server
     ◍ erlang-ls
     ◍ esbonio
+    ◍ eslint-lsp
+    ◍ eslint_d
     ◍ fantomas
     ◍ fennel-language-server
     ◍ firefox-debug-adapter
@@ -126,6 +126,7 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ fourmolu
     ◍ fsautocomplete
     ◍ gersemi
+    ◍ gh
     ◍ gitlint
     ◍ gitui
     ◍ glint
@@ -138,6 +139,7 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ golangci-lint-langserver
     ◍ golines
     ◍ gomodifytags
+    ◍ google-java-format
     ◍ gopls
     ◍ gospel
     ◍ gotests
@@ -157,10 +159,12 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ intelephense
     ◍ isort
     ◍ java-debug-adapter
+    ◍ java-language-server
     ◍ java-test
     ◍ jdtls
     ◍ jedi-language-server
     ◍ joker
+    ◍ jq
     ◍ jq-lsp
     ◍ js-debug-adapter
     ◍ json-to-struct
@@ -177,7 +181,7 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ luacheck
     ◍ luaformatter
     ◍ luau-lsp
-    ◍ markdownlint
+    ◍ markdown-toc
     ◍ metamath-zero-lsp
     ◍ misspell
     ◍ mockdebug
@@ -232,12 +236,12 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ reorder-python-imports
     ◍ rescript-lsp
     ◍ revive
+    ◍ rnix-lsp
     ◍ robotframework-lsp
     ◍ rome
     ◍ rstcheck
     ◍ rubocop
     ◍ ruby-lsp
-    ◍ ruff
     ◍ ruff-lsp
     ◍ rust-analyzer
     ◍ rustfmt
@@ -252,6 +256,7 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ smithy-language-server
     ◍ snakefmt
     ◍ solang
+    ◍ solang-llvm
     ◍ solargraph
     ◍ solhint
     ◍ solidity
@@ -259,7 +264,10 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ sorbet
     ◍ sourcery
     ◍ spectral-language-server
+    ◍ sql-formatter
     ◍ sqlfluff
+    ◍ sqlfmt
+    ◍ sqlls
     ◍ sqls
     ◍ standardrb
     ◍ staticcheck
@@ -268,6 +276,7 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ svlangserver
     ◍ svls
     ◍ tailwindcss-language-server
+    ◍ taplo
     ◍ teal-language-server
     ◍ tectonic
     ◍ textlint
@@ -295,10 +304,5 @@ A sample list of Mason installed packages for `nvim-lazyman`
     ◍ yls-yara
     ◍ zk
     ◍ zls
-    ◍ clarinet
-    ◍ gh
-    ◍ markdown-toc
-    ◍ openscad
-    ◍ solang-llvm
-
+    ◍ gleam
 ```
