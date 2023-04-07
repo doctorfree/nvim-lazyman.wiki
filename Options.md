@@ -18,7 +18,7 @@ Each "set" line shows the current value of an option (on the left).
 7. [multiple tab pages](#multiple-tab-pages)
 8. [terminal](#terminal)
 9. [using the mouse](#using-the-mouse)
-10. [messages and info](#messages-and info)
+10. [messages and info](#messages-and-info)
 11. [selecting text](#selecting-text)
 12. [editing text](#editing-text)
 13. [tabs and indenting](#tabs-and-indenting)
