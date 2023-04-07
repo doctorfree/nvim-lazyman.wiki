@@ -22,3 +22,4 @@ Neovim configuration.
 - [Lazyman Multiple Neovim Configuration Management](Multiple-Neovim) (TBD)
 - [Sample Lazy Profile](Lazy-Profile)
 - [Sample Mason Installed](Mason-Installed)
+- [Sample Options Output](Options)
