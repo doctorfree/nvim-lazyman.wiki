@@ -10,9 +10,9 @@ The `lazyman` command separates Neovim configurations into 4 categories:
 tested Neovim configurations, all of which provide significant value. The
 `Extra` category includes additional Neovim configurations that provide
 significant value but have not been thoroughly tested. The `Starter` category
-consists entirely of Neovim configurations provided by the
-[nvim-starter project](https://github.com/VonHeikemen/nvim-starter). The
-`Custom` category includes any additional Neovim configurations installed
+consists of the `Kickstarter` Neovim configuration and the Neovim
+configurations provided by the [nvim-starter project](https://github.com/VonHeikemen/nvim-starter).
+The `Custom` category includes any additional Neovim configurations installed
 and initialized with `lazyman` by the end-user using the `-C url` and
 `-N nvimdir` options.
 
