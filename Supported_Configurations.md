@@ -1,4 +1,3 @@
-
 ## Supported configurations
 
 After installing and initializing `lazyman`, additional Neovim configurations
@@ -6,24 +5,32 @@ can be installed and initialized using the `lazyman` command.
 
 Currently the following Neovim configurations are supported:
 
-- [nvim-lazyman](https://github.com/doctorfree/nvim-lazyman)
-  - See the [Installation section](#installation) above
-- [Allaman](https://github.com/Allaman/nvim)
-  - Install and initialize with `lazyman -m`
-- [AstroNvim](https://astronvim.com)
-  - Install and initialize with `lazyman -a`
-  - An example [AstroNvim community]() plugins configuration is added
-- [Kickstart](https://github.com/nvim-lua/kickstart.nvim)
-  - Install and initialize with `lazyman -k`
-- [LazyVim](https://github.com/LazyVim/LazyVim)
-  - The [LazyVim starter](https://github.com/LazyVim/starter) configuration
-  - Install and initialize with `lazyman -l`
-- [LunarVim](https://github.com/LunarVim/LunarVim)
-  - Does not use the LunarVim installer script, installs in `~/.config/nvim-LunarVim`
-  - Install and initialize with `lazyman -v`
-- [NvChad](https://nvchad.com)
-  - The [NvChad example](https://github.com/NvChad/example_config) configuration
-  - Install and initialize with `lazyman -c`
+The `lazyman` command separates Neovim configurations into 4 categories:
+`Base`, `Extra`, `Starter`, and `Custom`. The `Base` category consists of well
+tested Neovim configurations, all of which provide significant value. The
+`Extra` category includes additional Neovim configurations that provide
+significant value but have not been thoroughly tested. The `Starter` category
+consists entirely of Neovim configurations provided by the
+[nvim-starter project](https://github.com/VonHeikemen/nvim-starter). The
+`Custom` category includes any additional Neovim configurations installed
+and initialized with `lazyman` by the end-user using the `-C url` and
+`-N nvimdir` options.
+
+The Lazyman Neovim configuration categories:
+
+| **Base**                                         |                                                      |                                                       | **Configs**                                   |
+| ------------------------------------------------ | ---------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------- |
+| [AstroNvim](https://astronvim.com)               | [Ecovim](https://github.com/ecosse3/nvim)            | [Lazyman](https://github.com/doctorfree/nvim-lazyman) | [LazyVim](https://github.com/LazyVim/LazyVim) |
+| [LunarVim](https://github.com/LunarVim/LunarVim) | [MagicVim](https://gitlab.com/GitMaster210/magicvim) | [NvChad](https://nvchad.com/)                         | [SpaceVim](https://spacevim.org)              |
+
+| **Extra**                                             |                                                      |                                                        | **Configs**                                            |
+| ----------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------ |
+| [Nv](https://github.com/appelgriebsch/Nv)             | [Abstract](https://github.com/Abstract-IDE/Abstract) | [Fennel](https://github.com/jhchabran/nvim-config)     | [NvPak](https://github.com/Pakrohk-DotFiles/NvPak.git) |
+| [Optixal](https://github.com/Optixal/neovim-init.vim) | [Vim Plug](https://github.com/doctorfree/nvim-plug)  | [VonHeikemen](https://github.com/VonHeikemen/dotfiles) | [Allaman](https://github.com/Allaman/nvim)             |
+
+| **Starter**                                             |                                                                        |                                                                  |                                                                                |                                                                |                                                                                    | **Configs**                                                            |
+| ------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [Kickstart](https://github.com/nvim-lua/kickstart.nvim) | [Minimal](https://github.com/VonHeikemen/nvim-starter/tree/00-minimal) | [Base](https://github.com/VonHeikemen/nvim-starter/tree/01-base) | [Opinionated](https://github.com/VonHeikemen/nvim-starter/tree/02-opinionated) | [Lsp](https://github.com/VonHeikemen/nvim-starter/tree/03-lsp) | [Lsp-installer](https://github.com/VonHeikemen/nvim-starter/tree/04-lsp-installer) | [Modular](https://github.com/VonHeikemen/nvim-starter/tree/05-modular) |
 
 ### Unsupported configurations
 
@@ -39,7 +46,7 @@ export NVIM_APPNAME="<nvimdir>"
 where `<nvimdir>` is the argument provided to `-N` above.
 
 For example, to install and initialize the LazyVim based Neovim configuration
-hosted at https://github.com/appelgriebsch/Nv and place it in `~/.config/nvim-Nv`,
+hosted at <https://github.com/appelgriebsch/Nv> and place it in `~/.config/nvim-Nv`,
 execute the command:
 
 ```bash
@@ -55,6 +62,5 @@ or interesting to explore, resolve errors and issues, and contribute to the
 ever expanding set of Lazyman supported Neovim configurations.
 
 Feel free to open an issue at
-https://github.com/doctorfree/nvim-lazyman/issues to help tackle any problems
+<https://github.com/doctorfree/nvim-lazyman/issues> to help tackle any problems
 installing or initializing Neovim configurations with Lazyman.
-
