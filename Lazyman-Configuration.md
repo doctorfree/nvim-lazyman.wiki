@@ -1,8 +1,11 @@
-# Lazyman Neovim Configuration
+<h1 align="center">Lazyman Neovim Configuration</h1>
 
-<img src="screenshots/diagnostics.png" style="width:800px;height:600px;">
-
+<div align="center"><p>
 <img src="screenshots/alpha.png" style="width:800px;height:600px;">
+</p><p>
+<img src="screenshots/diagnostics.png" style="width:800px;height:600px;">
+</p>
+</div>
 
 The `nvim-lazyman` Neovim configuration is a synthesis of the best features
 from LazyVim, AstroNvim, the Allaman config, and several others combined
