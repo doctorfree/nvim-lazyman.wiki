@@ -1,12 +1,11 @@
 
 ## Installation
 
-The Lazyman installation process consists of three steps:
+The Lazyman installation process consists of two steps:
 
 ```bash
 git clone https://github.com/doctorfree/nvim-lazyman $HOME/.config/nvim-lazyman
 $HOME/.config/nvim-lazyman/lazyman.sh
-$HOME/.config/nvim-lazyman/lazyman.sh -I
 ```
 
 These steps:
@@ -15,19 +14,13 @@ These steps:
 1. Initialize the Lazyman Neovim configuration which:
    1. Installs Homebrew if not already installed
    1. Installs the latest version of Neovim if not already installed
+   1. Installs language servers and tools for coding diagnostics
    1. Installs and initializes configured Neovim plugins
-1. Installs language servers and tools for coding diagnostics (optional)
 
 Lazyman uses [Homebrew](https://brew.sh) to install Neovim if there is not
 already Neovim 0.9 or later installed and in the execution path.
 In addition, Lazyman uses Homebrew to install Neovim dependencies,
-language servers, and tools. The Homebrew install of Neovim compiles
-the current version of Neovim from source to ensure we have the
-necessary capabilities. This process can be time consuming.
-
-See the [Appendix section](#appendix) below to examine the
-[lazyman command](lazyman.sh) and associated
-[Neovim install script](scripts/neovim.sh).
+language servers, and tools.
 
 ### Bootstrap
 

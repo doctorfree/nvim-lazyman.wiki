@@ -8,9 +8,9 @@
 
 Welcome to the [nvim-lazyman](https://github.com/doctorfree/nvim-lazyman#readme) wiki!
 
-Lazyman provides a `lazyman` command to easily install and initialize several
-popular and powerful Neovim configurations. In addition, it provides its own
-Neovim configuration.
+Lazyman provides a `lazyman` command to easily install, initialize, manage,
+and explore many popular and powerful Neovim configurations. In addition,
+it provides its own Neovim configuration.
 
 - [Installation](Install)
 - [Supported Configurations](Supported_Configurations)

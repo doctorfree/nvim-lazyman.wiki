@@ -41,6 +41,27 @@ multiple Neovim configurations.
 - Over 90 plugins
 - Fast startup < 70 ms 🚀
 
+#### Lazyman Neovim Terminal
+
+The `Lazyman` Neovim configuration includes Neovim Terminal management via
+[terminal.nvim](https://github.com/rebelot/terminal.nvim). This Neovim terminal
+is preconfigured for execution of the `lazyman` command. A shortcut key
+binding to execute `lazyman` in a Neovim terminal has also been provided:
+(`<leader>lm`). While in Neovim with the default `nvim-Lazyman` configuration,
+pressing `,lm` will execute the `lazyman` command in a Neovim floating terminal
+window. Alternately, executing the Neovim command `:Lazyman` will also
+bring up the `lazyman` command in a Neovim terminal.
+
+If [Asciiville](https://github.com/doctorfree/Asciiville) is installed,
+pressing `,A` or executing the `:Asciiville` Neovim command will execute
+the `asciiville` command in a Neovim floating terminal window.
+
+If the `htop` command is available, `:Htop` will execute the `htop` system
+monitor in a floating Neovim terminal window.
+
+This preconfigured Neovim terminal capability is only available in the
+`Lazyman` Neovim configuration and not in the other configs.
+
 ### Navigation 🧭
 
 - [Telescope.nvim](https://github.com/nvim-telescope/telescope.nvim) for all your search needs
