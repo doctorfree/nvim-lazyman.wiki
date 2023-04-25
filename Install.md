@@ -1,26 +1,54 @@
-
 ## Installation
 
-The Lazyman installation process consists of two steps:
+The Lazyman installation process consists of two steps.
+
+Step 1, clone the Lazyman repository:
 
 ```bash
-git clone https://github.com/doctorfree/nvim-lazyman $HOME/.config/nvim-lazyman
-$HOME/.config/nvim-lazyman/lazyman.sh
+git clone https://github.com/doctorfree/nvim-lazyman $HOME/.config/nvim-Lazyman
 ```
 
-These steps:
+Step 2, initialize the Lazyman Neovim configuration:
+
+```bash
+$HOME/.config/nvim-Lazyman/lazyman.sh
+```
+
+These 2 steps perform the following:
 
 1. Download the Lazyman Neovim configuration
 1. Initialize the Lazyman Neovim configuration which:
    1. Installs Homebrew if not already installed
-   1. Installs the latest version of Neovim if not already installed
    1. Installs language servers and tools for coding diagnostics
+   1. Installs the latest version of Neovim if not already installed
    1. Installs and initializes configured Neovim plugins
+
+After the download and initialization are complete, execute the `lazyman`
+command found in `~/.local/bin/lazyman`.
 
 Lazyman uses [Homebrew](https://brew.sh) to install Neovim if there is not
 already Neovim 0.9 or later installed and in the execution path.
 In addition, Lazyman uses Homebrew to install Neovim dependencies,
 language servers, and tools.
+
+The installation of Homebrew, Neovim 0.9, language servers, and tools
+ensures a proper runtime environment. To avoid the installation of
+Homebrew, Neovim, language servers, and tools, execute `lazyman -Z`:
+
+```bash
+git clone https://github.com/doctorfree/nvim-lazyman $HOME/.config/nvim-Lazyman
+$HOME/.config/nvim-Lazyman/lazyman.sh -Z
+```
+
+Note that circumventing the Neovim installation means that Neovim 0.9 must
+be installed in some other manner. Also, language servers and tools
+required by some Neovim configurations may not be present. However, some
+may prefer to handle the installation of Neovim 0.9, language servers,
+and tools on their own. In this case, the `-Z` option is your friend.
+
+If, after initializing Lazyman with `lazyman -Z`, you wish to let Lazyman
+install Neovim 0.9, language servers and tools, then issue the command
+`lazyman -I` or choose the `Install Tools` lazyman menu option.
 
 ### Bootstrap
 
@@ -33,8 +61,8 @@ The recommended bootstrap procedure is with `git`:
 Clone the repository with `git` and execute `lazyman.sh`:
 
 ```bash
-git clone https://github.com/doctorfree/nvim-lazyman $HOME/.config/nvim-lazyman
-$HOME/.config/nvim-lazyman/lazyman.sh
+git clone https://github.com/doctorfree/nvim-lazyman $HOME/.config/nvim-Lazyman
+$HOME/.config/nvim-Lazyman/lazyman.sh
 ```
 
 Alternatively, download the `lazyman.sh` script and execute it.
@@ -51,116 +79,17 @@ Once the `lazyman.sh` script has been downloaded and executed, subsequent
 Lazyman operations can be performed with the `lazyman` command found in
 `~/.local/bin/lazyman`. The manual page can be viewed with `man lazyman`.
 
-See the [Appendix section](#appendix) below to examine the
-[lazyman command](lazyman.sh) and associated
-[Neovim install script](scripts/neovim.sh).
-
 If you do not wish to use this automated installation and initialization
 method then manual installation and initialization is described below.
 Manual installation and initialization may be preferred by those who
 do not wish to upgrade Neovim to the latest version or by those who
 do not wish to use Homebrew.
 
-Neovim 0.8 and earlier users, see the [Neovim 0.8](#neovim-08-and-earlier)
-section below for manual installation and initialization of `nvim-lazyman`.
-
-Neovim 0.9 and later users, see the [Neovim 0.9](#neovim-09-and-later)
-section below for manual installation and initialization of `nvim-lazyman`.
-
 Neovim 0.9 and later users can use the `NVIM_APPNAME` environment variable
 to control where Neovim looks for its configuration.
 
-### Postinstall
-
-The Lazyman bootstrap process ensures the latest version of Neovim is
-installed but does not install language servers and tools necessary
-for coding diagnostics. To install these tools, execute:
-
-```bash
-lazyman -I
-```
-
 ### Manual installation
 
-If you do not wish to use the automated installation and initialization
-provided by the `lazyman.sh` script, manual installation and initialization
-can be performed. Check the version of the installed Neovim with:
-
-```bash
-nvim --version
-```
-
-Follow the manual installation procedure for your version of Neovim.
-Manual installation of Lazyman will not install language servers or
-tools. Mason will take care of some of this for you but a manual
-installation should be accompanied by a manual upgrade of Neovim
-and installation of desired language servers and tools. You're on
-your own but you can always just run `lazyman` to perform an
-automated install and upgrade followed by `lazyman -I` to install
-language servers and tools.
-
-#### Neovim 0.9 and later
-
-In Neovim 0.9 and later there is a new feature enabling control of the
-Neovim configuration location through the `NVIM_APPNAME` environment
-variable. For example, `export NVIM_APPNAME="nvim-lazyman"` in your shell
-would make `nvim` look for its configuration in `~/.config/nvim-lazyman`
-rather than `~/.config/nvim`. This new feature can be used to easily
-switch between Neovim configurations.
-
-If you wish to use this repository in conjunction with a setup utilizing the
-`NVIM_APPNAME` feature then the manual installation process can be performed by:
-
-- Backup any pre-existing `nvim-lazyman` config folder
-
-```bash
-[ -d $HOME/.config/nvim-lazyman ] && {
-  echo "Backing up existing nvim-lazyman config as $HOME/.config/nvim-lazyman-bak$$"
-  mv $HOME/.config/nvim-lazyman $HOME/.config/nvim-lazyman-bak$$
-}
-```
-
-- Clone the `nvim-lazyman` Neovim configuration repository and initialize Neovim
-
-```bash
-echo "Cloning nvim-lazyman configuration into $HOME/.config/nvim-lazyman"
-git clone https://github.com/doctorfree/nvim-lazyman $HOME/.config/nvim-lazyman
-export NVIM_APPNAME="nvim-lazyman"
-nvim --headless "+Lazy! sync" +qa
-nvim
-```
-
-#### Neovim 0.8 and earlier
-
-**[Note:]** Lazyman bootstrap will install the latest version of
-Neovim even if an older version is already installed. A manual install
-of Lazyman will not upgrade Neovim. Neovim 0.8 and earlier does not
-support some of the features Lazyman provides.
-
-Users of Neovim 0.8 and earlier can manually install and initialize
-`nvim-lazyman` following these instructions:
-
-- Backup any existing Neovim configuration, state, and installed plugins
-
-```bash
-[ -d $HOME/.config/nvim ] && {
-  echo "Backing up Neovim config as $HOME/.config/nvim-bak$$"
-  mv $HOME/.config/nvim $HOME/.config/nvim-bak$$
-}
-[ -d $HOME/.local/state/nvim ] && {
-  echo "Backing up Neovim state as $HOME/.local/state/nvim-bak$$"
-  mv $HOME/.local/state/nvim $HOME/.local/state/nvim-bak$$
-}
-[ -d $HOME/.local/share/nvim ] && {
-  echo "Backing up Neovim installed plugins as $HOME/.local/share/nvim-bak$$"
-  mv $HOME/.local/share/nvim $HOME/.local/share/nvim-bak$$
-}
-```
-
-- Clone the `nvim-lazyman` Neovim configuration repository and initialize Neovim
-
-```bash
-git clone https://github.com/doctorfree/nvim-lazyman $HOME/.config/nvim
-nvim --headless "+Lazy! sync" +qa
-nvim
-```
+See the Lazyman Wiki article on [Manual Installation](Manual_Installation)
+to manually install rather than use the automated installation feature of
+the `lazyman` command.
