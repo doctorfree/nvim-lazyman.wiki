@@ -32,7 +32,7 @@ The Lazyman Neovim configuration categories:
 | ------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | [Kickstart](https://github.com/nvim-lua/kickstart.nvim) | [Minimal](https://github.com/VonHeikemen/nvim-starter/tree/00-minimal) | [Base](https://github.com/VonHeikemen/nvim-starter/tree/01-base) | [Opinionated](https://github.com/VonHeikemen/nvim-starter/tree/02-opinionated) | [Lsp](https://github.com/VonHeikemen/nvim-starter/tree/03-lsp) | [Lsp-installer](https://github.com/VonHeikemen/nvim-starter/tree/04-lsp-installer) | [Modular](https://github.com/VonHeikemen/nvim-starter/tree/05-modular) |
 
-### Unsupported configurations
+### Custom configurations
 
 To install and initialize a Neovim configuration not supported out-of-the-box
 by Lazyman, use the `-C url` and `-N nvimdir` options to `lazyman`. After the
@@ -55,7 +55,40 @@ export NVIM_APPNAME="nvim-Nv"
 nvim
 ```
 
-Unsupported Neovim configurations can be installed and initialized in this
+Sometimes people place their Neovim configuration in a repository subdirectory
+along with other configurations in a `dotfiles` repo. To retrieve only the
+Neovim configuration subdirectory in such a repository, use the `-b branch`
+and `-D subdir` arguments to `lazyman` along with `-C url` and `-N nvimdir`.
+If no `-b branch` is provided then the default git branch is assumed to be
+`master`. For example, to install and initialize the Neovim configuration
+hosted at <https://github.com/alanRizzo/dot-files> in the subdirectory `nvim`
+with default branch `main`, place it in `~/.config/nvim-AlanVim`, and
+initialize it with Packer:
+
+```bash
+lazyman -b main -C https://github.com/alanRizzo/dot-files -D nvim -N nvim-AlanVim -P
+```
+
+Custom Neovim configurations may require additional setup work not
+performed by `lazyman`. For example, the `CosmicNvim` Neovim config
+requires `Node.js`, `prettierd`, and `eslint_d` but these are installed
+with Mason when using `lazyman`. To install and initialize the `CosmicNvim`
+Neovim configuration perform the following:
+
+- Verify the above prerequisites are installed
+- Install `CosmicNvim` with `lazyman`:
+  - `lazyman -b main -C https://github.com/CosmicNvim/CosmicNvim -N nvim-Cosmic -z`
+- Copy the example configs:
+  - `cd ~/.config/nvim-Cosmic/lua/cosmic/config`
+  - `cp examples/config.lua config.lua`
+  - `cp examples/editor.lua editor.lua`
+- Run Neovim with the `CosmicNvim` configuration:
+  - `NVIM_APPNAME="nvim-Cosmic" nvim`
+
+Custom Neovim configurations will be displayed and available in subsequent
+runs of `lazyman` in the Lazyman Menu System.
+
+Custom Neovim configurations can be installed and initialized in this
 manner but there are often errors and issues such as an initialization
 process that Lazyman does not yet support. However, you may find it useful
 or interesting to explore, resolve errors and issues, and contribute to the
