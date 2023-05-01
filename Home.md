@@ -17,6 +17,7 @@ it provides its own Neovim configuration.
 - [Usage](Usage)
 - [Lazyman Neovim Configuration](Lazyman-Configuration)
 - [Lazyman Command Man Page](Lazyman-Manual)
+- [Lazyman Command Source Code](lazyman)
 - [Notes](Notes)
 - [Neovim config fuzzy selector](Nvims)
 - [Lazyman Multiple Neovim Configuration Management](Multiple-Neovim) (TBD)
