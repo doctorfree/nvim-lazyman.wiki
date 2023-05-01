@@ -2,6 +2,10 @@
 
 The `lazyman` command is installed as `~/.local/bin/lazyman`.
 
+During initializating or when invoked with the `-I` argument,
+`lazyman` runs the [scripts/install_neovim.sh script](install_neovim)
+to install Neovim, dependencies, and tools.
+
 The source code for the `lazyman` command:
 
 ```bash
