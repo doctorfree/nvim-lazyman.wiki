@@ -769,30 +769,6 @@ install_tools() {
     "$BREW_EXE" link --overwrite --quiet ccls >/dev/null 2>&1
   }
 
-  [ "$quiet" ] || printf "\nInstalling npm and treesitter dependencies"
-  have_npm=$(type -p npm)
-  [ "$have_npm" ] && {
-    log "Installing tree-sitter command line npm package ..."
-    npm i -g tree-sitter-cli >/dev/null 2>&1
-    [ "$quiet" ] || printf " done"
-
-    log "Installing Neovim npm package ..."
-    npm i -g neovim >/dev/null 2>&1
-    [ "$quiet" ] || printf " done"
-
-    log "Installing fd-find package ..."
-    npm i -g fd-find >/dev/null 2>&1
-    [ "$quiet" ] || printf " done"
-
-    log "Installing cspell npm package ..."
-    npm i -g cspell >/dev/null 2>&1
-    [ "$quiet" ] || printf " done"
-
-    log "Installing the icon font for Visual Studio Code ..."
-    npm i -g @vscode/codicons >/dev/null 2>&1
-    [ "$quiet" ] || printf " done"
-  }
-
   if command -v "cargo" >/dev/null 2>&1; then
     log "Using previously installed cargo"
   else
@@ -821,12 +797,42 @@ install_tools() {
       printf " elapsed time = %s${ELAPSED}"
     fi
   fi
+  if ! command -v "cargo" >/dev/null 2>&1; then
+    [ -x "${HOME}"/.cargo/bin/cargo ] && {
+      export PATH="$HOME/.cargo/bin:$PATH"
+    }
+  fi
 
+  [ "$quiet" ] || printf "\nInstalling npm and treesitter dependencies"
+
+  # First try to install tree-sitter-cli with cargo then npm
   if ! command -v tree-sitter >/dev/null 2>&1; then
     if command -v "cargo" >/dev/null 2>&1; then
       cargo install tree-sitter-cli >/dev/null 2>&1
     fi
   fi
+  have_npm=$(type -p npm)
+  [ "$have_npm" ] && {
+    log "Installing tree-sitter command line npm package ..."
+    npm i -g tree-sitter-cli >/dev/null 2>&1
+    [ "$quiet" ] || printf " done"
+
+    log "Installing Neovim npm package ..."
+    npm i -g neovim >/dev/null 2>&1
+    [ "$quiet" ] || printf " done"
+
+    log "Installing fd-find package ..."
+    npm i -g fd-find >/dev/null 2>&1
+    [ "$quiet" ] || printf " done"
+
+    log "Installing cspell npm package ..."
+    npm i -g cspell >/dev/null 2>&1
+    [ "$quiet" ] || printf " done"
+
+    log "Installing the icon font for Visual Studio Code ..."
+    npm i -g @vscode/codicons >/dev/null 2>&1
+    [ "$quiet" ] || printf " done"
+  }
   if command -v tree-sitter >/dev/null 2>&1; then
     tree-sitter init-config >/dev/null 2>&1
   fi
@@ -936,49 +942,57 @@ main() {
   [ "$proceed" ] || {
     [ "${alpine}" ] || [ "${arch}" ] || [ "${debian}" ] \
       || [ "${redhat}" ] || [ "${suse}" ] || [ "${void}" ] && {
+      prompt=
       if [ "${native}" ]; then
         printf "\n\n${PKGMGR} will be used to install dependencies and tools."
         printf "\nThis requires 'sudo' (root) privilege.\n"
         have_brew=$(type -p brew)
         [ "${have_brew}" ] && {
+          prompt=1
           printf "\nAn existing Homebrew installation has been detected.\n"
+          printf "\nEnter 'h' to use Homebrew, 'n' or <Enter> to use ${PKGMGR}"
         }
-        printf "\nEnter 'h' to use Homebrew, 'n' or <Enter> to use ${PKGMGR}"
       else
+        prompt=1
         printf "\n\nHomebrew will be used to install dependencies and tools.\n"
         printf "\nEnter 'h' or <Enter> to use Homebrew, 'n' to use ${PKGMGR}"
       fi
-      printf "\nEnter 'q' to exit the Neovim installer\n"
-      while true; do
-        read -r -p "Do you wish to use ${PKGMGR} or Homebrew ? (h/n/q) " yn
-        case $yn in
-          [Nn]*)
-            printf "\nUsing ${PKGMGR} to install dependencies and tools\n"
-            native=1
-            break
-            ;;
-          [Hh]*)
-            printf "\nUsing Homebrew to install dependencies and tools\n"
-            native=
-            break
-            ;;
-          [Qq]*)
-            printf "\nExiting Neovim installer without installing dependencies or tools\n"
-            exit 1
-            ;;
-          '')
-            if [ "${native}" ]; then
+      if [ "${prompt}" ]; then
+        printf "\nEnter 'q' to exit the Neovim installer\n"
+        while true; do
+          read -r -p "Do you wish to use ${PKGMGR} or Homebrew ? (h/n/q) " yn
+          case $yn in
+            [Nn]*)
               printf "\nUsing ${PKGMGR} to install dependencies and tools\n"
-            else
+              native=1
+              break
+              ;;
+            [Hh]*)
               printf "\nUsing Homebrew to install dependencies and tools\n"
-            fi
-            break
-            ;;
-          *)
-            printf "\nPlease answer 'h' or 'n'.\n"
-            ;;
-        esac
-      done
+              native=
+              break
+              ;;
+            [Qq]*)
+              printf "\nExiting Neovim installer without installing dependencies or tools\n"
+              exit 1
+              ;;
+            '')
+              if [ "${native}" ]; then
+                printf "\nUsing ${PKGMGR} to install dependencies and tools\n"
+              else
+                printf "\nUsing Homebrew to install dependencies and tools\n"
+              fi
+              break
+              ;;
+            *)
+              printf "\nPlease answer 'h' or 'n'.\n"
+              ;;
+          esac
+        done
+      else
+        printf "\nPress <Enter> to continue ... "
+        read -r yn
+      fi
     }
   }
   if [ "${darwin}" ]; then

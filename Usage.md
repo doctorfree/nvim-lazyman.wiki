@@ -27,36 +27,66 @@ without being prompted to proceed, execute `lazyman -A -R -y`.
 The usage message for `lazyman`:
 
 ```
-Usage: lazyman [-A] [-a] [-b branch] [-c] [-d] [-e config] [-k] [-l] [-m] [-v]
-       [-n] [-q] [-P] [-I] [-L cmd] [-rR] [-C url] [-N nvimdir] [-U] [-y] [-u]
+Usage: lazyman [-A] [-a] [-B] [-b branch] [-c] [-d] [-e] [-E config]
+   [-F] [-i] [-k] [-l] [-m] [-M] [-s] [-S] [-v] [-n] [-p] [-P] [-q]
+   [-h] [-H] [-I] [-L cmd] [-rR] [-C url] [-D subdir] [-N nvimdir]
+   [-T] [-U] [-w conf] [-W] [-x conf] [-X] [-y] [-z] [-Z] [-u] [status]
 Where:
     -A indicates install all supported Neovim configurations
     -a indicates install and initialize AstroNvim Neovim configuration
-    -b 'branch' specifies an nvim-lazyman git branch to checkout
+    -B indicates install and initialize all 'Base' Neovim configurations
+    -b 'branch' specifies an nvim-Lazyman git branch to checkout
     -c indicates install and initialize NvChad Neovim configuration
     -d indicates debug mode
-    -e 'config' execute 'nvim' with 'config' Neovim configuration
-       'config' can be one of 'lazyman', 'allaman', astronvim', 'kickstart', 'nvchad',
-       'lazyvim', lunarvim', or any Neovim configuration directory in '~/.config'
-       'lazyman -e lazyvim foo.lua' would edit 'foo.lua' with the LazyVim config
+    -e indicates install and initialize Ecovim Neovim configuration
+    -E 'config' execute 'nvim' with 'config' Neovim configuration
+       'config' can be one of:
+           'lazyman', 'astronvim', 'kickstart', 'magicvim',
+           'ecovim', 'nvchad', 'lazyvim', 'lunarvim', 'spacevim'
+       or any Neovim configuration directory in '~/.config'
+           (e.g. 'lazyman -E lazyvim foo.lua')
+    -F indicates present the Lazyman Configuration menu
+    -i indicates install and initialize Lazyman Neovim configuration
     -k indicates install and initialize Kickstart Neovim configuration
     -l indicates install and initialize LazyVim Neovim configuration
-    -m indicates install and initialize Allaman Neovim configuration
+    -m indicates install and initialize MagicVim Neovim configuration
+    -M indicates install and initialize MiniVim Neovim configuration
+    -s indicates install and initialize SpaceVim Neovim configuration
     -v indicates install and initialize LunarVim Neovim configuration
+    -S indicates show Neovim configuration fuzzy selector menu
     -n indicates dry run, don't actually do anything, just printf's
-    -p indicates use Packer rather than Lazy to initialize
+    -p indicates use vim-plug rather than Lazy to initialize
+    -P indicates use Packer rather than Lazy to initialize
     -q indicates quiet install
+    -h indicates use Homebrew to install rather than native pkg mgr
+        (Pacman is always used on Arch Linux, Homebrew on macOS)
+    -H indicates compile and install the nightly Neovim build
     -I indicates install language servers and tools for coding diagnostics
     -L 'cmd' specifies a Lazy command to run in the selected configuration
     -r indicates remove the previously installed configuration
     -R indicates remove previously installed configuration and backups
     -C 'url' specifies a URL to a Neovim configuration git repository
     -N 'nvimdir' specifies the folder name to use for the config given by -C
+    -T indicates no plugin manager, initialize with :TSUpdate
     -U indicates update an existing configuration
+    -w 'conf' indicates install and initialize Extra 'conf' config
+       'conf' can be one of:
+           'Abstract' 'Knvim' 'Roiz' 'Fennel' 'Nv'
+           'Adib' 'Optixal' 'Plug' 'Simple' 'Heiker'
+    -W indicates install and initialize all 'Extra' Neovim configurations
+    -x 'conf' indicates install and initialize nvim-starter 'conf' config
+       'conf' can be one of:
+           'Kickstart' 'NvPak' 'Minimal' 'StartBase'
+           'Opinion' 'StartLsp' 'StartMason', or 'Modular'
+    -X indicates install and initialize all 'Starter' configs
     -y indicates do not prompt, answer 'yes' to any prompt
+    -z indicates do not run nvim after initialization
+    -Z indicates do not install Homebrew, Neovim, or any other tools
     -u displays this usage message and exits
+    'status' displays a brief status report and exits
 Commands act on NVIM_APPNAME, override with '-N nvimdir' or '-A'
-Without arguments lazyman installs and initializes nvim-lazyman
+Without arguments lazyman installs and initializes nvim-Lazyman
+or, if initialized, an interactive menu system is displayed.
 ```
 
 ### Manual
@@ -272,8 +302,32 @@ conf.enable_winbar = true
 conf.enable_terminal = true
 -- Enable playing games inside Neovim!
 conf.enable_games = true
+--
+-- Enable preferred dashboard, disable all for no dashboard
+--
 -- Enable the Alpha dashboard
 conf.enable_alpha = true
+-- Enable the dashboard-nvim dashboard
+conf.enable_dashboard = false
+-- Enable the Mini Starter dashboard
+conf.enable_mini_starter = false
+--
+-- TODO: fix startup dashboard configuration
+-- Enable the Startup dashboard
+-- conf.enable_startup = false
+-- Startup dashboard theme ("dashboard", "lazyman", or "startify")
+-- conf.startup_theme = "lazyman"
+--
+-- Number of recent files, dashboard header and quick links settings
+-- only apply to the Alpha dashboard
+-- Number of recent files shown in dashboard
+-- 0 disables showing recent files
+conf.dashboard_recent_files = 3
+-- Enable the header of the dashboard
+conf.enable_dashboard_header = false
+-- Enable quick links of the dashboard
+conf.enable_dashboard_quick_links = true
+--
 -- enable the Neovim bookmarks plugin (https://github.com/ldelossa/nvim-ide)
 conf.enable_bookmarks = false
 -- enable the Neovim IDE plugin (https://github.com/ldelossa/nvim-ide)
@@ -290,13 +344,6 @@ conf.enable_smooth_scrolling = true
 -- PLUGINS CONFIGURATION
 -- media backend, one of "ueberzug"|"viu"|"chafa"|"jp2a"|catimg
 conf.media_backend = "jp2a"
--- Number of recent files shown in dashboard
--- 0 disables showing recent files
-conf.dashboard_recent_files = 3
--- Enable the header of the dashboard
-conf.enable_dashboard_header = false
--- Enable quick links of the dashboard
-conf.enable_dashboard_quick_links = true
 -- Enable colored indentation lines if theme supports it
 conf.enable_color_indentline = true
 -- treesitter parsers to be installed
@@ -315,9 +362,9 @@ conf.lsp_servers = {
 }
 -- Formatters and linters installed by Mason
 conf.formatters_linters = {
-  "actionlint", "goimports", "gofumpt", "golangci-lint", "google-java-format",
-  "latexindent", "markdownlint", "prettier", "sql-formatter", "shellcheck",
-  "shfmt", "stylua", "tflint", "yamllint",
+  "actionlint", "goimports", "gofumpt", "golangci-lint",
+  "google-java-format", "latexindent", "markdownlint", "prettier",
+  "sql-formatter", "shellcheck", "shfmt", "stylua", "tflint", "yamllint",
 }
 -- enable greping in hidden files
 conf.telescope_grep_hidden = true
