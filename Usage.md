@@ -28,8 +28,8 @@ The usage message for `lazyman`:
 
 ```
 Usage: lazyman [-A] [-a] [-B] [-b branch] [-c] [-d] [-e] [-E config]
-   [-F] [-i] [-k] [-l] [-m] [-M] [-s] [-S] [-v] [-n] [-p] [-P] [-q]
-   [-h] [-H] [-I] [-L cmd] [-rR] [-C url] [-D subdir] [-N nvimdir]
+   [-F] [-g] [-i] [-j] [-k] [-l] [-m] [-M] [-s] [-S] [-v] [-n] [-p] [-P]
+   [-q] [-h] [-H] [-I] [-L cmd] [-rR] [-C url] [-D subdir] [-N nvimdir]
    [-T] [-U] [-w conf] [-W] [-x conf] [-X] [-y] [-z] [-Z] [-u] [status]
 Where:
     -A indicates install all supported Neovim configurations
@@ -46,11 +46,12 @@ Where:
        or any Neovim configuration directory in '~/.config'
            (e.g. 'lazyman -E lazyvim foo.lua')
     -F indicates present the Lazyman Configuration menu
-    -i indicates install and initialize Lazyman Neovim configuration
+    -g indicates install and initialize Abstract Neovim configuration
+    -j indicates install and initialize Nv Neovim configuration
     -k indicates install and initialize Kickstart Neovim configuration
     -l indicates install and initialize LazyVim Neovim configuration
     -m indicates install and initialize MagicVim Neovim configuration
-    -M indicates install and initialize MiniVim Neovim configuration
+    -M indicates install and initialize Mini Neovim configuration
     -s indicates install and initialize SpaceVim Neovim configuration
     -v indicates install and initialize LunarVim Neovim configuration
     -S indicates show Neovim configuration fuzzy selector menu
@@ -61,7 +62,8 @@ Where:
     -h indicates use Homebrew to install rather than native pkg mgr
         (Pacman is always used on Arch Linux, Homebrew on macOS)
     -H indicates compile and install the nightly Neovim build
-    -I indicates install language servers and tools for coding diagnostics
+    -i indicates install language servers and tools for coding diagnostics
+    -I indicates install all language servers and tools for coding diagnostics
     -L 'cmd' specifies a Lazy command to run in the selected configuration
     -r indicates remove the previously installed configuration
     -R indicates remove previously installed configuration and backups
@@ -69,14 +71,14 @@ Where:
     -N 'nvimdir' specifies the folder name to use for the config given by -C
     -T indicates no plugin manager, initialize with :TSUpdate
     -U indicates update an existing configuration
-    -w 'conf' indicates install and initialize Extra 'conf' config
+    -w 'conf' indicates install and initialize Personal 'conf' config
        'conf' can be one of:
-           'Abstract' 'Knvim' 'Roiz' 'Fennel' 'Nv'
+           'Mini' 'Knvim' 'Roiz' 'Fennel' 'Ember'
            'Adib' 'Optixal' 'Plug' 'Simple' 'Heiker'
-    -W indicates install and initialize all 'Extra' Neovim configurations
+    -W indicates install and initialize all 'Personal' Neovim configurations
     -x 'conf' indicates install and initialize nvim-starter 'conf' config
        'conf' can be one of:
-           'Kickstart' 'NvPak' 'Minimal' 'StartBase'
+           'Basic' 'Kickstart' 'NvPak' 'Minimal' 'StartBase'
            'Opinion' 'StartLsp' 'StartMason', or 'Modular'
     -X indicates install and initialize all 'Starter' configs
     -y indicates do not prompt, answer 'yes' to any prompt
