@@ -423,7 +423,8 @@ install_neovim_dependencies() {
     fi
   }
   PKGS="git curl jq tar unzip fzf wget xclip"
-  for pkg in $PKGS; do
+  for pkg in $PKGS
+  do
     plat_install "$pkg"
   done
 
@@ -462,7 +463,8 @@ install_neovim_dependencies() {
           chmod 644 "${TEMP_TGZ}"
           mkdir -p /tmp/ghit$$
           tar -C /tmp/ghit$$ -xzf "${TEMP_TGZ}"
-          for ghimbin in /tmp/"ghit$$"/*/bin/gh /tmp/"ghit$$"/bin/gh; do
+          for ghimbin in /tmp/"ghit$$"/*/bin/gh /tmp/"ghit$$"/bin/gh
+          do
             [ "${ghimbin}" == "/tmp/nvim$$/*/bin/gh" ] && continue
             [ -f "${ghimbin}" ] && {
               ghimdir=$(dirname ${ghimbin})
@@ -590,7 +592,8 @@ install_neovim() {
             tar -C ${HOME}/.local -xf /tmp/nvim-$$.tar
             chmod 755 ${HOME}/.local/bin/nvim
           else
-            for nvimbin in /tmp/"nvim$$"/*/bin/nvim /tmp/"nvim$$"/bin/nvim; do
+            for nvimbin in /tmp/"nvim$$"/*/bin/nvim /tmp/"nvim$$"/bin/nvim
+            do
               [ "${nvimbin}" == "/tmp/nvim$$/*/bin/nvim" ] && continue
               [ -f "${nvimbin}" ] && {
                 nvimdir=$(dirname ${nvimbin})
@@ -762,6 +765,14 @@ link_python() {
   }
 }
 
+install_extra() {
+  [ "$quiet" ] || printf "\nInstalling extra language servers and tools"
+  for pkg in luarocks julia php composer
+  do
+    plat_install ${pkg}
+  done
+}
+
 install_tools() {
   [ "$quiet" ] || printf "\nInstalling language servers and tools"
   plat_install ccls
@@ -859,6 +870,10 @@ install_tools() {
     npm i -g cspell >/dev/null 2>&1
     [ "$quiet" ] || printf " done"
 
+    log "Installing typescript npm package ..."
+    npm i -g typescript >/dev/null 2>&1
+    [ "$quiet" ] || printf " done"
+
     log "Installing the icon font for Visual Studio Code ..."
     npm i -g @vscode/codicons >/dev/null 2>&1
     [ "$quiet" ] || printf " done"
@@ -867,7 +882,8 @@ install_tools() {
     tree-sitter init-config >/dev/null 2>&1
   fi
 
-  for pkg in bat lsd figlet luarocks lolcat terraform; do
+  for pkg in bat lsd figlet luarocks lolcat
+  do
     plat_install "${pkg}"
   done
 
@@ -1063,6 +1079,7 @@ main() {
     fi
   fi
   install_tools
+  [ "${alltools}" ] && install_extra
 }
 
 APT=
@@ -1085,11 +1102,15 @@ have_pac=$(type -p pacman)
 have_xbps=$(type -p xbps-install)
 have_yum=$(type -p yum)
 have_zyp=$(type -p zypper)
+alltools=
 native=1
 proceed=
 
-while getopts "dhnqy" flag; do
+while getopts "adhnqy" flag; do
   case $flag in
+    a)
+      alltools=1
+      ;;
     d)
       debug=1
       ;;
