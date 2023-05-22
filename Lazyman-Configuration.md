@@ -24,22 +24,71 @@ configurations, and key bindings of the `nvim-lazyman` Neovim configuration.
 
 The primary feature of the `nvim-lazyman` Neovim configuration is the inclusion
 of the `lazyman` command to easily install, initialize, manage, and explore
-multiple Neovim configurations.
+multiple Neovim configurations. In addition, the `lazyman` command provides
+a menu interface to manage multiple Neovim configurations and sub-menus to
+easily configure and manage the Lazyman Neoovim configuration.
 
-### General ⚙️
+- `lazyman` command to easily install, initialize, manage, and explore multiple Neovim configurations
+- support for Lazy, Packer, and vim-plug plugin managers
+- automated installation of dependencies, tools, language servers, and Neovim 0.9
+- richly configured `nvim-Lazyman` Neovim configuration
+- interactive menu interface for ease of management
+- 31 supported Neovim configurations out of the box, additional custom configs
+- convenience shell functions and aliases with fuzzy search and selection
+- vimdoc help for `nvim-Lazyman` with `:h nvim-Lazyman`
+
+### Lazyman Neovim Configuration Features
+
+#### General ⚙️
+
+![](https://raw.githubusercontent.com/wiki/doctorfree/nvim-lazyman/screenshots/alpha.png)
 
 - Package management and plugin configuration via [lazy.nvim](https://github.com/folke/lazy.nvim)
+- Easily configure theme, active plugins, and their configuration via [configuration.lua](lua/configuration.lua)
+- Preconfigured themes: [catppuccin](https://github.com/catppuccin/nvim), [tokyonight](https://github.com/folke/tokyonight.nvim), [nightfox](https://github.com/EdenEast/nightfox.nvim), [tundra](https://github.com/sam4llis/nvim-tundra), [dracula](https://github.com/Mofiqul/dracula.nvim), [kanagawa](https://github.com/rebelot/kanagawa.nvim), [onedarkpro](https://github.com/olimorris/onedarkpro.nvim), [everforest](https://github.com/neanias/everforest-nvim), [monokai-pro](https://github.com/loctvl842/monokai-pro.nvim)
+  - Keymap to toggle transparency for several color schemes (`,ut`)
+- Auto-configure ChatGPT (GPT-4) if `OPENAI_API_KEY` is found in the environment using [ChatGPT.nvim](https://github.com/jackMort/ChatGPT.nvim)
+  - Uses ChatGPT prompts from [Awesome ChatGPT Prompts](https://github.com/f/awesome-chatgpt-prompts)
+- Custom Lazyman Cheat Sheets using [cheatsheet.nvim](https://github.com/sudormrfbin/cheatsheet.nvim)
+  - `:Cheatsheet` command, fuzzy search `lazyman` for custom Lazyman keymaps
 - Mnemonic keyboard mappings inspired by [Spacemacs](https://www.spacemacs.org/) via [which-key.nvim](https://github.com/folke/which-key.nvim); no more than three keystrokes for each keybinding
-- Replace the UI for messages, cmdline and popupmenu via [noice.nvim](https://github.com/folke/noice.nvim)
+- Replace the UI for messages, cmdline and popup menu via [noice.nvim](https://github.com/folke/noice.nvim)
 - Fully featured status line via [lualine](https://github.com/nvim-lualine/lualine.nvim) and [tabline](https://github.com/kdheepak/tabline.nvim)
 - Terminal integration via [nvim-toggleterm.lua](https://github.com/akinsho/nvim-toggleterm.lua)
 - Terminal management via [terminal.nvim](https://github.com/rebelot/terminal.nvim)
+  - Preconfigured Neovim terminal execution of `lazyman` command (`<leader>lm`)
+  - Preconfigured Neovim terminal execution of `asciiville` command (`<leader>A`)
+  - Preconfigured Neovim terminal execution of `htop` command (`<leader>H`)
 - Fancy notifications via [nvim-notify](https://github.com/rcarriga/nvim-notify)
 - Code diagnostics via [LSP](https://github.com/neovim/nvim-lspconfig)
-- Dashboard via [alpha.nvim](https://github.com/goolord/alpha-nvim) with recent files and quick links
-- Multiple preconfigured themes: [catppuccin](https://github.com/catppuccin/nvim), [tokyonight](https://github.com/folke/tokyonight.nvim), [nightfox](https://github.com/EdenEast/nightfox.nvim), [tundra](https://github.com/sam4llis/nvim-tundra), [monokai-pro](https://github.com/loctvl842/monokai-pro.nvim), [kanagawa](https://github.com/rebelot/kanagawa.nvim), [onedarkpro](https://github.com/olimorris/onedarkpro.nvim), and [everforest](https://github.com/neanias/everforest-nvim)
-- Over 90 plugins
-- Fast startup < 70 ms 🚀
+- Choice of preconfigured dashboard: [alpha](https://github.com/goolord/alpha-nvim) (default), [dashboard-nvim](https://github.com/nvimdev/dashboard-nvim), or [mini.starter](https://github.com/echasnovski/mini.nvim/blob/main/readmes/mini-starter.md)
+- Neovim games for fun and learning ([Sudoku](https://github.com/jim-fx/sudoku.nvim), [Blackjack](https://github.com/alanfortlink/blackjack.nvim), [vim-be-good](https://github.com/ThePrimeagen/vim-be-good) practice basic movements, and more).
+  - Key map `<leader>G` (e.g. `,G`) displays the available games and amusements.
+- Github actions to publish docker image on Docker Hub, check spelling/syntax, and auto-generate vim help doc (see `.github/workflows/*.yml`)
+- Over 100 plugins with custom configuration
+
+#### Navigation 🧭
+
+- [Telescope.nvim](https://github.com/nvim-telescope/telescope.nvim) for all your search needs
+- Project management with [Project.nvim](https://github.com/ahmedkhalf/project.nvim)
+- File tree navigation/manipulation via [neo-tree](https://github.com/nvim-neo-tree/neo-tree.nvim)
+- Better Tmux navigation with your home row via [Navigator.nvim](https://github.com/numToStr/Navigator.nvim)
+- Convenient jumping through windows with [nvim-window-picker](https://gitlab.com/s1n7ax/nvim-window-picker)
+
+#### Coding 🖥️
+
+![](https://raw.githubusercontent.com/wiki/doctorfree/nvim-lazyman/screenshots/diagnostics.png)
+
+- Auto completion powered by [nvim-cmp](https://github.com/hrsh7th/nvim-cmp)
+- Built-in LSP configured via [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig), [mason](https://github.com/williamboman/mason.nvim), and [mason-lspconfig](https://github.com/williamboman/mason-lspconfig.nvim)
+- Debugging for Go and Python via [nvim-dap](https://github.com/mfussenegger/nvim-dap) and friends
+- [Treesitter](https://github.com/nvim-treesitter/nvim-treesitter) and [Tresitter-textobjects](https://github.com/nvim-treesitter/nvim-treesitter-textobjects) for your syntax needs
+- Auto formatting via [null-ls.nvim](https://github.com/jose-elias-alvarez/null-ls.nvim)
+- Excellent Go support via LSP and [go.nvim](https://github.com/ray-x/go.nvim) including sensible keybindings
+- Always know where you are in your code via [nvim-navic](https://github.com/SmiteshP/nvim-navic)
+- Git integration via [Neogit](https://github.com/TimUntersberger/neogit) and [gitsigns](https://github.com/lewis6991/gitsigns.nvim)
+- Outlining symbols with [symbols-outline.nvim](https://github.com/simrat39/symbols-outline.nvim)
+- Snippets provided by [Luasnip](https://github.com/L3MON4D3/LuaSnip) and [friendly snippets](https://github.com/rafamadriz/friendly-snippets) with autocompletion
 
 #### Lazyman Neovim Terminal
 
@@ -61,28 +110,6 @@ monitor in a floating Neovim terminal window.
 
 This preconfigured Neovim terminal capability is only available in the
 `Lazyman` Neovim configuration and not in the other configs.
-
-### Navigation 🧭
-
-- [Telescope.nvim](https://github.com/nvim-telescope/telescope.nvim) for all your search needs
-- Project management with [Project.nvim](https://github.com/ahmedkhalf/project.nvim)
-- File tree navigation/manipulation via [neo-tree](https://github.com/nvim-neo-tree/neo-tree.nvim)
-- Better Tmux navigation with your home row via [Navigator.nvim](https://github.com/numToStr/Navigator.nvim)
-- Convenient jumping through windows with [nvim-window-picker](https://gitlab.com/s1n7ax/nvim-window-picker)
-
-### Coding 🖥️
-
-- Auto completion powered by [nvim-cmp](https://github.com/hrsh7th/nvim-cmp)
-- Built-in LSP configured via [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig), [mason](https://github.com/williamboman/mason.nvim), and [mason-lspconfig](https://github.com/williamboman/mason-lspconfig.nvim)
-- Debugging for Go and Python via [nvim-dap](https://github.com/mfussenegger/nvim-dap) and friends
-- [Treesitter](https://github.com/nvim-treesitter/nvim-treesitter) and [Tresitter-textobjects](https://github.com/nvim-treesitter/nvim-treesitter-textobjects) for your syntax needs
-- Auto formatting via [null-ls.nvim](https://github.com/jose-elias-alvarez/null-ls.nvim)
-- Excellent Go support via LSP and [go.nvim](https://github.com/ray-x/go.nvim) including sensible keybindings
-- Always know where you are in your code via [nvim-navic](https://github.com/SmiteshP/nvim-navic)
-- Git integration via [Neogit](https://github.com/TimUntersberger/neogit) and [gitsigns](https://github.com/lewis6991/gitsigns.nvim)
-- Outlining symbols with [symbols-outline.nvim](https://github.com/simrat39/symbols-outline.nvim)
-- Snippets provided by [Luasnip](https://github.com/L3MON4D3/LuaSnip) and [friendly snippets](https://github.com/rafamadriz/friendly-snippets) with autocompletion
-- Schema integration via LSPs for Kubernetes, package.json, GitHub workflows, gitlab-ci.yml, kustomization.yaml, and more
 
 <details>
 <summary>Go development</summary>
@@ -141,145 +168,6 @@ docker run --name nvim --rm -it --entrypoint=/bin/bash nvim
 
 ## Installation
 
-I created an installation [script](install.sh) that sets up all required tools on a fresh machine to work with my Neovim config.
-
-For now, it works on Debian/Ubuntu and Arch. MacOS will be added soon.
-
-USE AT YOUR OWN RISK!!
-
-## Requirements
-
-There are some tools that are required in order to use some features/plugins:
-
-### Tools
-
-- [ripgrep](https://github.com/BurntSushi/ripgrep)
-- [fd](https://github.com/sharkdp/fd)
-- [fzf](https://github.com/junegunn/fzf)
-- make and gcc or clang for [telescope-fzf-native.nvim](https://github.com/nvim-telescope/telescope-fzf-native.nvim)
-
-For neo-tree delete functionality:
-
-- [trash-cli](https://github.com/andreafrancia/trash-cli)
-
-For Latex functionality:
-
-- [Tectonic](https://tectonic-typesetting.github.io/en-US/)
-- [Skim](https://skim-app.sourceforge.io/)
-
-### LSPs, Formatting, Linters, DAP
-
-The following programs should be installed on your system so that the appropriate tools can be installed:
-
-- Go
-- Python
-- NodeJs > 12
-- Cargo
-
-#### Go
-
-Go related dependencies are managed by `go.nvim` and are installed by running `:GoInstallBinaries` (when a Go file is loaded). They are installed in your `$GOPATH`.
-
-#### All other
-
-All other dependencies are managed by [Mason](https://github.com/williamboman/mason.nvim). Tools are installed by running `:MasonToolsInstall` (in `vim.fn.std path("data") .. "mason"`). [Mason requirements](https://GitHub.com/William beman/mason.nvim#requirements) must be available on your system.
-
-## Bindings
-
-| Mode    | key                    | binding                                                |
-| ------- | ---------------------- | ------------------------------------------------------ |
-| n       | space                  | Leader key                                             |
-| n       | \<c-h \| j \| k \| l\> | Change window focus (including Tmux panes)             |
-| n       | \<leader\>Tab          | Switch to previously opened buffer                     |
-| n       | \<Tab\>                | Switch to next buffer (bnext)                          |
-| n       | \<S-Tab\>              | Switch to previous buffer (bprevious)                  |
-| n       | st                     | Visual selection with Treesitter hint textobject       |
-| v       | sa                     | Add surrounding                                        |
-| n       | sd                     | Delete surrounding                                     |
-| n       | sr                     | Replace surrounding                                    |
-| n       | \<c-Tab\>              | Start auto completion (without typing anything)        |
-| n/v     | ga                     | Start mini.align (align text)                          |
-| n       | gcc                    | Toggle line comment                                    |
-| n/v     | gc                     | Toggle line comment (works with movements like `gcip`) |
-| n       | ss                     | Search 2 char (mini.jump2d)                            |
-| i/s     | \<c-j\>                | Luasnip expand/forward                                 |
-| i/s     | \<c-k\>                | Luasnip backward                                       |
-| i       | \<c-h\>                | Luasnip select choice                                  |
-| n       | \<c-n\>                | Toggleterm (opens/hides a full terminal in Neovim)     |
-| i       | \<c-l\>                | Move out of closing brackets                           |
-| n       | \<CR\>                 | Start incremental selection                            |
-| v       | \<Tab\>                | Increment selection                                    |
-| v       | \<S-Tab\>              | Decrement selection                                    |
-| n       | \<c-f\>                | Search buffer                                          |
-| i/v/n/s | \<c-s\>                | Save file                                              |
-
-Hit `<leader>` to start `which-key` which gives you more mappings grouped by topic.
-
-## Structure
-
-`tree1 .`
-
-```sh
-.
-├── ftplugin         # file specific settings
-├── init.lua         # main entry point
-├── lazy-lock.json   # Lockfile for Lazy.nvim
-├── lazyman.sh       # lazyman command shell script
-├── lua              # lua configuration
-├── man              # lazyman formatted manual page
-├── markdown         # lazyman manual page source
-├── scripts          # convenience bash scripts (install_neovim.sh)
-├── snippets         # snippets directory (luasnip style)
-```
-
-`tree1 lua`
-
-```sh
-lua
-├── autocmds.lua      # autocmds for various things
-├── config            # configuration folder for plugins
-├── configuration.lua # lazyman configuration
-├── globals.lua       # global functions
-├── lazy.lua          # Lazy configuration
-├── keymaps.lua       # key bindings
-├── options.lua       # vim options
-├── plugins           # plugins and their configuration
-├── themes            # themes and their configuration
-├── utils             # utility functions
-```
-
-Each plugin to be installed is defined in `./lua/plugins/` in a separate file.
-
-## User configuration
-
-The intention of my Neovim configuration was never to be a fully customizable "distribution" like LunarVim, SpaceVim, etc. but from time to time I like to change my color scheme and the idea of making this configurable came to my mind. Based upon this idea I implemented some further lightweight configuration options that might be useful.
-
-All options can be found in `./lua/settings.lua`.
-
-## Adding LSPs
-
-You can add LSPs via `lsp_servers` in settings.lua. The server will be installed by Mason und loaded by nvim-lspconfig. If you want to pass settings for the LSP have a look at `./lua/plugins/lsp/settings/` how to add settings for specific LSPs.
-
-## Remove plugins
-
-You can remove unwanted plugins by just removing the appropriate file in `./lua/plugins/`. Lazy will take care of removing the plugin.
-
-**Keep in mind that some plugins are configured to work in conjunction with other plugins. For instance, autopairs is configured in `./lua/vim/config/treesitter.lua`. For now there is no logic implemented that cross-checks such dependencies.**
-
-## Add plugins
-
-If you want to follow my method adding a plugin is straight forward:
-
-Create a file in `./lua/plugins/` following the expected format of Lazy.
-
-Open another instance of Neovim (I always try to keep one running instance of Neovim open in case I messed up my config) and run `Lazy sync`.
-
-## Inspiration
-
-- [LazyVim](https://github.com/LazyVim/LazyVim)
-- [LunarVim](https://github.com/LunarVim/LunarVim)
-- [SpaceVim](https://spacevim.org/)
-- [Doom-nvim](https://github.com/NTBBloodbath/doom-nvim)
-- [spf13-vim](https://github.com/spf13/spf13-vim)
-- [NvChad](https://nvchad.github.io/)
-- [Janus](https://github.com/carlhuda/janus)
+The [installation script](install_neovim) sets up all required tools on a fresh
+machine to work with the Lazyman Neovim config. The installation script can
+be invoked with `lazyman -I`.

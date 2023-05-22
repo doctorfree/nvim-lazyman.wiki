@@ -28,25 +28,50 @@ LOLCAT="lolcat"
 BOLD=$(tput bold 2>/dev/null)
 NORM=$(tput sgr0 2>/dev/null)
 PLEASE="Please enter your choice"
-FIG_TEXT="Lazyman"
 USEGUI=
 BASECFGS="Abstract AstroNvim Ecovim LazyVim LunarVim Nv NvChad SpaceVim MagicVim"
-PRSNLCFGS="Mini Ember Knvim Roiz Fennel Adib Optixal Plug Heiker Simple"
+PRSNLCFGS="Mini Ember Knvim Roiz Fennel Adib Optixal Plug Heiker Simple ONNO LaTeX"
 MINIMCFGS="Minimal StartBase Opinion StartLsp StartMason Modular"
 STARTCFGS="Basic Kickstart NvPak ${MINIMCFGS}"
 SPDIR="${HOME}/.SpaceVim.d"
 # Array with font names
 fonts=("lean" "slant" "shadow" "small" "script" "standard")
 # Supported themes
-themes=("nightfox" "tokyonight" "dracula" "kanagawa" "catppuccin" "tundra" "onedarkpro" "everforest" "monokai-pro")
+themes=("nightfox" "tokyonight" "dracula" "kanagawa" "catppuccin" "tundra"
+        "onedarkpro" "everforest" "monokai-pro")
 # Themes with styles
-styled_themes=("nightfox" "tokyonight" "dracula" "kanagawa" "catppuccin" "onedarkpro" "monokai-pro")
+styled_themes=("nightfox" "tokyonight" "dracula" "kanagawa" "catppuccin"
+               "onedarkpro" "monokai-pro")
+
+all_lsp_servers=("bashls" "cssmodules_ls" "denols" "dockerls" "eslint" "gopls"
+                 "graphql" "html" "jdtls" "jsonls" "julials" "ltex" "lua_ls"
+                 "marksman" "pylsp" "pyright" "sqlls" "tailwindcss" "texlab"
+                 "tsserver" "vimls" "yamlls")
+have_ccls=$(type -p ccls)
+[ "${have_ccls}" ] && all_lsp_servers+=("ccls")
+have_clangd=$(type -p clangd)
+[ "${have_clangd}" ] && all_lsp_servers+=("clangd")
+
+all_formatters=("actionlint" "goimports" "golangci-lint" "gofumpt"
+                "google-java-format" "latexindent" "markdownlint"
+                "prettier" "sql-formatter" "shellcheck" "shfmt"
+                "stylua" "tflint" "yamllint")
+have_beautysh=$(type -p beautysh)
+[ "${have_beautysh}" ] && all_formatters+=("beautysh")
+have_black=$(type -p black)
+[ "${have_black}" ] && all_formatters+=("black")
+have_ruff=$(type -p ruff)
+[ "${have_ruff}" ] && all_formatters+=("ruff")
+
+lsp_enabled_table=()
+for_enabled_table=()
 
 brief_usage() {
   printf "\nUsage: lazyman [-A] [-a] [-B] [-b branch] [-c] [-d] [-e] [-E config]"
-  printf "\n   [-F] [-g] [-i] [-j] [-k] [-l] [-m] [-M] [-s] [-S] [-v] [-n] [-p] [-P]"
-  printf "\n   [-q] [-h] [-H] [-I] [-L cmd] [-rR] [-C url] [-D subdir] [-N nvimdir]"
-  printf "\n   [-T] [-U] [-w conf] [-W] [-x conf] [-X] [-y] [-z] [-Z] [-u] [status]"
+  printf "\n   [-f path] [-F] [-g] [-i] [-j] [-k] [-l] [-m] [-M] [-s] [-S] [-v]"
+  printf "\n   [-n] [-p] [-P] [-q] [-Q] [-h] [-H] [-I] [-L cmd] [-rR] [-C url]"
+  printf "\n   [-D subdir] [-N nvimdir] [-T] [-U] [-w conf] [-W] [-x conf]"
+  printf "\n   [-X] [-y] [-z] [-Z] [-u] [install] [open] [remove] [status]"
   [ "$1" == "noexit" ] || exit 1
 }
 
@@ -66,6 +91,7 @@ usage() {
   printf "\n           'ecovim', 'nvchad', 'lazyvim', 'lunarvim', 'spacevim'"
   printf "\n       or any Neovim configuration directory in '~/.config'"
   printf "\n           (e.g. 'lazyman -E lazyvim foo.lua')"
+  printf "\n    -f 'path' fix treesitter 'help' parser in config file 'path'"
   printf "\n    -F indicates present the Lazyman Configuration menu"
   printf "\n    -g indicates install and initialize Abstract Neovim configuration"
   printf "\n    -j indicates install and initialize Nv Neovim configuration"
@@ -80,6 +106,7 @@ usage() {
   printf "\n    -p indicates use vim-plug rather than Lazy to initialize"
   printf "\n    -P indicates use Packer rather than Lazy to initialize"
   printf "\n    -q indicates quiet install"
+  printf "\n    -Q indicates exit after performing specified action(s)"
   printf "\n    -h indicates use Homebrew to install rather than native pkg mgr"
   printf "\n        (Pacman is always used on Arch Linux, Homebrew on macOS)"
   printf "\n    -H indicates compile and install the nightly Neovim build"
@@ -94,8 +121,8 @@ usage() {
   printf "\n    -U indicates update an existing configuration"
   printf "\n    -w 'conf' indicates install and initialize Personal 'conf' config"
   printf "\n       'conf' can be one of:"
-  printf "\n           'Mini' 'Knvim' 'Roiz' 'Fennel' 'Ember'"
-  printf "\n           'Adib' 'Optixal' 'Plug' 'Simple' 'Heiker'"
+  printf "\n           'Mini' 'Knvim' 'Roiz' 'Fennel' 'Ember' 'ONNO'"
+  printf "\n           'Adib' 'Optixal' 'Plug' 'Simple' 'Heiker' 'LaTeX'"
   printf "\n    -W indicates install and initialize all 'Personal' Neovim configurations"
   printf "\n    -x 'conf' indicates install and initialize nvim-starter 'conf' config"
   printf "\n       'conf' can be one of:"
@@ -106,6 +133,9 @@ usage() {
   printf "\n    -z indicates do not run nvim after initialization"
   printf "\n    -Z indicates do not install Homebrew, Neovim, or any other tools"
   printf "\n    -u displays this usage message and exits"
+  printf "\n    'install' fuzzy search and select configuration to install"
+  printf "\n    'open' fuzzy search and select configuration to open"
+  printf "\n    'remove' fuzzy search and select configuration to remove"
   printf "\n    'status' displays a brief status report and exits"
   printf "\nCommands act on NVIM_APPNAME, override with '-N nvimdir' or '-A'"
   printf "\nWithout arguments lazyman installs and initializes ${LAZYMAN}"
@@ -211,10 +241,23 @@ set_haves() {
   have_neovide=$(type -p neovide)
   have_figlet=$(type -p figlet)
   have_tscli=$(type -p tree-sitter)
+  have_julia=$(type -p julia)
+  have_composer=$(type -p composer)
   have_rocks=$(type -p luarocks)
   have_lolcat=$(type -p lolcat)
   have_rich=$(type -p rich)
   have_zoxi=$(type -p zoxide)
+}
+
+fix_help_file() {
+  helpfile="$1"
+  [ -f "${helpfile}" ] && {
+    grep help "${helpfile}" >/dev/null && {
+      cat "${helpfile}" | sed -e "s/\"help\",/\"vimdoc\",/" >/tmp/nvimhelp$$
+      cp /tmp/nvimhelp$$ "${helpfile}"
+      rm -f /tmp/nvimhelp$$
+    }
+  }
 }
 
 init_neovim() {
@@ -261,84 +304,131 @@ init_neovim() {
     }
   }
 
-  if [ "$debug" ]; then
-    if [ "${packer}" ]; then
-      nvim --headless -c 'autocmd User PackerComplete quitall' -c 'PackerSync'
-    else
-      if [ "${plug}" ]; then
-        nvim --headless -c 'set nomore' -c 'PlugInstall' -c 'qa'
-        nvim --headless -c 'set nomore' -c 'UpdateRemotePlugins' -c 'qa'
-        nvim --headless -c 'set nomore' -c 'GoInstallBinaries' -c 'qa'
+  skipthis=
+  [ "${custom_url}" ] && {
+    # Check for wakatime plugin and use debug mode if found
+    havewaka=
+    find "${HOME}"/.config/"${neodir}" -type f -print0 \
+      | xargs -0 grep wakatime/vim-wakatime >/dev/null && {
+      [ -f "${HOME}"/.wakatime.cfg ] && havewaka=1
+      wakafile=$(find "${HOME}"/.config/"${neodir}" -type f -print0 | xargs -0 grep wakatime/vim-wakatime | head -1 | awk -F ':' ' { print $1 } ')
+      printf "\n\nThe ${neodir} Neovim configuration appears to use the WakaTime metrics plugin."
+      printf "\nand cannot be automatically initialized as it requires user interaction."
+      if [ "${havewaka}" ]; then
+        printf "\nHowever, it appears you may have previously configured WakaTime."
+        printf "\nWould you like to proceed with the Neovim ${neodir} initialization?\n"
+        while true; do
+          read -r -p "Initialze ${neodir} (may hang if API key not configured) ? (y/n) " yn
+          case $yn in
+            [Yy]*)
+              printf "\nProceeding with initialization of ${neodir}"
+              printf "\nIf the initialization process hangs, 'Ctrl-c' to exit and manually initialize\n"
+              break
+              ;;
+            [Nn]*)
+              printf "\nSkipping initialization of ${neodir}\n"
+              skipthis=1
+              break
+              ;;
+            *)
+              printf "\nPlease answer yes or no.\n"
+              ;;
+          esac
+        done
       else
-        if [ "${neodir}" == "${spacevimdir}" ]; then
-          nvim --headless "+SPInstall" +qa
-          nvim --headless "+UpdateRemotePlugins" +qa
+        skipthis=1
+      fi
+      [ "${skipthis}" ] && {
+        printf "\nTo initialize this configuration, either comment out the WakaTime plugin in:"
+        printf "\n\t${wakafile}"
+        printf "\nor get a WakaTime API key and manually initialize this configuration with:"
+        printf "\n\tNVIM_APPNAME=${neodir} nvim"
+        printf "\n\nSkipping auto-initialization, press <Enter> to continue ... "
+        read -r yn
+      }
+    }
+  }
+
+  [ "${skipthis}" ] || {
+    if [ "$debug" ]; then
+      [ "$quiet" ] || printf "\nInitializing configuration in debug mode ..."
+      if [ "${packer}" ]; then
+        nvim --headless -c 'autocmd User PackerComplete quitall' -c 'PackerSync'
+      else
+        if [ "${plug}" ]; then
+          nvim --headless -c 'set nomore' -c 'PlugInstall' -c 'qa'
+          nvim --headless -c 'set nomore' -c 'UpdateRemotePlugins' -c 'qa'
+          nvim --headless -c 'set nomore' -c 'GoInstallBinaries' -c 'qa'
         else
-          if [ "${neodir}" == "${lunarvimdir}" ]; then
-            export NVIM_APPNAME="nvim-LunarVim"
-            export LUNARVIM_RUNTIME_DIR="${HOME}/.local/share/${NVIM_APPNAME}"
-            export LUNARVIM_CONFIG_DIR="${HOME}/.config/${NVIM_APPNAME}"
-            export LUNARVIM_CACHE_DIR="${HOME}/.cache/${NVIM_APPNAME}"
-            export LUNARVIM_BASE_DIR="${HOME}/.config/${NVIM_APPNAME}"
-          fi
-          if [ "${treesitter}" ]
-          then
-            nvim --headless '+TSUpdate' +qa
+          if [ "${neodir}" == "${spacevimdir}" ]; then
+            nvim --headless "+SPInstall" +qa
+            nvim --headless "+UpdateRemotePlugins" +qa
           else
-            [ "${neodir}" == "${minivimdir}" ] || {
-              nvim --headless "+Lazy! sync" +qa
-              [ "${neodir}" == "${nvchaddir}" ] && {
-                nvim --headless "+MasonInstallAll" +qa
+            if [ "${neodir}" == "${lunarvimdir}" ]; then
+              export NVIM_APPNAME="nvim-LunarVim"
+              export LUNARVIM_RUNTIME_DIR="${HOME}/.local/share/${NVIM_APPNAME}"
+              export LUNARVIM_CONFIG_DIR="${HOME}/.config/${NVIM_APPNAME}"
+              export LUNARVIM_CACHE_DIR="${HOME}/.cache/${NVIM_APPNAME}"
+              export LUNARVIM_BASE_DIR="${HOME}/.config/${NVIM_APPNAME}"
+            fi
+            if [ "${treesitter}" ]; then
+              nvim --headless '+TSUpdate' +qa
+            else
+              [ "${neodir}" == "${minivimdir}" ] || {
+                nvim --headless "+Lazy! sync" +qa
+                [ "${neodir}" == "${nvchaddir}" ] && {
+                  nvim --headless "+MasonInstallAll" +qa
+                }
               }
-            }
+            fi
           fi
         fi
       fi
-    fi
-    [ -d "${HOME}/.config/${neodir}/doc" ] && {
-      nvim --headless "+helptags ${HOME}/.config/${neodir}/doc" +qa
-    }
-  else
-    [ "$quiet" ] || printf "\nInitializing configuration ..."
-    if [ "${packer}" ]; then
-      nvim --headless -c \
-        'autocmd User PackerComplete quitall' -c 'PackerSync' >/dev/null 2>&1
+      [ -d "${HOME}/.config/${neodir}/doc" ] && {
+        nvim --headless "+helptags ${HOME}/.config/${neodir}/doc" +qa
+      }
+      [ "$quiet" ] || printf " done\n"
     else
-      if [ "${plug}" ]; then
-        nvim --headless -c 'set nomore' -c 'PlugInstall' -c 'qa' >/dev/null 2>&1
-        nvim --headless -c 'set nomore' -c 'UpdateRemotePlugins' -c 'qa' >/dev/null 2>&1
-        nvim --headless -c 'set nomore' -c 'GoInstallBinaries' -c 'qa' >/dev/null 2>&1
+      [ "$quiet" ] || printf "\nInitializing configuration ..."
+      if [ "${packer}" ]; then
+        nvim --headless -c \
+          'autocmd User PackerComplete quitall' -c 'PackerSync' >/dev/null 2>&1
       else
-        if [ "${neodir}" == "${spacevimdir}" ]; then
-          nvim --headless "+SPInstall" +qa >/dev/null 2>&1
-          nvim --headless "+UpdateRemotePlugins" +qa >/dev/null 2>&1
+        if [ "${plug}" ]; then
+          nvim --headless -c 'set nomore' -c 'PlugInstall' -c 'qa' >/dev/null 2>&1
+          nvim --headless -c 'set nomore' -c 'UpdateRemotePlugins' -c 'qa' >/dev/null 2>&1
+          nvim --headless -c 'set nomore' -c 'GoInstallBinaries' -c 'qa' >/dev/null 2>&1
         else
-          if [ "${neodir}" == "${lunarvimdir}" ]; then
-            export NVIM_APPNAME="nvim-LunarVim"
-            export LUNARVIM_RUNTIME_DIR="${HOME}/.local/share/${NVIM_APPNAME}"
-            export LUNARVIM_CONFIG_DIR="${HOME}/.config/${NVIM_APPNAME}"
-            export LUNARVIM_CACHE_DIR="${HOME}/.cache/${NVIM_APPNAME}"
-            export LUNARVIM_BASE_DIR="${HOME}/.config/${NVIM_APPNAME}"
-          fi
-          if [ "${treesitter}" ]
-          then
-            nvim --headless '+TSUpdate' +qa >/dev/null 2>&1
+          if [ "${neodir}" == "${spacevimdir}" ]; then
+            nvim --headless "+SPInstall" +qa >/dev/null 2>&1
+            nvim --headless "+UpdateRemotePlugins" +qa >/dev/null 2>&1
           else
-            [ "${neodir}" == "${minivimdir}" ] || {
-              nvim --headless "+Lazy! sync" +qa >/dev/null 2>&1
-              [ "${neodir}" == "${nvchaddir}" ] && {
-                nvim --headless "+MasonInstallAll" +qa >/dev/null 2>&1
+            if [ "${neodir}" == "${lunarvimdir}" ]; then
+              export NVIM_APPNAME="nvim-LunarVim"
+              export LUNARVIM_RUNTIME_DIR="${HOME}/.local/share/${NVIM_APPNAME}"
+              export LUNARVIM_CONFIG_DIR="${HOME}/.config/${NVIM_APPNAME}"
+              export LUNARVIM_CACHE_DIR="${HOME}/.cache/${NVIM_APPNAME}"
+              export LUNARVIM_BASE_DIR="${HOME}/.config/${NVIM_APPNAME}"
+            fi
+            if [ "${treesitter}" ]; then
+              nvim --headless '+TSUpdate' +qa >/dev/null 2>&1
+            else
+              [ "${neodir}" == "${minivimdir}" ] || {
+                nvim --headless "+Lazy! sync" +qa >/dev/null 2>&1
+                [ "${neodir}" == "${nvchaddir}" ] && {
+                  nvim --headless "+MasonInstallAll" +qa >/dev/null 2>&1
+                }
               }
-            }
+            fi
           fi
         fi
       fi
+      [ -d "${HOME}/.config/${neodir}/doc" ] && {
+        nvim --headless "+helptags ${HOME}/.config/${neodir}/doc" +qa >/dev/null 2>&1
+      }
+      [ "$quiet" ] || printf " done\n"
     fi
-    [ -d "${HOME}/.config/${neodir}/doc" ] && {
-      nvim --headless "+helptags ${HOME}/.config/${neodir}/doc" +qa >/dev/null 2>&1
-    }
-    [ "$quiet" ] || printf " done"
-  fi
+  }
   [ "${neodir}" == "${magicvimdir}" ] && packer=${oldpack}
   [ "${neodir}" == "${lazymandir}" ] && {
     [ -f "${LMANDIR}/.initialized" ] || {
@@ -515,7 +605,14 @@ update_config() {
     }
     [ "$tellme" ] || {
       [ "${ndir}" == "${lazymandir}" ] && {
+        restore_config=
         [ -f "${HOME}/${GITDIR}/lua/configuration.lua" ] && {
+          export NVIM_APPNAME="nvim-Lazyman"
+          config_version=$(nvim -l ${GET_CONF} config_version 2>&1)
+          [ "${config_version}" ] && [ "${config_version}" != "nil" ] && {
+            config_number=$((${config_version}))
+            [ ${config_number} -ge 211 ] && restore_config=1
+          }
           cp "${HOME}/${GITDIR}/lua/configuration.lua" /tmp/lazyconf$$
         }
       }
@@ -530,20 +627,27 @@ update_config() {
   }
   [ "${ndir}" == "${lazymandir}" ] && {
     [ -f /tmp/lazyconf$$ ] && {
-      if grep 'conf.enable_alpha' /tmp/lazyconf$$ > /dev/null
-      then
+      if [ "${restore_config}" ]; then
+        [ -f "${HOME}/${GITDIR}/lua/configuration.lua" ] && {
+          printf "\nSaving new configuration file as:"
+          printf "\n\t${HOME}/${GITDIR}/lua/configuration-new.lua"
+          cp "${HOME}/${GITDIR}/lua/configuration.lua" \
+            "${HOME}/${GITDIR}/lua/configuration-new.lua"
+        }
+        printf "\nRestoring your previous configuration file as:"
+        printf "\n\t${HOME}/${GITDIR}/lua/configuration.lua"
+        cp /tmp/lazyconf$$ "${HOME}/${GITDIR}/lua/configuration.lua"
+      else
         cp /tmp/lazyconf$$ "${HOME}/${GITDIR}/lua/configuration-prev.lua"
         printf "\n\nThe format of the Lazyman configuration file has changed."
         printf "\nSaving your previous configuration file as:"
         printf "\n\t${HOME}/${GITDIR}/lua/configuration-prev.lua"
         printf "\nRe-apply any customizations to the new config at:"
         printf "\n\t${HOME}/${GITDIR}/lua/configuration.lua"
-        printf "\nPress Enter to continue\n"
-        read -r yn
-      else
-        cp /tmp/lazyconf$$ "${HOME}/${GITDIR}/lua/configuration.lua"
       fi
       rm -f /tmp/lazyconf$$
+      printf "\nPress <Enter> to continue ... "
+      read -r yn
     }
     [ -d "${HOME}"/.local/bin ] || mkdir -p "${HOME}"/.local/bin
     [ -f "${LMANDIR}"/lazyman.sh ] && {
@@ -588,7 +692,13 @@ update_config() {
   }
   [ "${ndir}" == "${minivimdir}" ] && {
     git -C "${HOME}/${GITDIR}" submodule update \
-        --remote --init --recursive >/dev/null 2>&1
+      --remote --init --recursive >/dev/null 2>&1
+  }
+  [ "${ndir}" == "${onnovimdir}" ] && {
+    fix_help_file "${HOME}/.config/${ndir}/${fix_onno}"
+  }
+  [ "${ndir}" == "${latexvimdir}" ] && {
+    fix_help_file "${HOME}/.config/${ndir}/${fix_latex}"
   }
 }
 
@@ -633,6 +743,11 @@ clone_repo() {
 }
 
 show_figlet() {
+  if [ "$1" ]; then
+    FIG_TEXT="$1"
+  else
+    FIG_TEXT="Lazyman"
+  fi
   # Seed random generator
   RANDOM=$$$(date +%s)
   USE_FONT=${fonts[$RANDOM % ${#fonts[@]}]}
@@ -726,10 +841,82 @@ show_alias() {
   printf "\n"
 }
 
+get_conf_table() {
+  confname="$1"
+  if [ "${confname}" == "lsp_servers" ]; then
+    lsp_enabled_table=()
+    while read -r val; do
+      lsp_enabled_table+=("$val")
+    done < <(NVIM_APPNAME="nvim-Lazyman" nvim -l ${GET_CONF} ${confname} 2>&1)
+    enable_ccls=$(get_conf_value enable_ccls)
+    if [ "${enable_ccls}" == "true" ]; then
+      lsp_enabled_table+=("ccls")
+    fi
+    enable_clangd=$(get_conf_value enable_clangd)
+    if [ "${enable_clangd}" == "true" ]; then
+      lsp_enabled_table+=("clangd")
+    fi
+  else
+    if [ "${confname}" == "formatters_linters" ]; then
+      for_enabled_table=()
+      while read -r val; do
+        for_enabled_table+=("$val")
+      done < <(NVIM_APPNAME="nvim-Lazyman" nvim -l ${GET_CONF} ${confname} 2>&1)
+      while read -r val; do
+        for_enabled_table+=("$val")
+      done < <(NVIM_APPNAME="nvim-Lazyman" nvim -l ${GET_CONF} "external_formatters" 2>&1)
+    fi
+  fi
+}
+
 get_conf_value() {
   confname="$1"
   confval=$(NVIM_APPNAME="nvim-Lazyman" nvim -l ${GET_CONF} ${confname} 2>&1)
   echo "${confval}"
+}
+
+set_conf_table() {
+  marker="$1"
+  confval="$2"
+  action="$3"
+  case ${confval} in
+    ccls)
+      case ${action} in
+        disable)
+          set_conf_value "enable_ccls" "false"
+          ;;
+        enable)
+          set_conf_value "enable_ccls" "true"
+          ;;
+      esac
+      ;;
+    clangd)
+      case ${action} in
+        disable)
+          set_conf_value "enable_clangd" "false"
+          ;;
+        enable)
+          set_conf_value "enable_clangd" "true"
+          ;;
+      esac
+      ;;
+    *)
+      grep "${marker}" "${NVIMCONF}" | grep "${confval}" >/dev/null && {
+        case ${action} in
+          disable)
+            cat "${NVIMCONF}" \
+              | sed -e "s/  \"${confval}\", -- ${marker}/  -- \"${confval}\", -- ${marker}/" >/tmp/nvim$$
+            ;;
+          enable)
+            cat "${NVIMCONF}" \
+              | sed -e "s/-- \"${confval}\", -- ${marker}/\"${confval}\", -- ${marker}/" >/tmp/nvim$$
+            ;;
+        esac
+        cp /tmp/nvim$$ "${NVIMCONF}"
+        rm -f /tmp/nvim$$
+      }
+      ;;
+  esac
 }
 
 set_conf_value() {
@@ -751,14 +938,43 @@ set_conf_value() {
   }
 }
 
-set_chat_gpt() {
-  [ "$OPENAI_API_KEY" ] && {
-    grep 'conf.enable_chatgpt' "${NVIMCONF}" >/dev/null && {
+set_ranger_float() {
+  have_ranger=$(type -p ranger)
+  [ "${have_ranger}" ] || {
+    ranger_float=$(get_conf_value enable_ranger_float)
+    [ "${ranger_float}" == "true" ] && {
       cat "${NVIMCONF}" \
-        | sed -e "s/conf.enable_chatgpt.*/conf.enable_chatgpt = true/" >/tmp/nvim$$
+        | sed -e "s/conf.enable_ranger_float.*/conf.enable_ranger_float = false/" >/tmp/nvim$$
       cp /tmp/nvim$$ "${NVIMCONF}"
       rm -f /tmp/nvim$$
     }
+  }
+}
+
+set_waka_opt() {
+  waka="false"
+  [ -f "${HOME}"/.wakatime.cfg ] && {
+    grep api_key "${HOME}"/.wakatime.cfg >/dev/null && waka="true"
+  }
+  grep 'conf.enable_wakatime' "${NVIMCONF}" >/dev/null && {
+    cat "${NVIMCONF}" \
+      | sed -e "s/conf.enable_wakatime.*/conf.enable_wakatime = ${waka}/" >/tmp/nvim$$
+    cp /tmp/nvim$$ "${NVIMCONF}"
+    rm -f /tmp/nvim$$
+  }
+}
+
+set_chat_gpt() {
+  if [ "$OPENAI_API_KEY" ]; then
+    openai="true"
+  else
+    openai="false"
+  fi
+  grep 'conf.enable_chatgpt' "${NVIMCONF}" >/dev/null && {
+    cat "${NVIMCONF}" \
+      | sed -e "s/conf.enable_chatgpt.*/conf.enable_chatgpt = ${openai}/" >/tmp/nvim$$
+    cp /tmp/nvim$$ "${NVIMCONF}"
+    rm -f /tmp/nvim$$
   }
 }
 
@@ -766,93 +982,197 @@ install_config() {
   confname="$1"
   case ${confname} in
     Abstract)
-      lazyman -g -z -y -Q
+      lazyman -g -z -y -Q -q
       ;;
     AstroNvim)
-      lazyman -a -z -y -Q
+      lazyman -a -z -y -Q -q
       ;;
     Basic)
-      lazyman -x Basic -z -y -Q
+      lazyman -x Basic -z -y -Q -q
       ;;
     Ecovim)
-      lazyman -e -z -y -Q
+      lazyman -e -z -y -Q -q
       ;;
     Kickstart)
-      lazyman -k -z -y -Q
+      lazyman -k -z -y -Q -q
       ;;
     Lazyman)
-      lazyman -i -z -y -Q
+      lazyman -i -z -y -Q -q
       ;;
     LazyVim)
-      lazyman -l -z -y -Q
+      lazyman -l -z -y -Q -q
       ;;
     LunarVim)
-      lazyman -v -z -y -Q
+      lazyman -v -z -y -Q -q
       ;;
     Mini)
-      lazyman -M -z -y -Q
+      lazyman -M -z -y -Q -q
       ;;
     Nv)
-      lazyman -j -z -y -Q
+      lazyman -j -z -y -Q -q
       ;;
     NvChad)
-      lazyman -c -z -y -Q
+      lazyman -c -z -y -Q -q
       ;;
     SpaceVim)
-      lazyman -s -z -y -Q
+      lazyman -s -z -y -Q -q
       ;;
     MagicVim)
-      lazyman -m -z -y -Q
+      lazyman -m -z -y -Q -q
       ;;
     Adib)
-      lazyman -w Adib -z -y -Q
+      lazyman -w Adib -z -y -Q -q
+      ;;
+    ONNO)
+      lazyman -w ONNO -z -y -Q -q
+      ;;
+    LaTeX)
+      lazyman -w LaTeX -z -y -Q -q
       ;;
     Ember)
-      lazyman -w Ember -z -y -Q
+      lazyman -w Ember -z -y -Q -q
       ;;
     Knvim)
-      lazyman -w Knvim -z -y -Q
+      lazyman -w Knvim -z -y -Q -q
       ;;
     Roiz)
-      lazyman -w Roiz -z -y -Q
+      lazyman -w Roiz -z -y -Q -q
       ;;
     Fennel)
-      lazyman -w Fennel -z -y -Q
+      lazyman -w Fennel -z -y -Q -q
       ;;
     NvPak)
-      lazyman -x NvPak -z -y -Q
+      lazyman -x NvPak -z -y -Q -q
       ;;
     Optixal)
-      lazyman -w Optixal -z -y -Q
+      lazyman -w Optixal -z -y -Q -q
       ;;
     Plug)
-      lazyman -w Plug -z -y -Q
+      lazyman -w Plug -z -y -Q -q
       ;;
     Heiker)
-      lazyman -w Heiker -z -y -Q
+      lazyman -w Heiker -z -y -Q -q
       ;;
     Minimal)
-      lazyman -x Minimal -z -y -Q
+      lazyman -x Minimal -z -y -Q -q
       ;;
     Simple)
-      lazyman -w Simple -z -y -Q
+      lazyman -w Simple -z -y -Q -q
       ;;
     StartBase)
-      lazyman -x StartBase -z -y -Q
+      lazyman -x StartBase -z -y -Q -q
       ;;
     Opinion)
-      lazyman -x Opinion -z -y -Q
+      lazyman -x Opinion -z -y -Q -q
       ;;
     StartLsp)
-      lazyman -x StartLsp -z -y -Q
+      lazyman -x StartLsp -z -y -Q -q
       ;;
     StartMason)
-      lazyman -x StartMason -z -y -Q
+      lazyman -x StartMason -z -y -Q -q
       ;;
     Modular)
-      lazyman -x Modular -z -y -Q
+      lazyman -x Modular -z -y -Q -q
       ;;
   esac
+}
+
+select_install() {
+  set_haves
+  [ "${have_fzf}" ] || {
+    printf "\n\nConfiguration selection requires fzf but fzf is not found."
+    printf "\nInstall fzf with 'lazyman -I' and verify fzf is in your PATH."
+    printf "\nExiting\n"
+    exit 1
+  }
+  items=()
+  if [ -f "${LMANDIR}"/.lazymanrc ]; then
+    source "${LMANDIR}"/.lazymanrc
+  else
+    printf "\n\n${LMANDIR}/.lazymanrc not found or not readable."
+    printf "\nCheck your Lazyman installation."
+    printf "\nExiting\n"
+    exit 1
+  fi
+  readarray -t sorted < <(printf '%s\0' "${items[@]}" | sort -z | xargs -0n1)
+  uninstalled=()
+  for neovim in ${BASECFGS} ${PRSNLCFGS} ${STARTCFGS}; do
+    basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+    if [[ ! " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+      uninstalled+=("${basenvdir}")
+    fi
+  done
+  numunins=${#uninstalled[@]}
+  if [ ${numunins} -gt 0 ]; then
+    choice=$(printf "%s\n" "${uninstalled[@]}" \
+      | fzf --prompt=" Install Neovim Config  " --layout=reverse --border --exit-0)
+    [ "${choice}" ] && {
+      if [[ " ${uninstalled[*]} " =~ " ${choice} " ]]; then
+        install_config "${choice}"
+      else
+        printf "\n\nUnknown configuration choice: ${choice}\n"
+      fi
+    }
+  else
+    printf "\n\nAll supported Lazyman Neovim configurations are installed\n"
+  fi
+  exit 0
+}
+
+select_open() {
+  set_haves
+  if [ -f "${LMANDIR}"/.lazymanrc ]; then
+    source "${LMANDIR}"/.lazymanrc
+  else
+    printf "\n\n${LMANDIR}/.lazymanrc not found or not readable."
+    printf "\nCheck your Lazyman installation."
+    printf "\nExiting\n"
+    exit 1
+  fi
+  if [ "${USEGUI}" ]; then
+    if [ "${have_neovide}" ]; then
+      if alias neovides >/dev/null 2>&1; then
+        neovselect
+        exit 0
+      fi
+    fi
+  fi
+  if alias nvims >/dev/null 2>&1; then
+    nvimselect
+  else
+    printf "\nLazyman nvims aliases incorrectly configured."
+    printf "\nUnable to display selection menu. Exiting.\n"
+    exit 1
+  fi
+  exit 0
+}
+
+select_remove() {
+  set_haves
+  if [ -f "${LMANDIR}"/.lazymanrc ]; then
+    source "${LMANDIR}"/.lazymanrc
+  else
+    printf "\n\n${LMANDIR}/.lazymanrc not found or not readable."
+    printf "\nCheck your Lazyman installation."
+    printf "\nExiting\n"
+    exit 1
+  fi
+  if [ "${USEGUI}" ]; then
+    if [ "${have_neovide}" ]; then
+      if alias neovides >/dev/null 2>&1; then
+        neovselect -r
+        exit 0
+      fi
+    fi
+  fi
+  if alias nvims >/dev/null 2>&1; then
+    nvimselect -r
+  else
+    printf "\nLazyman nvims aliases incorrectly configured."
+    printf "\nUnable to display selection menu. Exiting.\n"
+    exit 1
+  fi
+  exit 0
 }
 
 select_theme_style() {
@@ -897,7 +1217,11 @@ select_theme_style() {
       mainmenu=
       [ "$debug" ] || tput reset
       printf "\n"
-      [ "${have_figlet}" ] && show_figlet
+      if [ "${have_rich}" ]; then
+        rich "[cyan]Select Theme Style[/cyan]" -p -a rounded -c -C
+      else
+        [ "${have_figlet}" ] && show_figlet "Style"
+      fi
       printf "\n"
       PS3="${BOLD}${PLEASE} (numeric or text, 'h' for help): ${NORM}"
       options=()
@@ -1119,7 +1443,11 @@ select_theme() {
       mainmenu=
       [ "$debug" ] || tput reset
       printf "\n"
-      [ "${have_figlet}" ] && show_figlet
+      if [ "${have_rich}" ]; then
+        rich "[cyan]Select Theme[/cyan]" -p -a rounded -c -C
+      else
+        [ "${have_figlet}" ] && show_figlet "Theme"
+      fi
       printf "\n"
       PS3="${BOLD}${PLEASE} (numeric or text, 'h' for help): ${NORM}"
       options=()
@@ -1204,61 +1532,34 @@ select_theme() {
   [ "${mainmenu}" ] && show_main_menu
 }
 
-show_conf_menu() {
+show_plugin_menu() {
   set_haves
   while true; do
     mainmenu=
+    confmenu=
+    lspmenu=
+    formenu=
     [ -f ${GET_CONF} ] || {
       printf "\n\nWARNING: missing ${GET_CONF}"
       printf "\nUnable to modify configuration from this menu"
       printf "\nYou may need to update or re-install Lazyman"
-      printf "\nPress Enter to continue\n"
+      printf "\nPress <Enter> to continue ... "
       read -r yn
       mainmenu=1
       break
     }
     [ "$debug" ] || tput reset
-    [ "${have_figlet}" ] && show_figlet
-    theme=$(get_conf_value theme)
-    use_theme="${theme}"
-    theme_style=$(get_conf_value theme_style)
-    use_theme_style="${theme_style}"
-    enable_transparent=$(get_conf_value enable_transparent)
-    if [ "${enable_transparent}" == "true" ]; then
-      use_transparent=""
+    if [ "${have_rich}" ]; then
+      rich "[b cyan]Lazyman Plugins Configuration Menu[/]" -p -a rounded -c -C
+      rich "[b green]Manage the Neovim plugins enabled in[/] [b yellow]~/.config/nvim-Lazyman[/]" -p -c
     else
-      use_transparent="✗"
+      [ "${have_figlet}" ] && show_figlet "Plugins"
     fi
-    mapleader=$(get_conf_value mapleader)
-    use_mapleader="${mapleader}"
-    maplocalleader=$(get_conf_value maplocalleader)
-    use_maplocalleader="${maplocalleader}"
-    enable_number=$(get_conf_value number)
-    if [ "${enable_number}" == "true" ]; then
-      use_number=""
-    else
-      use_number="✗"
-    fi
-    enable_relative_number=$(get_conf_value relative_number)
-    if [ "${enable_relative_number}" == "true" ]; then
-      use_relative_number=""
-    else
-      use_relative_number="✗"
-    fi
-    enable_list=$(get_conf_value list)
-    if [ "${enable_list}" == "true" ]; then
-      use_list=""
-    else
-      use_list="✗"
-    fi
+    printf '\n'
     session_manager=$(get_conf_value session_manager)
     use_session_manager="${session_manager}"
-    enable_neotree=$(get_conf_value enable_neotree)
-    if [ "${enable_neotree}" == "true" ]; then
-      use_neotree="neo-tree"
-    else
-      use_neotree="nvim-tree"
-    fi
+    file_tree=$(get_conf_value file_tree)
+    use_neotree="${file_tree}"
     enable_noice=$(get_conf_value enable_noice)
     if [ "${enable_noice}" == "true" ]; then
       use_noice=""
@@ -1277,6 +1578,12 @@ show_conf_menu() {
     else
       use_rainbow2="✗"
     fi
+    enable_surround=$(get_conf_value enable_surround)
+    if [ "${enable_surround}" == "true" ]; then
+      use_surround=""
+    else
+      use_surround="✗"
+    fi
     enable_fancy=$(get_conf_value enable_fancy)
     if [ "${enable_fancy}" == "true" ]; then
       use_fancy=""
@@ -1289,35 +1596,89 @@ show_conf_menu() {
     else
       use_wilder="✗"
     fi
-    enable_statusline=$(get_conf_value enable_statusline)
-    if [ "${enable_statusline}" == "true" ]; then
-      use_statusline=""
-    else
-      use_statusline="✗"
-    fi
-    enable_tabline=$(get_conf_value enable_tabline)
-    if [ "${enable_tabline}" == "true" ]; then
-      use_tabline=""
-    else
-      use_tabline="✗"
-    fi
-    enable_winbar=$(get_conf_value enable_winbar)
-    if [ "${enable_winbar}" == "true" ]; then
-      use_winbar=""
-    else
-      use_winbar="✗"
-    fi
     enable_terminal=$(get_conf_value enable_terminal)
     if [ "${enable_terminal}" == "true" ]; then
       use_terminal=""
     else
       use_terminal="✗"
     fi
+    enable_toggleterm=$(get_conf_value enable_toggleterm)
+    if [ "${enable_toggleterm}" == "true" ]; then
+      use_toggleterm=""
+    else
+      use_toggleterm="✗"
+    fi
+    enable_wakatime=$(get_conf_value enable_wakatime)
+    if [ "${enable_wakatime}" == "true" ]; then
+      use_wakatime=""
+    else
+      use_wakatime="✗"
+    fi
+    enable_asciiart=$(get_conf_value enable_asciiart)
+    if [ "${enable_asciiart}" == "true" ]; then
+      use_asciiart=""
+    else
+      use_asciiart="✗"
+    fi
+    enable_cheatsheet=$(get_conf_value enable_cheatsheet)
+    if [ "${enable_cheatsheet}" == "true" ]; then
+      use_cheatsheet=""
+    else
+      use_cheatsheet="✗"
+    fi
+    enable_hop=$(get_conf_value enable_hop)
+    if [ "${enable_hop}" == "true" ]; then
+      use_hop=""
+    else
+      use_hop="✗"
+    fi
+    enable_ranger=$(get_conf_value enable_ranger_float)
+    if [ "${enable_ranger}" == "true" ]; then
+      use_ranger=""
+    else
+      use_ranger="✗"
+    fi
+    enable_coding=$(get_conf_value enable_coding)
+    if [ "${enable_coding}" == "true" ]; then
+      use_coding=""
+    else
+      use_coding="✗"
+    fi
+    enable_compile=$(get_conf_value enable_compile)
+    if [ "${enable_compile}" == "true" ]; then
+      use_compile=""
+    else
+      use_compile="✗"
+    fi
+    enable_bbye=$(get_conf_value enable_bbye)
+    if [ "${enable_bbye}" == "true" ]; then
+      use_bbye=""
+    else
+      use_bbye="✗"
+    fi
+    enable_startuptime=$(get_conf_value enable_startuptime)
+    if [ "${enable_startuptime}" == "true" ]; then
+      use_startuptime=""
+    else
+      use_startuptime="✗"
+    fi
+    enable_dressing=$(get_conf_value enable_dressing)
+    if [ "${enable_dressing}" == "true" ]; then
+      use_dressing=""
+    else
+      use_dressing="✗"
+    fi
     enable_games=$(get_conf_value enable_games)
     if [ "${enable_games}" == "true" ]; then
       use_games=""
     else
       use_games="✗"
+    fi
+    enable_renamer=$(get_conf_value enable_renamer)
+    if [ "${enable_renamer}" == "true" ]; then
+      use_renamer=""
+    else
+      use_renamer="✗"
     fi
     use_dash=$(get_conf_value dashboard)
     enable_bookmarks=$(get_conf_value enable_bookmarks)
@@ -1376,66 +1737,52 @@ show_conf_menu() {
     else
       use_color_indentline="✗"
     fi
-    show_diagnostics=$(get_conf_value show_diagnostics)
-    use_show_diagnostics="${show_diagnostics}"
-    enable_semantic_highlighting=$(get_conf_value enable_semantic_highlighting)
-    if [ "${enable_semantic_highlighting}" == "true" ]; then
-      use_semantic_highlighting=""
-    else
-      use_semantic_highlighting="✗"
-    fi
-    convert_semantic_highlighting=$(get_conf_value convert_semantic_highlighting)
-    if [ "${convert_semantic_highlighting}" == "true" ]; then
-      convert_semantic_highlighting=""
-    else
-      convert_semantic_highlighting="✗"
-    fi
     PS3="${BOLD}${PLEASE} (numeric or text, 'h' for help): ${NORM}"
     options=()
-    options+=("Theme [${use_theme}]")
-    if [[ " ${styled_themes[*]} " =~ " ${use_theme} " ]]; then
-      options+=("Style [${use_theme_style}]")
-    fi
+    options+=("Ascii Art     [${use_asciiart}]")
+    options+=("Bdelete cmd   [${use_bbye}]")
+    options+=("Bookmarks     [${use_bookmarks}]")
+    options+=("ChatGPT       [${use_chatgpt}]")
+    options+=("Cheatsheets   [${use_cheatsheet}]")
+    options+=("Enable coding [${use_coding}]")
+    options+=("Compile & Run [${use_compile}]")
     options+=("Dashboard [${use_dash}]")
     if [ "${use_dash}" == "alpha" ]; then
-      options+=("Alpha Header  [${use_dashboard_header}]")
-      options+=("Recent Files  [${use_dashboard_recent_files}]")
-      options+=("Quick Links   [${use_dashboard_quick_links}]")
+      options+=(" Alpha Header [${use_dashboard_header}]")
+      options+=(" Recent Files [${use_dashboard_recent_files}]")
+      options+=(" Quick Links  [${use_dashboard_quick_links}]")
     fi
-    options+=("Diagnostics [${use_show_diagnostics}]")
-    options+=("File Tree [${use_neotree}]")
-    options+=("Session [${use_session_manager}]")
-    options+=("Leader        [${use_mapleader}]")
-    options+=("Local Leader  [${use_maplocalleader}]")
-    options+=("Transparency  [${use_transparent}]")
-    options+=("Number Lines  [${use_number}]")
-    options+=("Relative Nums [${use_relative_number}]")
-    options+=("List Chars    [${use_list}]")
-    options+=("Noice UI      [${use_noice}]")
-    options+=("ChatGPT       [${use_chatgpt}]")
-    options+=("Rainbow 2     [${use_rainbow2}]")
+    options+=("Dressing UI   [${use_dressing}]")
     options+=("Fancy Icons   [${use_fancy}]")
-    options+=("Wilder Menus  [${use_wilder}]")
-    options+=("Terminal      [${use_terminal}]")
+    options+=("File Tree [${use_neotree}]")
     options+=("Enable Games  [${use_games}]")
-    options+=("Bookmarks     [${use_bookmarks}]")
+    options+=("Enable Hop    [${use_hop}]")
     options+=("Enable IDE    [${use_ide}]")
-    options+=("Navigator     [${use_navigator}]")
-    options+=("Project       [${use_project}]")
-    options+=("Picker        [${use_picker}]")
-    options+=("Smooth Scroll [${use_smooth_scrolling}]")
     options+=("Color Indent  [${use_color_indentline}]")
-    options+=("Semantic HL   [${use_semantic_highlighting}]")
-    options+=("Convert SemHL [${convert_semantic_highlighting}]")
-    options+=("Status Line   [${use_statusline}]")
-    options+=("Tab Line      [${use_tabline}]")
-    options+=("Winbar        [${use_winbar}]")
+    options+=("Navigator     [${use_navigator}]")
+    options+=("Noice UI      [${use_noice}]")
+    options+=("Picker        [${use_picker}]")
+    options+=("Project       [${use_project}]")
+    options+=("Rainbow 2     [${use_rainbow2}]")
+    options+=("Enable Ranger [${use_ranger}]")
+    options+=("Enable Rename [${use_renamer}]")
+    options+=("Session [${use_session_manager}]")
+    options+=("Smooth Scroll [${use_smooth_scrolling}]")
+    options+=("StartupTime   [${use_startuptime}]")
+    options+=("Surround      [${use_surround}]")
+    options+=("Terminal      [${use_terminal}]")
+    options+=("Toggle Term   [${use_toggleterm}]")
+    options+=("WakaTime      [${use_wakatime}]")
+    options+=("Wilder Menus  [${use_wilder}]")
     options+=("Disable All")
     options+=("Enable All")
     [ -f ${CONFBACK} ] && {
       diff ${CONFBACK} ${NVIMCONF} >/dev/null || options+=("Reset to Defaults")
     }
     [ -d "${LMANDIR}" ] && options+=("Open Lazyman")
+    options+=("Formatters")
+    options+=("LSP Servers")
+    options+=("Config Menu")
     options+=("Main Menu")
     options+=("Quit")
     select opt in "${options[@]}"; do
@@ -1446,99 +1793,39 @@ show_conf_menu() {
           man lazyman
           break
           ;;
-        "Status Line"*,* | *,"Status Line"*)
-          if [ "${enable_statusline}" == "true" ]; then
-            set_conf_value "enable_statusline" "false"
-          else
-            set_conf_value "enable_statusline" "true"
-          fi
-          break
-          ;;
-        "Tab Line"*,* | *,"Tab Line"*)
-          if [ "${enable_tabline}" == "true" ]; then
-            set_conf_value "enable_tabline" "false"
-          else
-            set_conf_value "enable_tabline" "true"
-          fi
-          break
-          ;;
-        "Winbar"*,* | *,"Winbar"*)
-          if [ "${enable_winbar}" == "true" ]; then
-            set_conf_value "enable_winbar" "false"
-          else
-            set_conf_value "enable_winbar" "true"
-          fi
-          break
-          ;;
-        "Style"*,* | *,"Style"*)
-          select_theme_style ${theme}
-          break
-          ;;
-        "Theme"*,* | *,"Theme"*)
-          select_theme ${theme}
-          break
-          ;;
-        "Transparency"*,* | *,"Transparency"*)
-          if [ "${enable_transparent}" == "true" ]; then
-            set_conf_value "enable_transparent" "false"
-          else
-            set_conf_value "enable_transparent" "true"
-          fi
-          break
-          ;;
-        "Leader"*,* | *,"Leader"*)
-          if [ "${use_mapleader}" == "," ]; then
-            set_conf_value "mapleader" " "
-          else
-            set_conf_value "mapleader" ","
-          fi
-          break
-          ;;
-        "Local Leader"*,* | *,"Local Leader"*)
-          if [ "${use_maplocalleader}" == "," ]; then
-            set_conf_value "maplocalleader" " "
-          else
-            set_conf_value "maplocalleader" ","
-          fi
-          break
-          ;;
-        "Number Lines"*,* | *,"Number Lines"*)
-          if [ "${enable_number}" == "true" ]; then
-            set_conf_value "number" "false"
-          else
-            set_conf_value "number" "true"
-          fi
-          break
-          ;;
-        "Relative Num"*,* | *,"Relative Num"*)
-          if [ "${enable_relative_number}" == "true" ]; then
-            set_conf_value "relative_number" "false"
-          else
-            set_conf_value "relative_number" "true"
-          fi
-          break
-          ;;
-        "List"*,* | *,"List"*)
-          if [ "${enable_list}" == "true" ]; then
-            set_conf_value "list" "false"
-          else
-            set_conf_value "list" "true"
-          fi
-          break
-          ;;
         "Session"*,* | *,"Session"*)
-          if [ "${session_manager}" == "possession" ]; then
-            set_conf_value "session_manager" "persistence"
-          else
-            set_conf_value "session_manager" "possession"
+          choices=("Persistence" "Possession" "None")
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Neovim Session Manager  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            if [ "${choice}" == "Possession" ]; then
+              set_conf_value "session_manager" "possession"
+            else
+              if [ "${choice}" == "Persistence" ]; then
+                set_conf_value "session_manager" "persistence"
+              else
+                if [ "${choice}" == "None" ]; then
+                  set_conf_value "session_manager" "none"
+                fi
+              fi
+            fi
           fi
           break
           ;;
         "File"*,* | *,"File"*)
-          if [ "${enable_neotree}" == "true" ]; then
-            set_conf_value "enable_neotree" "false"
-          else
-            set_conf_value "enable_neotree" "true"
+          choices=("Neotree" "Nvimtree" "None")
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Neovim File Tree  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            if [ "${choice}" == "Neotree" ]; then
+              set_conf_value "file_tree" "neo-tree"
+            else
+              if [ "${choice}" == "Nvimtree" ]; then
+                set_conf_value "file_tree" "nvim-tree"
+              else
+                if [ "${choice}" == "None" ]; then
+                  set_conf_value "file_tree" "none"
+                fi
+              fi
+            fi
           fi
           break
           ;;
@@ -1566,6 +1853,14 @@ show_conf_menu() {
           fi
           break
           ;;
+        "Surround"*,* | *,"Surround"*)
+          if [ "${enable_surround}" == "true" ]; then
+            set_conf_value "enable_surround" "false"
+          else
+            set_conf_value "enable_surround" "true"
+          fi
+          break
+          ;;
         "Fancy"*,* | *,"Fancy"*)
           if [ "${enable_fancy}" == "true" ]; then
             set_conf_value "enable_fancy" "false"
@@ -1587,6 +1882,147 @@ show_conf_menu() {
             set_conf_value "enable_terminal" "false"
           else
             set_conf_value "enable_terminal" "true"
+          fi
+          break
+          ;;
+        "Toggle Term"*,* | *,"Toggle Term"*)
+          if [ "${enable_toggleterm}" == "true" ]; then
+            set_conf_value "enable_toggleterm" "false"
+          else
+            set_conf_value "enable_toggleterm" "true"
+          fi
+          break
+          ;;
+        "WakaTime"*,* | *,"WakaTime"*)
+          if [ "${enable_wakatime}" == "true" ]; then
+            set_conf_value "enable_wakatime" "false"
+          else
+            if [ -f "${HOME}"/.wakatime.cfg ]; then
+              set_conf_value "enable_wakatime" "true"
+            else
+              printf "\nIt appears you do not have a configured WakaTime API key."
+              printf "\nWould you like to proceed with enabling WakaTime?\n"
+              while true; do
+                read -r -p "Enable WakaTime (API key required) ? (y/n) " yn
+                case $yn in
+                  [Yy]*)
+                    set_conf_value "enable_wakatime" "true"
+                    break
+                    ;;
+                  [Nn]*)
+                    break
+                    ;;
+                  *)
+                    printf "\nPlease answer yes or no.\n"
+                    ;;
+                esac
+              done
+            fi
+          fi
+          break
+          ;;
+        "Ascii Art"*,* | *,"Ascii Art"*)
+          if [ "${enable_asciiart}" == "true" ]; then
+            set_conf_value "enable_asciiart" "false"
+          else
+            set_conf_value "enable_asciiart" "true"
+          fi
+          break
+          ;;
+        "Cheatsheets"*,* | *,"Cheatsheets"*)
+          if [ "${enable_cheatsheet}" == "true" ]; then
+            set_conf_value "enable_cheatsheet" "false"
+          else
+            set_conf_value "enable_cheatsheet" "true"
+          fi
+          break
+          ;;
+        "Enable Hop"*,* | *,"Enable Hop"*)
+          if [ "${enable_hop}" == "true" ]; then
+            set_conf_value "enable_hop" "false"
+          else
+            set_conf_value "enable_hop" "true"
+          fi
+          break
+          ;;
+        "Enable Ranger"*,* | *,"Enable Ranger"*)
+          if [ "${enable_ranger}" == "true" ]; then
+            set_conf_value "enable_ranger_float" "false"
+          else
+            set_conf_value "enable_ranger_float" "true"
+          fi
+          break
+          ;;
+        "Enable coding"*,* | *,"Enable coding"*)
+          if [ "${enable_coding}" == "true" ]; then
+            printf "\n\nDisabling coding will disable LSP servers and several"
+            printf "\nplugins providing coding and diagnostics features."
+            printf "\nThis will create an editing environment for non-programmers."
+            printf "\nIndividual features can be re-enabled using these menus.\n"
+            while true; do
+              read -r -p "Proceed with disabling coding features? (y/n) " yn
+              case $yn in
+                [Yy]*)
+                  set_conf_value "enable_coding" "false"
+                  for lsp in "${all_lsp_servers[@]}"; do
+                    set_conf_table "LSP_SERVERS" "${lsp}" "disable"
+                  done
+                  break
+                  ;;
+                [Nn]*)
+                  printf "\nSkipping disabling coding features\n"
+                  break
+                  ;;
+                *)
+                  printf "\nPlease answer yes or no.\n"
+                  ;;
+              esac
+            done
+          else
+            set_conf_value "enable_coding" "true"
+            for lsp in "${all_lsp_servers[@]}"; do
+              set_conf_table "LSP_SERVERS" "${lsp}" "enable"
+            done
+          fi
+          break
+          ;;
+        "Compile"*,* | *,"Compile"*)
+          if [ "${enable_compile}" == "true" ]; then
+            set_conf_value "enable_compile" "false"
+          else
+            set_conf_value "enable_compile" "true"
+          fi
+          break
+          ;;
+        "Enable Rename"*,* | *,"Enable Rename"*)
+          if [ "${enable_renamer}" == "true" ]; then
+            set_conf_value "enable_renamer" "false"
+          else
+            set_conf_value "enable_renamer" "true"
+          fi
+          break
+          ;;
+        "Bdelete"*,* | *,"Bdelete"*)
+          if [ "${enable_bbye}" == "true" ]; then
+            set_conf_value "enable_bbye" "false"
+          else
+            set_conf_value "enable_bbye" "true"
+          fi
+          break
+          ;;
+        "StartupTime"*,* | *,"StartupTime"*)
+          if [ "${enable_startuptime}" == "true" ]; then
+            set_conf_value "enable_startuptime" "false"
+          else
+            set_conf_value "enable_startuptime" "true"
+          fi
+          break
+          ;;
+        "Dressing"*,* | *,"Dressing"*)
+          if [ "${enable_dressing}" == "true" ]; then
+            set_conf_value "enable_dressing" "false"
+          else
+            set_conf_value "enable_dressing" "true"
           fi
           break
           ;;
@@ -1656,7 +2092,7 @@ show_conf_menu() {
           fi
           break
           ;;
-        "Recent Files"*,* | *,"Recent Files"*)
+        " Recent Files"*,* | *," Recent Files"*)
           choices=("0" "1" "2" "3" "4" "5" "6" "7" "8" "9")
           choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Number of Recent Files  " --layout=reverse --border --exit-0)
           [ "${choice}" == "${dashboard_recent_files}" ] || {
@@ -1666,7 +2102,7 @@ show_conf_menu() {
           }
           break
           ;;
-        "Alpha Header"*,* | *,"Alpha Header"*)
+        " Alpha Header"*,* | *," Alpha Header"*)
           if [ "${enable_dashboard_header}" == "true" ]; then
             set_conf_value "enable_dashboard_header" "false"
           else
@@ -1674,7 +2110,7 @@ show_conf_menu() {
           fi
           break
           ;;
-        "Quick Links"*,* | *,"Quick Links"*)
+        " Quick Links"*,* | *," Quick Links"*)
           if [ "${enable_dashboard_quick_links}" == "true" ]; then
             set_conf_value "enable_dashboard_quick_links" "false"
           else
@@ -1688,6 +2124,579 @@ show_conf_menu() {
           else
             set_conf_value "enable_color_indentline" "true"
           fi
+          break
+          ;;
+        "Disable All"*,* | *,"Disable All"*)
+          set_conf_value "dashboard" "none"
+          set_conf_value "file_tree" "none"
+          set_conf_value "session_manager" "none"
+          set_conf_value "enable_noice" "false"
+          set_conf_value "enable_chatgpt" "false"
+          set_conf_value "enable_rainbow2" "false"
+          set_conf_value "enable_surround" "false"
+          set_conf_value "enable_fancy" "false"
+          set_conf_value "enable_wilder" "false"
+          set_conf_value "enable_terminal" "false"
+          set_conf_value "enable_toggleterm" "false"
+          set_conf_value "enable_wakatime" "false"
+          set_conf_value "enable_asciiart" "false"
+          set_conf_value "enable_cheatsheet" "false"
+          set_conf_value "enable_coding" "false"
+          set_conf_value "enable_compile" "false"
+          set_conf_value "enable_dressing" "false"
+          set_conf_value "enable_hop" "false"
+          set_conf_value "enable_ranger_float" "false"
+          set_conf_value "enable_renamer" "false"
+          set_conf_value "enable_bbye" "false"
+          set_conf_value "enable_startuptime" "false"
+          set_conf_value "enable_games" "false"
+          set_conf_value "enable_bookmarks" "false"
+          set_conf_value "enable_ide" "false"
+          set_conf_value "enable_navigator" "false"
+          set_conf_value "enable_project" "false"
+          set_conf_value "enable_picker" "false"
+          set_conf_value "enable_smooth_scrolling" "false"
+          set_conf_value "enable_dashboard_header" "false"
+          set_conf_value "enable_dashboard_quick_links" "false"
+          set_conf_value "enable_color_indentline" "false"
+          break
+          ;;
+        "Enable All"*,* | *,"Enable All"*)
+          set_conf_value "dashboard" "dash"
+          set_conf_value "file_tree" "neo-tree"
+          set_conf_value "session_manager" "possession"
+          set_conf_value "enable_noice" "true"
+          set_conf_value "enable_chatgpt" "true"
+          set_conf_value "enable_rainbow2" "true"
+          set_conf_value "enable_surround" "true"
+          set_conf_value "enable_fancy" "true"
+          set_conf_value "enable_wilder" "true"
+          set_conf_value "enable_terminal" "true"
+          set_conf_value "enable_toggleterm" "true"
+          [ -f "${HOME}"/.wakatime.cfg ] && set_conf_value "enable_wakatime" "true"
+          set_conf_value "enable_asciiart" "true"
+          set_conf_value "enable_cheatsheet" "true"
+          set_conf_value "enable_coding" "true"
+          set_conf_value "enable_compile" "true"
+          set_conf_value "enable_dressing" "true"
+          set_conf_value "enable_hop" "true"
+          set_conf_value "enable_ranger_float" "true"
+          set_conf_value "enable_renamer" "true"
+          set_conf_value "enable_bbye" "true"
+          set_conf_value "enable_startuptime" "true"
+          set_conf_value "enable_games" "true"
+          set_conf_value "enable_bookmarks" "true"
+          set_conf_value "enable_ide" "true"
+          set_conf_value "enable_navigator" "true"
+          set_conf_value "enable_project" "true"
+          set_conf_value "enable_picker" "true"
+          set_conf_value "enable_smooth_scrolling" "true"
+          set_conf_value "enable_dashboard_header" "true"
+          set_conf_value "enable_dashboard_quick_links" "true"
+          set_conf_value "enable_color_indentline" "true"
+          set_conf_value "list" "true"
+          break
+          ;;
+        "Reset"*,* | *,"Reset"*)
+          [ -f ${CONFBACK} ] && {
+            cp ${CONFBACK} ${NVIMCONF}
+            set_chat_gpt
+            set_ranger_float
+            set_waka_opt
+          }
+          break
+          ;;
+        "Open Lazyman",* | *,"Open Lazyman")
+          if [ "${USEGUI}" ]; then
+            NVIM_APPNAME="nvim-Lazyman" neovide
+          else
+            NVIM_APPNAME="nvim-Lazyman" nvim
+          fi
+          break
+          ;;
+        "Config Menu"*,* | *,"Config Menu"*)
+          confmenu=1
+          break 2
+          ;;
+        "Formatters"*,* | *,"Formatters"*)
+          formenu=1
+          break 2
+          ;;
+        "LSP Servers"*,* | *,"LSP Servers"*)
+          lspmenu=1
+          break 2
+          ;;
+        "Main Menu"*,* | *,"Main Menu"*)
+          mainmenu=1
+          break 2
+          ;;
+        "Quit",* | *,"Quit" | "quit",* | *,"quit")
+          printf "\nExiting Lazyman\n"
+          exit 0
+          ;;
+        *,*)
+          printf "\nNo matching menu item located."
+          printf "\nSelection out of range or malformed."
+          printf "\nPress <Enter> to continue ... "
+          read -r yn
+          break
+          ;;
+      esac
+      REPLY=
+    done
+  done
+  [ "${confmenu}" ] && show_conf_menu
+  [ "${mainmenu}" ] && show_main_menu
+  [ "${lspmenu}" ] && show_lsp_menu
+  [ "${formenu}" ] && show_formlint_menu
+}
+
+show_lsp_menu() {
+  set_haves
+  while true; do
+    mainmenu=
+    confmenu=
+    plugmenu=
+    formmenu=
+    [ -f ${GET_CONF} ] || {
+      printf "\n\nWARNING: missing ${GET_CONF}"
+      printf "\nUnable to modify configuration from this menu"
+      printf "\nYou may need to update or re-install Lazyman"
+      printf "\nPress <Enter> to continue ... "
+      read -r yn
+      mainmenu=1
+      break
+    }
+    [ "$debug" ] || tput reset
+    if [ "${have_rich}" ]; then
+      rich "[cyan]Lazyman LSP Servers Menu[/cyan]" -p -a rounded -c -C
+      rich "[b green]Enable/Disable LSP servers used by[/] [b yellow]~/.config/nvim-Lazyman[/]" -p -c
+    else
+      [ "${have_figlet}" ] && show_figlet "LSP Menu"
+    fi
+    printf '\n'
+    get_conf_table lsp_servers
+    PS3="${BOLD}${PLEASE} (numeric or text, 'h' for help): ${NORM}"
+    options=()
+    readarray -t lsp_sorted < <(printf '%s\0' "${all_lsp_servers[@]}" | sort -z | xargs -0n1)
+    for lsp in "${lsp_sorted[@]}"; do
+      len=${#lsp}
+      numsp=$((14 - len))
+      [ ${numsp} -lt 0 ] && numsp=0
+      longlsp="${lsp}"
+      while [ ${numsp} -gt 0 ]; do
+        longlsp="${longlsp} "
+        ((numsp -= 1))
+      done
+      if echo "${lsp_enabled_table[@]}" | grep -qw "$lsp" >/dev/null; then
+        options+=("${longlsp} []")
+      else
+        options+=("${longlsp} [✗]")
+      fi
+    done
+    options+=("Disable All")
+    options+=("Enable All")
+    options+=("Formatters Menu")
+    options+=("Plugins Menu")
+    options+=("Config Menu")
+    options+=("Main Menu")
+    options+=("Quit")
+    select opt in "${options[@]}"; do
+      case "$opt,$REPLY" in
+        "h",* | *,"h" | "H",* | *,"H" | "help",* | *,"help" | "Help",* | *,"Help")
+          [ "$debug" ] || tput reset
+          printf "\n"
+          man lazyman
+          break
+          ;;
+        "Disable All"*,* | *,"Disable All"*)
+          for lsp in "${all_lsp_servers[@]}"; do
+            set_conf_table "LSP_SERVERS" "${lsp}" "disable"
+          done
+          break
+          ;;
+        "Enable All"*,* | *,"Enable All"*)
+          for lsp in "${all_lsp_servers[@]}"; do
+            set_conf_table "LSP_SERVERS" "${lsp}" "enable"
+          done
+          break
+          ;;
+        "Formatters Menu"*,* | *,"Formatters Menu"*)
+          formmenu=1
+          break 2
+          ;;
+        "Config Menu"*,* | *,"Config Menu"*)
+          confmenu=1
+          break 2
+          ;;
+        "Plugins Menu"*,* | *,"Plugins Menu"*)
+          plugmenu=1
+          break 2
+          ;;
+        "Main Menu"*,* | *,"Main Menu"*)
+          mainmenu=1
+          break 2
+          ;;
+        "Quit",* | *,"Quit" | "quit",* | *,"quit")
+          printf "\nExiting Lazyman\n"
+          exit 0
+          ;;
+        *,*)
+          enable=
+          if [ "${opt}" ]; then
+            lspname=$(echo "${opt}" | awk ' { print $1 } ')
+          else
+            lspname=$(echo "${REPLY}" | awk ' { print $1 } ')
+          fi
+          grep "LSP_SERVERS" "${NVIMCONF}" | grep "\-\- \"${lspname}" >/dev/null && enable=1
+          if [ "${enable}" ]; then
+            set_conf_table "LSP_SERVERS" "${lspname}" "enable"
+          else
+            set_conf_table "LSP_SERVERS" "${lspname}" "disable"
+          fi
+          break
+          ;;
+      esac
+      REPLY=
+    done
+  done
+  [ "${mainmenu}" ] && show_main_menu
+  [ "${confmenu}" ] && show_conf_menu
+  [ "${plugmenu}" ] && show_plugin_menu
+  [ "${formmenu}" ] && show_formlint_menu
+}
+
+show_formlint_menu() {
+  set_haves
+  while true; do
+    mainmenu=
+    confmenu=
+    plugmenu=
+    lspsmenu=
+    [ -f ${GET_CONF} ] || {
+      printf "\n\nWARNING: missing ${GET_CONF}"
+      printf "\nUnable to modify configuration from this menu"
+      printf "\nYou may need to update or re-install Lazyman"
+      printf "\nPress <Enter> to continue ... "
+      read -r yn
+      mainmenu=1
+      break
+    }
+    [ "$debug" ] || tput reset
+    if [ "${have_rich}" ]; then
+      rich "[cyan]Lazyman Formatters and Linters Menu[/cyan]" -p -a rounded -c -C
+      rich "[b green]Enable/Disable formatters and linters used by[/] [b yellow]~/.config/nvim-Lazyman[/]" -p -c
+    else
+      [ "${have_figlet}" ] && show_figlet "Formatters"
+    fi
+    printf '\n'
+    get_conf_table formatters_linters
+    PS3="${BOLD}${PLEASE} (numeric or text, 'h' for help): ${NORM}"
+    options=()
+    readarray -t form_sorted < <(printf '%s\0' "${all_formatters[@]}" | sort -z | xargs -0n1)
+    for form in "${form_sorted[@]}"; do
+      len=${#form}
+      numsp=$((19 - len))
+      [ ${numsp} -lt 0 ] && numsp=0
+      longform="${form}"
+      while [ ${numsp} -gt 0 ]; do
+        longform="${longform} "
+        ((numsp -= 1))
+      done
+      if echo "${for_enabled_table[@]}" | grep -qw "$form" >/dev/null; then
+        options+=("${longform} []")
+      else
+        options+=("${longform} [✗]")
+      fi
+    done
+    options+=("Disable All")
+    options+=("Enable All")
+    options+=("LSP Servers Menu")
+    options+=("Plugins Menu")
+    options+=("Config Menu")
+    options+=("Main Menu")
+    options+=("Quit")
+    select opt in "${options[@]}"; do
+      case "$opt,$REPLY" in
+        "h",* | *,"h" | "H",* | *,"H" | "help",* | *,"help" | "Help",* | *,"Help")
+          [ "$debug" ] || tput reset
+          printf "\n"
+          man lazyman
+          break
+          ;;
+        "Disable All"*,* | *,"Disable All"*)
+          for form in "${all_formatters[@]}"; do
+            set_conf_table "FORMATTERS_LINTERS" "${form}" "disable"
+          done
+          break
+          ;;
+        "Enable All"*,* | *,"Enable All"*)
+          for form in "${all_formatters[@]}"; do
+            set_conf_table "FORMATTERS_LINTERS" "${form}" "enable"
+          done
+          break
+          ;;
+        "LSP Servers"*,* | *,"LSP Servers"*)
+          lspsmenu=1
+          break 2
+          ;;
+        "Plugins Menu"*,* | *,"Plugins Menu"*)
+          plugmenu=1
+          break 2
+          ;;
+        "Config Menu"*,* | *,"Config Menu"*)
+          confmenu=1
+          break 2
+          ;;
+        "Main Menu"*,* | *,"Main Menu"*)
+          mainmenu=1
+          break 2
+          ;;
+        "Quit",* | *,"Quit" | "quit",* | *,"quit")
+          printf "\nExiting Lazyman\n"
+          exit 0
+          ;;
+        *,*)
+          enable=
+          if [ "${opt}" ]; then
+            forname=$(echo "${opt}" | awk ' { print $1 } ')
+          else
+            forname=$(echo "${REPLY}" | awk ' { print $1 } ')
+          fi
+          grep "FORMATTERS_LINTERS" "${NVIMCONF}" | grep "\-\- \"${forname}" >/dev/null && enable=1
+          if [ "${enable}" ]; then
+            set_conf_table "FORMATTERS_LINTERS" "${forname}" "enable"
+          else
+            set_conf_table "FORMATTERS_LINTERS" "${forname}" "disable"
+          fi
+          break
+          ;;
+      esac
+      REPLY=
+    done
+  done
+  [ "${mainmenu}" ] && show_main_menu
+  [ "${confmenu}" ] && show_conf_menu
+  [ "${plugmenu}" ] && show_plugin_menu
+  [ "${lspsmenu}" ] && show_lsp_menu
+}
+
+show_conf_menu() {
+  set_haves
+  while true; do
+    mainmenu=
+    plugmenu=
+    lspmenu=
+    formenu=
+    [ -f ${GET_CONF} ] || {
+      printf "\n\nWARNING: missing ${GET_CONF}"
+      printf "\nUnable to modify configuration from this menu"
+      printf "\nYou may need to update or re-install Lazyman"
+      printf "\nPress <Enter> to continue ... "
+      read -r yn
+      mainmenu=1
+      break
+    }
+    [ "$debug" ] || tput reset
+    if [ "${have_rich}" ]; then
+      rich "[b cyan]Lazyman Configuration Menu[/]" -p -a rounded -c -C
+      rich "[b green]Manage the Neovim configuration in[/] [b yellow]~/.config/nvim-Lazyman[/]" -p -c
+    else
+      [ "${have_figlet}" ] && show_figlet "Config"
+    fi
+    printf '\n'
+    theme=$(get_conf_value theme)
+    use_theme="${theme}"
+    theme_style=$(get_conf_value theme_style)
+    use_theme_style="${theme_style}"
+    enable_transparent=$(get_conf_value enable_transparent)
+    if [ "${enable_transparent}" == "true" ]; then
+      use_transparent=""
+    else
+      use_transparent="✗"
+    fi
+    mapleader=$(get_conf_value mapleader)
+    use_mapleader="${mapleader}"
+    maplocalleader=$(get_conf_value maplocalleader)
+    use_maplocalleader="${maplocalleader}"
+    enable_number=$(get_conf_value number)
+    if [ "${enable_number}" == "true" ]; then
+      use_number=""
+    else
+      use_number="✗"
+    fi
+    enable_relative_number=$(get_conf_value relative_number)
+    if [ "${enable_relative_number}" == "true" ]; then
+      use_relative_number=""
+    else
+      use_relative_number="✗"
+    fi
+    showtabline=$(get_conf_value showtabline)
+    use_showtabline="${showtabline}"
+    enable_list=$(get_conf_value list)
+    if [ "${enable_list}" == "true" ]; then
+      use_list=""
+    else
+      use_list="✗"
+    fi
+    enable_statusline=$(get_conf_value enable_statusline)
+    if [ "${enable_statusline}" == "true" ]; then
+      use_statusline=""
+    else
+      use_statusline="✗"
+    fi
+    enable_tabline=$(get_conf_value enable_tabline)
+    if [ "${enable_tabline}" == "true" ]; then
+      use_tabline=""
+    else
+      use_tabline="✗"
+    fi
+    enable_winbar=$(get_conf_value enable_winbar)
+    if [ "${enable_winbar}" == "true" ]; then
+      use_winbar=""
+    else
+      use_winbar="✗"
+    fi
+    show_diagnostics=$(get_conf_value show_diagnostics)
+    use_show_diagnostics="${show_diagnostics}"
+    enable_semantic_highlighting=$(get_conf_value enable_semantic_highlighting)
+    if [ "${enable_semantic_highlighting}" == "true" ]; then
+      use_semantic_highlighting=""
+    else
+      use_semantic_highlighting="✗"
+    fi
+    convert_semantic_highlighting=$(get_conf_value convert_semantic_highlighting)
+    if [ "${convert_semantic_highlighting}" == "true" ]; then
+      convert_semantic_highlighting=""
+    else
+      convert_semantic_highlighting="✗"
+    fi
+    PS3="${BOLD}${PLEASE} (numeric or text, 'h' for help): ${NORM}"
+    options=()
+    options+=("Diagnostics [${use_show_diagnostics}]")
+    options+=("Theme [${use_theme}]")
+    if [[ " ${styled_themes[*]} " =~ " ${use_theme} " ]]; then
+      options+=(" Style [${use_theme_style}]")
+    fi
+    options+=(" Transparency [${use_transparent}]")
+    options+=("Leader        [${use_mapleader}]")
+    options+=("Local Leader  [${use_maplocalleader}]")
+    options+=("Number Lines  [${use_number}]")
+    options+=("Relative Nums [${use_relative_number}]")
+    options+=("List Chars    [${use_list}]")
+    options+=("Status Line   [${use_statusline}]")
+    options+=("Tab Line      [${use_tabline}]")
+    options+=(" Showtabline  [${use_showtabline}]")
+    options+=("Winbar        [${use_winbar}]")
+    options+=("Semantic HL   [${use_semantic_highlighting}]")
+    options+=("Convert SemHL [${convert_semantic_highlighting}]")
+    options+=("Disable All")
+    options+=("Enable All")
+    [ -f ${CONFBACK} ] && {
+      diff ${CONFBACK} ${NVIMCONF} >/dev/null || options+=("Reset to Defaults")
+    }
+    [ -d "${LMANDIR}" ] && options+=("Open Lazyman")
+    options+=("Formatters")
+    options+=("LSP Servers")
+    options+=("Plugins Menu")
+    options+=("Main Menu")
+    options+=("Quit")
+    select opt in "${options[@]}"; do
+      case "$opt,$REPLY" in
+        "h",* | *,"h" | "H",* | *,"H" | "help",* | *,"help" | "Help",* | *,"Help")
+          [ "$debug" ] || tput reset
+          printf "\n"
+          man lazyman
+          break
+          ;;
+        "Status Line"*,* | *,"Status Line"*)
+          if [ "${enable_statusline}" == "true" ]; then
+            set_conf_value "enable_statusline" "false"
+          else
+            set_conf_value "enable_statusline" "true"
+          fi
+          break
+          ;;
+        "Tab Line"*,* | *,"Tab Line"*)
+          if [ "${enable_tabline}" == "true" ]; then
+            set_conf_value "enable_tabline" "false"
+          else
+            set_conf_value "enable_tabline" "true"
+          fi
+          break
+          ;;
+        "Winbar"*,* | *,"Winbar"*)
+          if [ "${enable_winbar}" == "true" ]; then
+            set_conf_value "enable_winbar" "false"
+          else
+            set_conf_value "enable_winbar" "true"
+          fi
+          break
+          ;;
+        " Style"*,* | *," Style"*)
+          select_theme_style ${theme}
+          break
+          ;;
+        "Theme"*,* | *,"Theme"*)
+          select_theme ${theme}
+          break
+          ;;
+        " Transparency"*,* | *," Transparency"*)
+          if [ "${enable_transparent}" == "true" ]; then
+            set_conf_value "enable_transparent" "false"
+          else
+            set_conf_value "enable_transparent" "true"
+          fi
+          break
+          ;;
+        "Leader"*,* | *,"Leader"*)
+          if [ "${use_mapleader}" == "," ]; then
+            set_conf_value "mapleader" " "
+          else
+            set_conf_value "mapleader" ","
+          fi
+          break
+          ;;
+        "Local Leader"*,* | *,"Local Leader"*)
+          if [ "${use_maplocalleader}" == "," ]; then
+            set_conf_value "maplocalleader" " "
+          else
+            set_conf_value "maplocalleader" ","
+          fi
+          break
+          ;;
+        "Number Lines"*,* | *,"Number Lines"*)
+          if [ "${enable_number}" == "true" ]; then
+            set_conf_value "number" "false"
+          else
+            set_conf_value "number" "true"
+          fi
+          break
+          ;;
+        "Relative Num"*,* | *,"Relative Num"*)
+          if [ "${enable_relative_number}" == "true" ]; then
+            set_conf_value "relative_number" "false"
+          else
+            set_conf_value "relative_number" "true"
+          fi
+          break
+          ;;
+        "List"*,* | *,"List"*)
+          if [ "${enable_list}" == "true" ]; then
+            set_conf_value "list" "false"
+          else
+            set_conf_value "list" "true"
+          fi
+          break
+          ;;
+        " Showtabline"*,* | *," Showtabline"*)
+          choices=("0" "1" "2")
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Show tabline (0=never, 1=multiple tabs, 2=always)  " --layout=reverse --border --exit-0)
+          [ "${choice}" == "${showtabline}" ] || {
+            if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+              set_conf_value "showtabline" "${choice}"
+            fi
+          }
           break
           ;;
         "Diagnostic"*,* | *,"Diagnostic"*)
@@ -1717,30 +2726,13 @@ show_conf_menu() {
           break
           ;;
         "Disable All"*,* | *,"Disable All"*)
-          set_conf_value "dashboard" "none"
           set_conf_value "number" "false"
           set_conf_value "relative_number" "false"
           set_conf_value "enable_statusline" "false"
           set_conf_value "enable_tabline" "false"
+          set_conf_value "showtabline" "0"
           set_conf_value "enable_winbar" "false"
           set_conf_value "enable_transparent" "false"
-          set_conf_value "enable_neotree" "false"
-          set_conf_value "enable_noice" "false"
-          set_conf_value "enable_chatgpt" "false"
-          set_conf_value "enable_rainbow2" "false"
-          set_conf_value "enable_fancy" "false"
-          set_conf_value "enable_wilder" "false"
-          set_conf_value "enable_terminal" "false"
-          set_conf_value "enable_games" "false"
-          set_conf_value "enable_bookmarks" "false"
-          set_conf_value "enable_ide" "false"
-          set_conf_value "enable_navigator" "false"
-          set_conf_value "enable_project" "false"
-          set_conf_value "enable_picker" "false"
-          set_conf_value "enable_smooth_scrolling" "false"
-          set_conf_value "enable_dashboard_header" "false"
-          set_conf_value "enable_dashboard_quick_links" "false"
-          set_conf_value "enable_color_indentline" "false"
           set_conf_value "show_diagnostics" "none"
           set_conf_value "enable_semantic_highlighting" "false"
           set_conf_value "convert_semantic_highlighting" "false"
@@ -1748,30 +2740,13 @@ show_conf_menu() {
           break
           ;;
         "Enable All"*,* | *,"Enable All"*)
-          set_conf_value "dashboard" "dash"
           set_conf_value "number" "true"
           set_conf_value "relative_number" "true"
           set_conf_value "enable_statusline" "true"
           set_conf_value "enable_tabline" "true"
+          set_conf_value "showtabline" "2"
           set_conf_value "enable_winbar" "true"
           set_conf_value "enable_transparent" "true"
-          set_conf_value "enable_neotree" "true"
-          set_conf_value "enable_noice" "true"
-          set_conf_value "enable_chatgpt" "true"
-          set_conf_value "enable_rainbow2" "true"
-          set_conf_value "enable_fancy" "true"
-          set_conf_value "enable_wilder" "true"
-          set_conf_value "enable_terminal" "true"
-          set_conf_value "enable_games" "true"
-          set_conf_value "enable_bookmarks" "true"
-          set_conf_value "enable_ide" "true"
-          set_conf_value "enable_navigator" "true"
-          set_conf_value "enable_project" "true"
-          set_conf_value "enable_picker" "true"
-          set_conf_value "enable_smooth_scrolling" "true"
-          set_conf_value "enable_dashboard_header" "true"
-          set_conf_value "enable_dashboard_quick_links" "true"
-          set_conf_value "enable_color_indentline" "true"
           set_conf_value "show_diagnostics" "popup"
           set_conf_value "enable_semantic_highlighting" "true"
           set_conf_value "convert_semantic_highlighting" "true"
@@ -1782,6 +2757,8 @@ show_conf_menu() {
           [ -f ${CONFBACK} ] && {
             cp ${CONFBACK} ${NVIMCONF}
             set_chat_gpt
+            set_ranger_float
+            set_waka_opt
           }
           break
           ;;
@@ -1793,6 +2770,18 @@ show_conf_menu() {
           fi
           break
           ;;
+        "Formatters"*,* | *,"Formatters"*)
+          formenu=1
+          break 2
+          ;;
+        "LSP Servers"*,* | *,"LSP Servers"*)
+          lspmenu=1
+          break 2
+          ;;
+        "Plugins Menu"*,* | *,"Plugins Menu"*)
+          plugmenu=1
+          break 2
+          ;;
         "Main Menu"*,* | *,"Main Menu"*)
           mainmenu=1
           break 2
@@ -1801,11 +2790,21 @@ show_conf_menu() {
           printf "\nExiting Lazyman\n"
           exit 0
           ;;
+        *,*)
+          printf "\nNo matching menu item located."
+          printf "\nSelection out of range or malformed."
+          printf "\nPress <Enter> to continue ... "
+          read -r yn
+          break
+          ;;
       esac
       REPLY=
     done
   done
   [ "${mainmenu}" ] && show_main_menu
+  [ "${plugmenu}" ] && show_plugin_menu
+  [ "${lspmenu}" ] && show_lsp_menu
+  [ "${formenu}" ] && show_formlint_menu
 }
 
 show_main_menu() {
@@ -1829,7 +2828,11 @@ show_main_menu() {
     fi
     readarray -t sorted < <(printf '%s\0' "${items[@]}" | sort -z | xargs -0n1)
     numitems=${#sorted[@]}
-    [ "${have_figlet}" ] && show_figlet
+    if [ "${have_figlet}" ]; then
+      show_figlet
+    else
+      [ "${have_rich}" ] && rich "[cyan]Lazyman Main Menu[/cyan]" -p -a rounded -c -C
+    fi
     [ "${show_warning}" ] && {
       if [ "${have_rich}" ]; then
         rich "[bold red]WARNING[/]: missing [b yellow]${LMANDIR}/.lazymanrc[/]
@@ -1949,7 +2952,8 @@ show_main_menu() {
     partial=
     get_config_str "${BASECFGS} ${PRSNLCFGS} ${STARTCFGS}"
     options+=("Install All ${configstr}")
-    [[ "${have_figlet}" && "${have_rocks}" && "${have_tscli}" && "${have_zoxi}" ]] || {
+    [[ "${have_composer}" && "${have_julia}" && "${have_figlet}" &&
+      "${have_rocks}" && "${have_tscli}" && "${have_zoxi}" ]] || {
       options+=("Install Tools")
     }
     [ "${base_partial}" ] && options+=("Remove Base")
@@ -2079,7 +3083,11 @@ show_main_menu() {
           break
           ;;
         "Open "*,* | *,"Open "*)
-          nvimconf=$(echo ${opt} | awk ' { print $2 } ')
+          if [ "${opt}" ]; then
+            nvimconf=$(echo ${opt} | awk ' { print $2 } ')
+          else
+            nvimconf=$(echo ${REPLY} | awk ' { print $2 } ')
+          fi
           if [ -d "${HOME}/.config/nvim-${nvimconf}" ]; then
             if [ "${USEGUI}" ]; then
               NVIM_APPNAME="nvim-${nvimconf}" neovide
@@ -2095,7 +3103,7 @@ show_main_menu() {
               fi
             else
               printf "\nCannot locate ${nvimconf} Neovim configuration\n"
-              printf "\nPress Enter to continue\n"
+              printf "\nPress <Enter> to continue ... "
               read -r yn
             fi
           fi
@@ -2157,7 +3165,7 @@ show_main_menu() {
         *,*)
           printf "\nCould not match '${REPLY}' with a menu entry."
           printf "\nPlease try again with an exact match.\n"
-          [ "${have_figlet}" ] && show_figlet
+          break
           ;;
       esac
       REPLY=
@@ -2213,7 +3221,7 @@ set_starter_branch() {
       ;;
     *)
       printf "\nUnrecognized nvim-starter configuration: ${nvimstarter}"
-      printf "\nPress Enter to continue\n"
+      printf "\nPress <Enter> to continue ... "
       read -r yn
       usage
       ;;
@@ -2228,6 +3236,7 @@ command=
 brew=
 debug=
 head=
+fix_help=
 invoke=
 confmenu=
 langservers=
@@ -2258,7 +3267,7 @@ removeall=
 runvim=1
 select=
 update=
-url=
+custom_url=
 name=
 pmgr="Lazy"
 lazymandir="${LAZYMAN}"
@@ -2270,13 +3279,17 @@ kickstartdir="nvim-Kickstart"
 lazyvimdir="nvim-LazyVim"
 lunarvimdir="nvim-LunarVim"
 minivimdir="nvim-Mini"
+onnovimdir="nvim-ONNO"
+fix_onno="lua/tvl/core/resources/treesitter.lua"
+latexvimdir="nvim-LaTeX"
+fix_latex="lua/user/treesitter.lua"
 nvdir="nvim-Nv"
 nvchaddir="nvim-NvChad"
 spacevimdir="nvim-SpaceVim"
 magicvimdir="nvim-MagicVim"
 basenvimdirs=("$lazyvimdir" "$magicvimdir" "$spacevimdir" "$ecovimdir" "$astronvimdir" "$nvdir" "$nvchaddir" "$lunarvimdir" "$abstractdir")
 neovimdir=()
-while getopts "aAb:BcdD:eE:FghHiIjklmMnL:pPqQrRsSTUC:N:vw:Wx:XyzZu" flag; do
+while getopts "aAb:BcdD:eE:f:FghHiIjklmMnL:pPqQrRsSTUC:N:vw:Wx:XyzZu" flag; do
   case $flag in
     a)
       astronvim=1
@@ -2326,6 +3339,9 @@ while getopts "aAb:BcdD:eE:FghHiIjklmMnL:pPqQrRsSTUC:N:vw:Wx:XyzZu" flag; do
       ;;
     E)
       invoke="$OPTARG"
+      ;;
+    f)
+      fix_help="$OPTARG"
       ;;
     F)
       confmenu=1
@@ -2401,7 +3417,7 @@ while getopts "aAb:BcdD:eE:FghHiIjklmMnL:pPqQrRsSTUC:N:vw:Wx:XyzZu" flag; do
       select=1
       ;;
     C)
-      url="$OPTARG"
+      custom_url="$OPTARG"
       ;;
     D)
       subdir="$OPTARG"
@@ -2452,6 +3468,21 @@ while getopts "aAb:BcdD:eE:FghHiIjklmMnL:pPqQrRsSTUC:N:vw:Wx:XyzZu" flag; do
   esac
 done
 shift $((OPTIND - 1))
+
+[ "$1" == "install" ] && {
+  select_install
+  exit 0
+}
+
+[ "$1" == "open" ] && {
+  select_open
+  exit 0
+}
+
+[ "$1" == "remove" ] && {
+  select_remove
+  exit 0
+}
 
 [ "$1" == "status" ] && {
   show_info
@@ -2525,6 +3556,20 @@ set_haves
       printf " done"
       show_alias "nvim-Adib"
       action="Installing"
+      [ -d ${HOME}/.config/nvim-ONNO ] && action="Updating"
+      printf "\n${action} ONNO Neovim configuration ..."
+      lazyman -C https://github.com/loctvl842/nvim.git -N nvim-ONNO \
+        -f "${fix_onno}" ${quietflag} -z ${yesflag}
+      printf " done"
+      show_alias "nvim-ONNO"
+      action="Installing"
+      [ -d ${HOME}/.config/nvim-LaTeX ] && action="Updating"
+      printf "\n${action} LaTeX Neovim configuration ..."
+      lazyman -C https://github.com/benbrastmckie/.config -D nvim \
+        -N nvim-LaTeX -f "${fix_latex}" -P ${quietflag} -z ${yesflag}
+      printf " done"
+      show_alias "nvim-LaTeX"
+      action="Installing"
       [ -d ${HOME}/.config/nvim-Optixal ] && action="Updating"
       printf "\n${action} Optixal Neovim configuration ..."
       lazyman -C https://github.com/Optixal/neovim-init.vim \
@@ -2563,6 +3608,7 @@ set_haves
       prsnl_url=
       prsnl_dir=
       prsnl_opt=
+      help_opt=
       runflag=
       [ "${runvim}" ] || runflag="-z"
       case ${nvimprsnl} in
@@ -2584,6 +3630,16 @@ set_haves
         Fennel)
           prsnl_url="https://github.com/jhchabran/nvim-config"
           prsnl_opt="-P"
+          ;;
+        LaTeX)
+          prsnl_url="https://github.com/benbrastmckie/.config"
+          prsnl_opt="-P"
+          prsnl_dir="-D nvim"
+          help_opt="-f ${fix_latex}"
+          ;;
+        ONNO)
+          prsnl_url="https://github.com/loctvl842/nvim.git"
+          help_opt="-f ${fix_onno}"
           ;;
         Ember)
           prsnl_url="https://github.com/danlikestocode/embervim"
@@ -2611,7 +3667,7 @@ set_haves
           ;;
         *)
           printf "\nUnrecognized personal configuration: ${nvimprsnl}"
-          printf "\nPress Enter to continue\n"
+          printf "\nPress <Enter> to continue ... "
           read -r yn
           usage
           ;;
@@ -2620,7 +3676,7 @@ set_haves
       [ -d ${HOME}/.config/nvim-${nvimprsnl} ] && action="Updating"
       printf "\n${action} ${nvimprsnl} Neovim configuration ..."
       lazyman -C ${prsnl_url} -N nvim-${nvimprsnl} ${prsnl_dir} ${prsnl_opt} \
-        ${quietflag} ${runflag} ${yesflag}
+        ${help_opt} ${quietflag} ${runflag} ${yesflag}
       printf " done"
     fi
   fi
@@ -2729,8 +3785,7 @@ set_haves
     brief_usage
   }
   if [ -x "${LMANDIR}/scripts/install_neovim.sh" ]; then
-    if [ $langservers -eq 2 ]
-    then
+    if [ $langservers -eq 2 ]; then
       "${LMANDIR}"/scripts/install_neovim.sh -a $debug $head $brew $yes
     else
       "${LMANDIR}"/scripts/install_neovim.sh $debug $head $brew $yes
@@ -2740,7 +3795,7 @@ set_haves
   exit 1
 }
 
-[ "$url" ] && {
+[ "$custom_url" ] && {
   [ "$name" ] || {
     printf "\nERROR: '-C url' must be accompanied with '-N nvimdir'\n"
     brief_usage
@@ -2948,10 +4003,17 @@ fi
 
 # Enable ChatGPT plugin if OPENAI_API_KEY set
 set_chat_gpt
+# Disable ranger float plugin if ranger not found
+set_ranger_float
+# Enable WakaTime plugin if api_key set in .wakatime.cfg
+set_waka_opt
+
+# Stash original config for future reset
 [ -f ${CONFBACK} ] || {
   cp ${NVIMCONF} ${CONFBACK}
 }
 
+# Increase user limits before kicking off Neovim install script
 currlimit=$(ulimit -n)
 hardlimit=$(ulimit -Hn)
 [ "$hardlimit" == "unlimited" ] && hardlimit=9999
@@ -3216,19 +4278,19 @@ done
     }
     [ "$tellme" ] || {
       [ -d "${HOME}"/.vim_backups ] || mkdir -p "${HOME}"/.vim_backups
-      git clone https://github.com/doctorfree/spacevim "${SPDIR}" > /dev/null 2>&1
+      git clone https://github.com/doctorfree/spacevim "${SPDIR}" >/dev/null 2>&1
     }
     [ "$quiet" ] || printf "done"
   }
 }
-[ "$url" ] && {
+[ "$custom_url" ] && {
   if [ -d "${HOME}/.config/${neovimdir[0]}" ]; then
     [ "$quiet" ] || {
       printf "\nThe directory ${HOME}/.config/${neovimdir[0]} already exists."
     }
   else
     [ "$quiet" ] || {
-      printf "\nCloning ${url} into"
+      printf "\nCloning ${custom_url} into"
       printf "\n\t${HOME}/.config/${neovimdir[0]} ... "
     }
     [ "$tellme" ] || {
@@ -3241,7 +4303,7 @@ done
           exit 1
         }
         git init >/dev/null 2>&1
-        git remote add -f origin $url >/dev/null 2>&1
+        git remote add -f origin ${custom_url} >/dev/null 2>&1
         git config core.sparseCheckout true >/dev/null 2>&1
         [ -d .git/info ] || mkdir -p .git/info
         echo "${subdir}" >>.git/info/sparse-checkout
@@ -3251,7 +4313,7 @@ done
         rm -rf "/tmp/lazyman$$"
       else
         git clone \
-          "$url" "${HOME}/.config/${neovimdir[0]}" >/dev/null 2>&1
+          "${custom_url}" "${HOME}/.config/${neovimdir[0]}" >/dev/null 2>&1
         [ "$branch" ] && {
           git -C "${HOME}/.config/${neovimdir[0]}" checkout "$branch" >/dev/null 2>&1
         }
@@ -3266,6 +4328,10 @@ done
     }
     [ "$quiet" ] || printf "done"
   fi
+}
+
+[ "${fix_help}" ] && {
+  fix_help_file "${HOME}/.config/${neovimdir[0]}/${fix_help}"
 }
 
 [ "${interactive}" ] || {
@@ -3330,7 +4396,7 @@ fi
   show_alias "${neovimdir[0]}"
 }
 
-if [ "${interactive}" ]; then
+if [ "${interactive}" ] && [ ! "${exitafter}" ]; then
   [ "$debug" ] || tput reset
 else
   [ "$quiet" ] || {
@@ -3343,7 +4409,7 @@ fi
   [ "$runvim" ] && {
     [ "${interactive}" ] || {
       [ "$all" ] && export NVIM_APPNAME="${lazymandir}"
-      nvim
+      [ "${skipthis}" ] || nvim
     }
   }
 }

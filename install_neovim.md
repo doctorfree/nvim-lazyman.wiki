@@ -874,6 +874,10 @@ install_tools() {
     npm i -g typescript >/dev/null 2>&1
     [ "$quiet" ] || printf " done"
 
+    log "Installing eslint_d npm package ..."
+    npm i -g eslint_d >/dev/null 2>&1
+    [ "$quiet" ] || printf " done"
+
     log "Installing the icon font for Visual Studio Code ..."
     npm i -g @vscode/codicons >/dev/null 2>&1
     [ "$quiet" ] || printf " done"
@@ -882,7 +886,7 @@ install_tools() {
     tree-sitter init-config >/dev/null 2>&1
   fi
 
-  for pkg in bat lsd figlet luarocks lolcat
+  for pkg in bat lsd figlet luarocks lolcat xsel
   do
     plat_install "${pkg}"
   done

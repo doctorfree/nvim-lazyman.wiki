@@ -6,7 +6,7 @@ lazyman - install, initialize, manage, and explore multiple Neovim configuration
 
 ## SYNOPSIS
 
-lazyman [-A] [-a] [-B] [-b branch] [-c] [-d] [-e] [-E config] [-F] [-g] [-i] [-j] [-k] [-l] [-m] [-M] [-s] [-S] [-v] [-n] [-p] [-P] [-q] [-h] [-H] [-I] [-L cmd] [-rR] [-C url] [-D subdir] [-N nvimdir] [-T] [-U] [-w conf] [-W] [-x conf] [-X] [-y] [-z] [-Z] [-u] [status]
+lazyman [-A] [-a] [-B] [-b branch] [-c] [-d] [-e] [-E config] [-f path] [-F] [-g] [-i] [-j] [-k] [-l] [-m] [-M] [-s] [-S] [-v] [-n] [-p] [-P] [-q] [-Q] [-h] [-H] [-I] [-L cmd] [-rR] [-C url] [-D subdir] [-N nvimdir] [-T] [-U] [-w conf] [-W] [-x conf] [-X] [-y] [-z] [-Z] [-u] [install] [open] [remove] [status]
 
 ## FEATURES
 
@@ -158,6 +158,8 @@ The following command line options are available with the `lazyman` command:
 
 `-E 'config'` : execute 'nvim' with 'config' Neovim configuration where 'config' can be one of 'lazyman', 'astronvim', 'ecovim', 'kickstart', 'lazyvim', 'lunarvim', 'magicvim', 'spacevim', or any Neovim configuration directory in '~/.config'. For example, 'lazyman -E lazyvim foo.lua' would edit 'foo.lua' with the LazyVim config
 
+`-f 'path'` : fix treesitter 'help' parser in config file 'path'
+
 `-F` : indicates present the Lazyman Configuration menu
 
 `-g` : indicates install and initialize the 'Abstract' Neovim configuration
@@ -198,6 +200,8 @@ The following command line options are available with the `lazyman` command:
 
 `-q` : indicates quiet install
 
+`-Q` : indicates exit after performing specified action(s)
+
 `-r` : indicates remove the previously installed configuration
 
 `-R` : indicates remove previously installed configuration and backups
@@ -208,7 +212,7 @@ The following command line options are available with the `lazyman` command:
 
 `-U` : indicates update an existing configuration
 
-`-w conf` : indicates install and initialize Personal 'conf' configuration. 'conf' can be one of: 'Mini', 'Knvim', 'Roiz', 'Fennel', 'Ember', 'Adib', 'Optixal', 'Plug', 'Simple', or 'Heiker'
+`-w conf` : indicates install and initialize Personal 'conf' configuration. 'conf' can be one of: 'Mini', 'Knvim', 'Roiz', 'Fennel', 'Ember', 'Adib', 'Optixal', 'Plug', 'Simple', 'ONNO', 'LaTeX', or 'Heiker'
 
 `-W` : indicates install and initialize all 'Personal' Neovim configurations
 
@@ -223,6 +227,12 @@ The following command line options are available with the `lazyman` command:
 `-Z` : indicates do not install Homebrew, Neovim, or any other tools during initialization
 
 `-u` : displays this usage message and exits
+
+`install` : fuzzy search and select configuration to install
+
+`open` : fuzzy search and select configuration to open
+
+`remove` : fuzzy search and select configuration to remove
 
 `status` : displays a brief status report and exits
 
@@ -370,9 +380,29 @@ below along with their default settings:
 
 - Neovim session manager to use, either persistence or possession
   - `conf.session_manager = "possession"`
+- Enable display of ascii art
+  - `conf.enable_asciiart = false`
+- Delete buffers and close files without closing your windows
+  - `conf.enable_bbye = true`
+- Enable display of custom cheatsheets
+  - `conf.enable_cheatsheet = true`
+- Enable coding plugins for diagnostics, debugging, and language sservers
+  - `conf.enable_coding = true`
+- Enable compile plugin to compile and run current file
+  - `conf.enable_compile = false`
+- Enable dressing plugin for improved default vim.ui interfaces
+  - `conf.enable_dressing = true`
+- Enable hop plugin for easy motions
+  - `conf.enable_hop = true`
+- Enable renamer plugin for VS Code-like renaming UI
+  - `conf.enable_renamer = true`
+- Enable ranger in a floating window
+  - `conf.enable_ranger_float = true`
+- Enable multiple cursors
+  - `conf.enable_multi_cursor = true`
 - Neo-tree or nvim-tree, false will enable nvim-tree
   - `conf.enable_neotree = true`
-- Replace the UI for messages, cmdline and the popupmenu
+- Replace the UI for messages, cmdline and the popup menu
   - `conf.enable_noice = true`
 - Enable ChatGPT (set `OPENAI_API_KEY` environment variable)
   - `conf.enable_chatgpt = false`
@@ -381,7 +411,7 @@ below along with their default settings:
 - Enable the wilder plugin
   - `conf.enable_wilder = false`
 - The statusline (lualine) and tabline can each be enabled or disabled
-  - `conf.disable_statusline = false`
+  - `conf.enable_statusline = true`
   - `conf.enable_tabline = true`
 - The winbar with navic location via lspconfig if available
   - `conf.enable_winbar = true`
@@ -399,14 +429,14 @@ below along with their default settings:
   - `conf.enable_navigator = true`
 - Enable Project manager
   - `conf.enable_project = true`
-- Enable smooth scrolling with the neoscroll plugin
+- Enable smooth scrolling with the `neoscroll` plugin
   - `conf.enable_smooth_scrolling = true`
 - Enable window picker
   - `conf.enable_picker = true`
 - Show diagnostics, can be one of "none", "icons", "popup". Default is "popup"
   - `conf.show_diagnostics = "icons"`
-- Disable semantic highlighting
-  - `conf.disable_semantic_highlighting = false`
+- Enable semantic highlighting
+  - `conf.enable_semantic_highlighting = true`
 - Convert semantic highlights to treesitter highlights
   - `conf.convert_semantic_highlighting = true`
 

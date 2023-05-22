@@ -14,9 +14,10 @@ it provides its own Neovim configuration.
 
 - [Installation](Install)
 - [Supported Configurations](Supported_Configurations)
+- [Lazyman Command Man Page](Lazyman-Manual)
 - [Usage](Usage)
 - [Lazyman Neovim Configuration](Lazyman-Configuration)
-- [Lazyman Command Man Page](Lazyman-Manual)
+- [Lazyman Neovim Configuration Keymaps](Lazyman-Keymaps)
 - [Lazyman Command Source Code](lazyman)
 - [Neovim Install Source Code](install_neovim)
 - [Notes](Notes)
