@@ -33,29 +33,30 @@ BASECFGS="Abstract AstroNvim Ecovim LazyVim LunarVim Nv NvChad SpaceVim MagicVim
 PRSNLCFGS="Mini Ember Knvim Roiz Fennel Adib Optixal Plug Heiker Simple ONNO LaTeX"
 MINIMCFGS="Minimal StartBase Opinion StartLsp StartMason Modular"
 STARTCFGS="Basic Kickstart NvPak ${MINIMCFGS}"
+CUSTMCFGS="AlanVim BasicIde Brain Charles CodeArt Cosmic Elianiva Magidc Ohmynvim Penguin"
 SPDIR="${HOME}/.SpaceVim.d"
 # Array with font names
-fonts=("lean" "slant" "shadow" "small" "script" "standard")
+fonts=("slant" "shadow" "small" "script" "standard")
 # Supported themes
 themes=("nightfox" "tokyonight" "dracula" "kanagawa" "catppuccin" "tundra"
-        "onedarkpro" "everforest" "monokai-pro")
+"onedarkpro" "everforest" "monokai-pro")
 # Themes with styles
 styled_themes=("nightfox" "tokyonight" "dracula" "kanagawa" "catppuccin"
-               "onedarkpro" "monokai-pro")
+"onedarkpro" "monokai-pro")
 
 all_lsp_servers=("bashls" "cssmodules_ls" "denols" "dockerls" "eslint" "gopls"
-                 "graphql" "html" "jdtls" "jsonls" "julials" "ltex" "lua_ls"
-                 "marksman" "pylsp" "pyright" "sqlls" "tailwindcss" "texlab"
-                 "tsserver" "vimls" "yamlls")
+  "graphql" "html" "jdtls" "jsonls" "julials" "ltex" "lua_ls"
+  "marksman" "pylsp" "pyright" "sqlls" "tailwindcss" "texlab"
+"tsserver" "vimls" "yamlls")
 have_ccls=$(type -p ccls)
 [ "${have_ccls}" ] && all_lsp_servers+=("ccls")
 have_clangd=$(type -p clangd)
 [ "${have_clangd}" ] && all_lsp_servers+=("clangd")
 
 all_formatters=("actionlint" "goimports" "golangci-lint" "gofumpt"
-                "google-java-format" "latexindent" "markdownlint"
-                "prettier" "sql-formatter" "shellcheck" "shfmt"
-                "stylua" "tflint" "yamllint")
+  "google-java-format" "latexindent" "markdownlint"
+  "prettier" "sql-formatter" "shellcheck" "shfmt"
+"stylua" "tflint" "yamllint")
 have_beautysh=$(type -p beautysh)
 [ "${have_beautysh}" ] && all_formatters+=("beautysh")
 have_black=$(type -p black)
@@ -71,7 +72,7 @@ brief_usage() {
   printf "\n   [-f path] [-F] [-g] [-i] [-j] [-k] [-l] [-m] [-M] [-s] [-S] [-v]"
   printf "\n   [-n] [-p] [-P] [-q] [-Q] [-h] [-H] [-I] [-L cmd] [-rR] [-C url]"
   printf "\n   [-D subdir] [-N nvimdir] [-T] [-U] [-w conf] [-W] [-x conf]"
-  printf "\n   [-X] [-y] [-z] [-Z] [-u] [install] [open] [remove] [status]"
+  printf "\n   [-X] [-y] [-Y] [-z] [-Z] [-u] [install] [open] [remove] [status]"
   [ "$1" == "noexit" ] || exit 1
 }
 
@@ -130,6 +131,7 @@ usage() {
   printf "\n           'Opinion' 'StartLsp' 'StartMason', or 'Modular'"
   printf "\n    -X indicates install and initialize all 'Starter' configs"
   printf "\n    -y indicates do not prompt, answer 'yes' to any prompt"
+  printf "\n    -Y indicates install and initialize all 'Custom' configs"
   printf "\n    -z indicates do not run nvim after initialization"
   printf "\n    -Z indicates do not install Homebrew, Neovim, or any other tools"
   printf "\n    -u displays this usage message and exits"
@@ -262,6 +264,7 @@ fix_help_file() {
 
 init_neovim() {
   neodir="$1"
+  [ -d "${HOME}/.config/${neodir}" ] || return
   [ "${neodir}" == "${lazymandir}" ] || [ "${neodir}" == "${minivimdir}" ] && {
     oldpack=${packer}
     oldplug=${plug}
@@ -496,6 +499,18 @@ remove_config() {
     done
   }
 
+  if [ "${ndir}" == "${spacevimdir}" ]; then
+    [ -f ${SPDIR}/.git/config ] && {
+      grep github.com/doctorfree/spacevim ${SPDIR}/.git/config > /dev/null && {
+        [ "$quiet" ] || {
+          printf "\nRemoving custom SpaceVim config at ${SPDIR}"
+        }
+        [ "$tellme" ] || {
+          rm -rf "${SPDIR}"
+        }
+      }
+    }
+  fi
   if [ "${ndir}" == "${lunarvimdir}" ]; then
     USCP="${HOME}/.local/share/${lunarvimdir}/lvim/utils/installer/uninstall.sh"
     [ -x ${USCP} ] || {
@@ -595,6 +610,137 @@ remove_config() {
   }
 }
 
+install_custom() {
+  allcustom=
+  [ "$1" == "all" ] && allcustom=1
+  customdir="$1"
+  allflags="-q -Q -y -z"
+
+  [ "${allcustom}" ] || [ "${customdir}" == "AlanVim" ] && {
+    printf "\nInstalling and initializing the AlanVim Neovim configuration ... "
+    [ "$tellme" ] || {
+      lazyman -b main -C https://github.com/alanRizzo/dot-files \
+        -D nvim -N nvim-AlanVim -P ${allflags}
+    }
+    printf "done"
+  }
+  [ "${allcustom}" ] || [ "${customdir}" == "BasicIde" ] && {
+    printf "\nInstalling and initializing the BasicIde Neovim configuration ... "
+    [ "$tellme" ] || {
+      lazyman -C https://github.com/LunarVim/nvim-basic-ide \
+        -N nvim-BasicIde ${allflags}
+    }
+    printf "done"
+  }
+  [ "${allcustom}" ] || [ "${customdir}" == "Brain" ] && {
+    printf "\nInstalling and initializing the Brain Neovim configuration ... "
+    [ "$tellme" ] || {
+      lazyman -b main -C https://github.com/brainfucksec/neovim-lua \
+        -N nvim-Brain -D nvim ${allflags}
+    }
+    printf "done"
+  }
+  [ "${allcustom}" ] || [ "${customdir}" == "Charles" ] && {
+    printf "\nInstalling and initializing the Charles Neovim configuration ... "
+    [ "$tellme" ] || {
+      lazyman -C https://github.com/CharlesChiuGit/nvimdots.lua \
+        -N nvim-Charles ${allflags}
+    }
+    printf "done"
+  }
+  [ "${allcustom}" ] || [ "${customdir}" == "CodeArt" ] && {
+    printf "\nInstalling and initializing the CodeArt Neovim configuration ... "
+    [ "$tellme" ] || {
+      lazyman -C https://github.com/artart222/CodeArt \
+        -N nvim-CodeArt -P ${allflags}
+    }
+    printf "done"
+  }
+  [ "${allcustom}" ] || [ "${customdir}" == "Elianiva" ] && {
+    printf "\nInstalling and initializing the Elianiva Neovim configuration ... "
+    [ "$tellme" ] || {
+      lazyman -C https://github.com/elianiva/dotfiles \
+        -D nvim/.config/nvim -N nvim-Elianiva ${allflags}
+    }
+    printf "done"
+  }
+  [ "${allcustom}" ] || [ "${customdir}" == "Magidc" ] && {
+    printf "\nInstalling and initializing the Magidc Neovim configuration ... "
+    [ "$tellme" ] || {
+      lazyman -C https://github.com/magidc/nvim-config \
+        -N nvim-Magidc ${allflags}
+    }
+    printf "done"
+  }
+  [ "${allcustom}" ] || [ "${customdir}" == "Ohmynvim" ] && {
+    printf "\nInstalling and initializing the Ohmynvim Neovim configuration ... "
+    [ "$tellme" ] || {
+      lazyman -C https://github.com/hardhackerlabs/oh-my-nvim \
+        -N nvim-Ohmynvim ${allflags}
+    }
+    printf "done"
+  }
+  [ "${allcustom}" ] || [ "${customdir}" == "Penguin" ] && {
+    printf "\nInstalling and initializing the Penguin Neovim configuration ... "
+    [ "$tellme" ] || {
+      lazyman -C https://github.com/p3nguin-kun/penguinVim \
+        -N nvim-Penguin ${allflags}
+    }
+    printf "done"
+  }
+  [ "${allcustom}" ] || [ "${customdir}" == "Cosmic" ] && {
+    printf "\nInstalling and initializing the CosmicNvim Neovim configuration ... "
+    [ "$tellme" ] || {
+      lazyman -C https://github.com/CosmicNvim/CosmicNvim \
+        -N nvim-Cosmic ${allflags}
+      CMICDIR="${HOME}"/.config/nvim-Cosmic/lua/cosmic/config
+      [ -f "${CMICDIR}"/config.lua ] || {
+        [ -f "${CMICDIR}"/examples/config.lua ] && {
+          cp "${CMICDIR}"/examples/config.lua "${CMICDIR}"/config.lua
+        }
+      }
+      [ -f "${CMICDIR}"/editor.lua ] || {
+        [ -f "${CMICDIR}"/examples/editor.lua ] && {
+          cp "${CMICDIR}"/examples/editor.lua "${CMICDIR}"/editor.lua
+        }
+      }
+    }
+    printf "done"
+  }
+}
+
+remove_custom() {
+  allcustom=
+  [ "$1" == "all" ] && allcustom=1
+  customdir="$1"
+
+  if [ "${allcustom}" ]
+  then
+    for custom in ${CUSTMCFGS}
+    do
+      lazyman -R -N nvim-${custom} -y
+    done
+  else
+    lazyman -R -N nvim-${customdir} -y
+  fi
+}
+
+update_custom() {
+  allcustom=
+  [ "$1" == "all" ] && allcustom=1
+  customdir="$1"
+
+  if [ "${allcustom}" ]
+  then
+    for custom in ${CUSTMCFGS}
+    do
+      lazyman -U -N nvim-${custom} -y
+    done
+  else
+    lazyman -U -N nvim-${customdir} -y
+  fi
+}
+
 update_config() {
   ndir="$1"
   GITDIR=".config/${ndir}"
@@ -605,14 +751,7 @@ update_config() {
     }
     [ "$tellme" ] || {
       [ "${ndir}" == "${lazymandir}" ] && {
-        restore_config=
         [ -f "${HOME}/${GITDIR}/lua/configuration.lua" ] && {
-          export NVIM_APPNAME="nvim-Lazyman"
-          config_version=$(nvim -l ${GET_CONF} config_version 2>&1)
-          [ "${config_version}" ] && [ "${config_version}" != "nil" ] && {
-            config_number=$((${config_version}))
-            [ ${config_number} -ge 211 ] && restore_config=1
-          }
           cp "${HOME}/${GITDIR}/lua/configuration.lua" /tmp/lazyconf$$
         }
       }
@@ -627,6 +766,14 @@ update_config() {
   }
   [ "${ndir}" == "${lazymandir}" ] && {
     [ -f /tmp/lazyconf$$ ] && {
+      restore_config=
+      numconfold=$(grep ^conf /tmp/lazyconf$$ | wc -l)
+      if [ -f "${HOME}/${GITDIR}/lua/configuration.lua" ]; then
+        numconfnew=$(grep ^conf "${HOME}/${GITDIR}/lua/configuration.lua" | wc -l)
+        [ ${numconfold} -eq ${numconfnew} ] && restore_config=1
+      else
+        restore_config=1
+      fi
       if [ "${restore_config}" ]; then
         [ -f "${HOME}/${GITDIR}/lua/configuration.lua" ] && {
           printf "\nSaving new configuration file as:"
@@ -646,6 +793,9 @@ update_config() {
         printf "\n\t${HOME}/${GITDIR}/lua/configuration.lua"
       fi
       rm -f /tmp/lazyconf$$
+      set_chat_gpt
+      set_ranger_float
+      set_waka_opt
       printf "\nPress <Enter> to continue ... "
       read -r yn
     }
@@ -753,17 +903,9 @@ show_figlet() {
   USE_FONT=${fonts[$RANDOM % ${#fonts[@]}]}
   [ "${USE_FONT}" ] || USE_FONT="standard"
   if [ "${have_lolcat}" ]; then
-    if [ "${USE_FONT}" == "lean" ]; then
-      figlet -c -f "${USE_FONT}" -k -t ${FIG_TEXT} 2>/dev/null | tr ' _/' ' ()' | ${LOLCAT}
-    else
-      figlet -c -f "${USE_FONT}" -k -t ${FIG_TEXT} 2>/dev/null | ${LOLCAT}
-    fi
+    figlet -c -f "${USE_FONT}" -k -t ${FIG_TEXT} 2>/dev/null | ${LOLCAT}
   else
-    if [ "${USE_FONT}" == "lean" ]; then
-      figlet -c -f "${USE_FONT}" -k -t ${FIG_TEXT} 2>/dev/null | tr ' _/' ' ()'
-    else
-      figlet -c -f "${USE_FONT}" -k -t ${FIG_TEXT} 2>/dev/null
-    fi
+    figlet -c -f "${USE_FONT}" -k -t ${FIG_TEXT} 2>/dev/null
   fi
 }
 
@@ -980,6 +1122,8 @@ set_chat_gpt() {
 
 install_config() {
   confname="$1"
+  dodone=1
+  printf "\nInstalling and initializing ${confname} Neovim configuration ... "
   case ${confname} in
     Abstract)
       lazyman -g -z -y -Q -q
@@ -1074,7 +1218,16 @@ install_config() {
     Modular)
       lazyman -x Modular -z -y -Q -q
       ;;
+    AlanVim|BasicIde|Brain|Charles|CodeArt|Cosmic|Elianiva|Magidc|Ohmynvim|Penguin)
+      install_custom "${confname}"
+      ;;
+    *)
+      dodone=
+      printf "\nUnsupported Neovim configuration!"
+      printf "\nSkipping installation and initialization of ${confname}\n"
+      ;;
   esac
+  [ "${dodone}" ] && printf "done\n"
 }
 
 select_install() {
@@ -1096,7 +1249,7 @@ select_install() {
   fi
   readarray -t sorted < <(printf '%s\0' "${items[@]}" | sort -z | xargs -0n1)
   uninstalled=()
-  for neovim in ${BASECFGS} ${PRSNLCFGS} ${STARTCFGS}; do
+  for neovim in ${BASECFGS} ${PRSNLCFGS} ${STARTCFGS} ${CUSTMCFGS}; do
     basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
     if [[ ! " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
       uninstalled+=("${basenvdir}")
@@ -1556,6 +1709,8 @@ show_plugin_menu() {
       [ "${have_figlet}" ] && show_figlet "Plugins"
     fi
     printf '\n'
+    media_backend=$(get_conf_value media_backend)
+    use_media_backend="${media_backend}"
     session_manager=$(get_conf_value session_manager)
     use_session_manager="${session_manager}"
     file_tree=$(get_conf_value file_tree)
@@ -1595,6 +1750,12 @@ show_plugin_menu() {
       use_wilder=""
     else
       use_wilder="✗"
+    fi
+    enable_lualine_lsp_progress=$(get_conf_value enable_lualine_lsp_progress)
+    if [ "${enable_lualine_lsp_progress}" == "true" ]; then
+      use_lualine_lsp_progress=""
+    else
+      use_lualine_lsp_progress="✗"
     fi
     enable_terminal=$(get_conf_value enable_terminal)
     if [ "${enable_terminal}" == "true" ]; then
@@ -1674,6 +1835,12 @@ show_plugin_menu() {
     else
       use_games="✗"
     fi
+    enable_multi_cursor=$(get_conf_value enable_multi_cursor)
+    if [ "${enable_multi_cursor}" == "true" ]; then
+      use_multi_cursor=""
+    else
+      use_multi_cursor="✗"
+    fi
     enable_renamer=$(get_conf_value enable_renamer)
     if [ "${enable_renamer}" == "true" ]; then
       use_renamer=""
@@ -1731,6 +1898,8 @@ show_plugin_menu() {
     else
       use_dashboard_quick_links="✗"
     fi
+    enable_screensaver=$(get_conf_value enable_screensaver)
+    use_screensaver="${enable_screensaver}"
     enable_color_indentline=$(get_conf_value enable_color_indentline)
     if [ "${enable_color_indentline}" == "true" ]; then
       use_color_indentline=""
@@ -1759,6 +1928,8 @@ show_plugin_menu() {
     options+=("Enable Hop    [${use_hop}]")
     options+=("Enable IDE    [${use_ide}]")
     options+=("Color Indent  [${use_color_indentline}]")
+    options+=("Media Backend [${use_media_backend}]")
+    options+=("Multi Cursor  [${use_multi_cursor}]")
     options+=("Navigator     [${use_navigator}]")
     options+=("Noice UI      [${use_noice}]")
     options+=("Picker        [${use_picker}]")
@@ -1766,6 +1937,7 @@ show_plugin_menu() {
     options+=("Rainbow 2     [${use_rainbow2}]")
     options+=("Enable Ranger [${use_ranger}]")
     options+=("Enable Rename [${use_renamer}]")
+    options+=("Screensaver [${use_screensaver}]")
     options+=("Session [${use_session_manager}]")
     options+=("Smooth Scroll [${use_smooth_scrolling}]")
     options+=("StartupTime   [${use_startuptime}]")
@@ -1774,6 +1946,7 @@ show_plugin_menu() {
     options+=("Toggle Term   [${use_toggleterm}]")
     options+=("WakaTime      [${use_wakatime}]")
     options+=("Wilder Menus  [${use_wilder}]")
+    options+=("Winbar LSP    [${use_lualine_lsp_progress}]")
     options+=("Disable All")
     options+=("Enable All")
     [ -f ${CONFBACK} ] && {
@@ -1791,6 +1964,14 @@ show_plugin_menu() {
           [ "$debug" ] || tput reset
           printf "\n"
           man lazyman
+          break
+          ;;
+        "Media"*,* | *,"Media"*)
+          choices=("none" "catimg" "chafa" "jp2a" "ueberzug" "viu")
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Telescope Media Backend  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            set_conf_value "media_backend" "${choice}"
+          fi
           break
           ;;
         "Session"*,* | *,"Session"*)
@@ -1841,7 +2022,14 @@ show_plugin_menu() {
           if [ "${enable_chatgpt}" == "true" ]; then
             set_conf_value "enable_chatgpt" "false"
           else
-            set_conf_value "enable_chatgpt" "true"
+            if [ "$OPENAI_API_KEY" ]; then
+              set_conf_value "enable_chatgpt" "true"
+            else
+              printf "\nThe OPENAI_API_KEY environment variable must be set"
+              printf "\nbefore enabling the ChatGPT plugin."
+              printf "\nPress <Enter> to continue ... "
+              read -r yn
+            fi
           fi
           break
           ;;
@@ -1874,6 +2062,14 @@ show_plugin_menu() {
             set_conf_value "enable_wilder" "false"
           else
             set_conf_value "enable_wilder" "true"
+          fi
+          break
+          ;;
+        "Winbar LSP"*,* | *,"Winbar LSP"*)
+          if [ "${enable_lualine_lsp_progress}" == "true" ]; then
+            set_conf_value "enable_lualine_lsp_progress" "false"
+          else
+            set_conf_value "enable_lualine_lsp_progress" "true"
           fi
           break
           ;;
@@ -1991,6 +2187,14 @@ show_plugin_menu() {
             set_conf_value "enable_compile" "false"
           else
             set_conf_value "enable_compile" "true"
+          fi
+          break
+          ;;
+        "Multi Cursor"*,* | *,"Multi Cursor"*)
+          if [ "${enable_multi_cursor}" == "true" ]; then
+            set_conf_value "enable_multi_cursor" "false"
+          else
+            set_conf_value "enable_multi_cursor" "true"
           fi
           break
           ;;
@@ -2118,6 +2322,14 @@ show_plugin_menu() {
           fi
           break
           ;;
+        "Screensaver"*,* | *,"Screensaver"*)
+          choices=("random" "xmas" "stars" "leaves" "snow" "spring" "summer" "none")
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Screensaver  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            set_conf_value "enable_screensaver" "${choice}"
+          fi
+          break
+          ;;
         "Color Indent"*,* | *,"Color Indent"*)
           if [ "${enable_color_indentline}" == "true" ]; then
             set_conf_value "enable_color_indentline" "false"
@@ -2129,6 +2341,7 @@ show_plugin_menu() {
         "Disable All"*,* | *,"Disable All"*)
           set_conf_value "dashboard" "none"
           set_conf_value "file_tree" "none"
+          set_conf_value "media_backend" "none"
           set_conf_value "session_manager" "none"
           set_conf_value "enable_noice" "false"
           set_conf_value "enable_chatgpt" "false"
@@ -2136,6 +2349,7 @@ show_plugin_menu() {
           set_conf_value "enable_surround" "false"
           set_conf_value "enable_fancy" "false"
           set_conf_value "enable_wilder" "false"
+          set_conf_value "enable_lualine_lsp_progress" "false"
           set_conf_value "enable_terminal" "false"
           set_conf_value "enable_toggleterm" "false"
           set_conf_value "enable_wakatime" "false"
@@ -2147,6 +2361,7 @@ show_plugin_menu() {
           set_conf_value "enable_hop" "false"
           set_conf_value "enable_ranger_float" "false"
           set_conf_value "enable_renamer" "false"
+          set_conf_value "enable_multi_cursor" "false"
           set_conf_value "enable_bbye" "false"
           set_conf_value "enable_startuptime" "false"
           set_conf_value "enable_games" "false"
@@ -2158,12 +2373,14 @@ show_plugin_menu() {
           set_conf_value "enable_smooth_scrolling" "false"
           set_conf_value "enable_dashboard_header" "false"
           set_conf_value "enable_dashboard_quick_links" "false"
+          set_conf_value "enable_screensaver" "none"
           set_conf_value "enable_color_indentline" "false"
           break
           ;;
         "Enable All"*,* | *,"Enable All"*)
           set_conf_value "dashboard" "dash"
           set_conf_value "file_tree" "neo-tree"
+          set_conf_value "media_backend" "jp2a"
           set_conf_value "session_manager" "possession"
           set_conf_value "enable_noice" "true"
           set_conf_value "enable_chatgpt" "true"
@@ -2171,6 +2388,7 @@ show_plugin_menu() {
           set_conf_value "enable_surround" "true"
           set_conf_value "enable_fancy" "true"
           set_conf_value "enable_wilder" "true"
+          set_conf_value "enable_lualine_lsp_progress" "true"
           set_conf_value "enable_terminal" "true"
           set_conf_value "enable_toggleterm" "true"
           [ -f "${HOME}"/.wakatime.cfg ] && set_conf_value "enable_wakatime" "true"
@@ -2182,6 +2400,7 @@ show_plugin_menu() {
           set_conf_value "enable_hop" "true"
           set_conf_value "enable_ranger_float" "true"
           set_conf_value "enable_renamer" "true"
+          set_conf_value "enable_multi_cursor" "true"
           set_conf_value "enable_bbye" "true"
           set_conf_value "enable_startuptime" "true"
           set_conf_value "enable_games" "true"
@@ -2193,6 +2412,7 @@ show_plugin_menu() {
           set_conf_value "enable_smooth_scrolling" "true"
           set_conf_value "enable_dashboard_header" "true"
           set_conf_value "enable_dashboard_quick_links" "true"
+          set_conf_value "enable_screensaver" "random"
           set_conf_value "enable_color_indentline" "true"
           set_conf_value "list" "true"
           break
@@ -2531,6 +2751,12 @@ show_conf_menu() {
     else
       use_relative_number="✗"
     fi
+    enable_global_statusline=$(get_conf_value global_statusline)
+    if [ "${enable_global_statusline}" == "true" ]; then
+      use_global_statusline=""
+    else
+      use_global_statusline="✗"
+    fi
     showtabline=$(get_conf_value showtabline)
     use_showtabline="${showtabline}"
     enable_list=$(get_conf_value list)
@@ -2584,6 +2810,7 @@ show_conf_menu() {
     options+=("Number Lines  [${use_number}]")
     options+=("Relative Nums [${use_relative_number}]")
     options+=("List Chars    [${use_list}]")
+    options+=("Global Status [${use_global_statusline}]")
     options+=("Status Line   [${use_statusline}]")
     options+=("Tab Line      [${use_tabline}]")
     options+=(" Showtabline  [${use_showtabline}]")
@@ -2689,6 +2916,14 @@ show_conf_menu() {
           fi
           break
           ;;
+        "Global Status"*,* | *,"Global Status"*)
+          if [ "${enable_global_statusline}" == "true" ]; then
+            set_conf_value "global_statusline" "false"
+          else
+            set_conf_value "global_statusline" "true"
+          fi
+          break
+          ;;
         " Showtabline"*,* | *," Showtabline"*)
           choices=("0" "1" "2")
           choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Show tabline (0=never, 1=multiple tabs, 2=always)  " --layout=reverse --border --exit-0)
@@ -2728,6 +2963,7 @@ show_conf_menu() {
         "Disable All"*,* | *,"Disable All"*)
           set_conf_value "number" "false"
           set_conf_value "relative_number" "false"
+          set_conf_value "global_statusline" "false"
           set_conf_value "enable_statusline" "false"
           set_conf_value "enable_tabline" "false"
           set_conf_value "showtabline" "0"
@@ -2742,6 +2978,7 @@ show_conf_menu() {
         "Enable All"*,* | *,"Enable All"*)
           set_conf_value "number" "true"
           set_conf_value "relative_number" "true"
+          set_conf_value "global_statusline" "true"
           set_conf_value "enable_statusline" "true"
           set_conf_value "enable_tabline" "true"
           set_conf_value "showtabline" "2"
@@ -2885,9 +3122,66 @@ show_main_menu() {
 
     PS3="${BOLD}${PLEASE} (numeric or text, 'h' for help): ${NORM}"
     options=()
+    installed=1
+    partial=
+    get_config_str "${BASECFGS}"
+    base_partial=${partial}
+    base_installed=${installed}
+    if [ "${base_installed}" ]
+    then
+      options+=("Update Base       ${configstr}")
+    else
+      options+=("Install Base      ${configstr}")
+    fi
+    installed=1
+    partial=
+    get_config_str "${PRSNLCFGS}"
+    prsnl_partial=${partial}
+    prsnl_installed=${installed}
+    if [ "${prsnl_installed}" ]
+    then
+      options+=("Update Personals  ${configstr}")
+    else
+      options+=("Install Personals ${configstr}")
+    fi
+    installed=1
+    partial=
+    get_config_str "${STARTCFGS}"
+    start_partial=${partial}
+    start_installed=${installed}
+    if [ "${start_installed}" ]
+    then
+      options+=("Update Starters   ${configstr}")
+    else
+      options+=("Install Starters  ${configstr}")
+    fi
+    installed=1
+    partial=
+    get_config_str "${CUSTMCFGS}"
+    custm_partial=${partial}
+    custm_installed=${installed}
+    if [ "${custm_installed}" ]
+    then
+      options+=("Update Custom     ${configstr}")
+    else
+      options+=("Install Custom    ${configstr}")
+    fi
+    installed=1
+    partial=
+    get_config_str "${BASECFGS} ${PRSNLCFGS} ${STARTCFGS} ${CUSTMCFGS}"
+    if [ "${installed}" ]
+    then
+      options+=("Update All        ${configstr}")
+    else
+      options+=("Install All       ${configstr}")
+    fi
+    [[ "${have_composer}" && "${have_julia}" && "${have_figlet}" && "${have_rocks}" && "${have_tscli}" && "${have_zoxi}" ]] || {
+      options+=("Install Tools")
+    }
     uninstalled=()
-    [ "${have_fzf}" ] && {
-      for neovim in ${BASECFGS} ${PRSNLCFGS} ${STARTCFGS}; do
+    if [ "${have_fzf}" ]
+    then
+      for neovim in ${BASECFGS} ${PRSNLCFGS} ${STARTCFGS} ${CUSTMCFGS}; do
         basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
         if [[ ! " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
           uninstalled+=("${basenvdir}")
@@ -2895,7 +3189,12 @@ show_main_menu() {
       done
       numunins=${#uninstalled[@]}
       [ ${numunins} -gt 0 ] && options+=("Select and Install")
-    }
+    else
+      printf "\n\nConfiguration selection requires fzf but fzf is not found."
+      printf "\nInstall fzf with 'lazyman -I' and verify fzf is in your PATH."
+      printf "\nPress <Enter> to continue ... "
+      read -r yn
+    fi
     if [ "${USEGUI}" ]; then
       if [ "${have_neovide}" ]; then
         if alias neovides >/dev/null 2>&1; then
@@ -2933,39 +3232,26 @@ show_main_menu() {
         }
       fi
     fi
-    installed=1
-    partial=
-    get_config_str "${BASECFGS}"
-    base_partial=${partial}
-    options+=("Install Base ${configstr}")
-    installed=1
-    partial=
-    get_config_str "${PRSNLCFGS}"
-    prsnl_partial=${partial}
-    options+=("Install Personals ${configstr}")
-    installed=1
-    partial=
-    get_config_str "${STARTCFGS}"
-    start_partial=${partial}
-    options+=("Install Starters ${configstr}")
-    installed=1
-    partial=
-    get_config_str "${BASECFGS} ${PRSNLCFGS} ${STARTCFGS}"
-    options+=("Install All ${configstr}")
-    [[ "${have_composer}" && "${have_julia}" && "${have_figlet}" &&
-      "${have_rocks}" && "${have_tscli}" && "${have_zoxi}" ]] || {
-      options+=("Install Tools")
-    }
+    [ "${base_installed}" ] || options+=("Select/Install Base")
+    [ "${prsnl_installed}" ] || options+=("Select/Install Prnl")
+    [ "${start_installed}" ] || options+=("Select/Install Strt")
+    [ "${custm_installed}" ] || options+=("Select/Install Cstm")
+    [ "${base_partial}" ] && options+=("Select/Open Base")
+    [ "${prsnl_partial}" ] && options+=("Select/Open Persnl")
+    [ "${start_partial}" ] && options+=("Select/Open Startr")
+    [ "${custm_partial}" ] && options+=("Select/Open Custom")
+    [ "${base_partial}" ] && options+=("Select/Remove Base")
+    [ "${prsnl_partial}" ] && options+=("Select/Remove Prnl")
+    [ "${start_partial}" ] && options+=("Select/Remove Strt")
+    [ "${custm_partial}" ] && options+=("Select/Remove Cstm")
     [ "${base_partial}" ] && options+=("Remove Base")
     [ "${prsnl_partial}" ] && options+=("Remove Personals")
     [ "${start_partial}" ] && options+=("Remove Starters")
+    [ "${custm_partial}" ] && options+=("Remove Custom")
     numndirs=${#ndirs[@]}
     [ ${numndirs} -gt 1 ] && {
       options+=("Remove All")
     }
-    for neovim in "${sorted[@]}"; do
-      options+=("Open ${neovim}")
-    done
     if [ "${have_neovide}" ]; then
       options+=("Toggle UI [${use_gui}]")
     fi
@@ -2983,9 +3269,193 @@ show_main_menu() {
           man lazyman
           break
           ;;
+        "Select/Install Base"*,* | *,"Select/Install Base"*)
+          choices=()
+          for neovim in ${BASECFGS}; do
+            basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+            if [[ ! " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+              choices+=("${basenvdir}")
+            fi
+          done
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Base Neovim Config to Install  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            install_config "${choice}"
+          fi
+          break
+          ;;
+        "Select/Install Prnl"*,* | *,"Select/Install Prnl"*)
+          choices=()
+          for neovim in ${PRSNLCFGS}; do
+            basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+            if [[ ! " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+              choices+=("${basenvdir}")
+            fi
+          done
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Personal Neovim Config to Install  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            install_config "${choice}"
+          fi
+          break
+          ;;
+        "Select/Install Strt"*,* | *,"Select/Install Strt"*)
+          choices=()
+          for neovim in ${STARTCFGS}; do
+            basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+            if [[ ! " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+              choices+=("${basenvdir}")
+            fi
+          done
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Starter Neovim Config to Install  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            install_config "${choice}"
+          fi
+          break
+          ;;
+        "Select/Install Cstm"*,* | *,"Select/Install Cstm"*)
+          choices=()
+          for neovim in ${CUSTMCFGS}; do
+            basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+            if [[ ! " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+              choices+=("${basenvdir}")
+            fi
+          done
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Custom Neovim Config to Install  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            install_config "${choice}"
+          fi
+          break
+          ;;
         "Select and Install"*,* | *,"Select and Install"*)
           choice=$(printf "%s\n" "${uninstalled[@]}" | fzf --prompt=" Install Neovim Config  " --layout=reverse --border --exit-0)
           [ "${choice}" ] && install_config "${choice}"
+          break
+          ;;
+        "Select/Open Base"*,* | *,"Select/Open Base"*)
+          choices=()
+          for neovim in ${BASECFGS}; do
+            basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+            if [[ " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+              choices+=("${basenvdir}")
+            fi
+          done
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Base Neovim Config to Open  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            if [ "${USEGUI}" ]; then
+              NVIM_APPNAME="nvim-${choice}" neovide
+            else
+              NVIM_APPNAME="nvim-${choice}" nvim
+            fi
+          fi
+          break
+          ;;
+        "Select/Open Persnl"*,* | *,"Select/Open Persnl"*)
+          choices=()
+          for neovim in ${PRSNLCFGS}; do
+            basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+            if [[ " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+              choices+=("${basenvdir}")
+            fi
+          done
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Personal Neovim Config to Open  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            if [ "${USEGUI}" ]; then
+              NVIM_APPNAME="nvim-${choice}" neovide
+            else
+              NVIM_APPNAME="nvim-${choice}" nvim
+            fi
+          fi
+          break
+          ;;
+        "Select/Open Startr"*,* | *,"Select/Open Startr"*)
+          choices=()
+          for neovim in ${STARTCFGS}; do
+            basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+            if [[ " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+              choices+=("${basenvdir}")
+            fi
+          done
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Starter Neovim Config to Open  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            if [ "${USEGUI}" ]; then
+              NVIM_APPNAME="nvim-${choice}" neovide
+            else
+              NVIM_APPNAME="nvim-${choice}" nvim
+            fi
+          fi
+          break
+          ;;
+        "Select/Open Custom"*,* | *,"Select/Open Custom"*)
+          choices=()
+          for neovim in ${CUSTMCFGS}; do
+            basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+            if [[ " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+              choices+=("${basenvdir}")
+            fi
+          done
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Custom Neovim Config to Open  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            if [ "${USEGUI}" ]; then
+              NVIM_APPNAME="nvim-${choice}" neovide
+            else
+              NVIM_APPNAME="nvim-${choice}" nvim
+            fi
+          fi
+          break
+          ;;
+        "Select/Remove Base"*,* | *,"Select/Remove Base"*)
+          choices=()
+          for neovim in ${BASECFGS}; do
+            basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+            if [[ " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+              choices+=("${basenvdir}")
+            fi
+          done
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Base Neovim Config to Remove  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            lazyman -R -N "nvim-${choice}"
+          fi
+          break
+          ;;
+        "Select/Remove Prnl"*,* | *,"Select/Remove Prnl"*)
+          choices=()
+          for neovim in ${PRSNLCFGS}; do
+            basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+            if [[ " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+              choices+=("${basenvdir}")
+            fi
+          done
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Personal Neovim Config to Remove  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            lazyman -R -N "nvim-${choice}"
+          fi
+          break
+          ;;
+        "Select/Remove Strt"*,* | *,"Select/Remove Strt"*)
+          choices=()
+          for neovim in ${STARTCFGS}; do
+            basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+            if [[ " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+              choices+=("${basenvdir}")
+            fi
+          done
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Starter Neovim Config to Remove  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            lazyman -R -N "nvim-${choice}"
+          fi
+          break
+          ;;
+        "Select/Remove Cstm"*,* | *,"Select/Remove Cstm"*)
+          choices=()
+          for neovim in ${CUSTMCFGS}; do
+            basenvdir=$(echo "${neovim}" | sed -e "s/nvim-//")
+            if [[ " ${sorted[*]} " =~ " ${basenvdir} " ]]; then
+              choices+=("${basenvdir}")
+            fi
+          done
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Custom Neovim Config to Remove  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            lazyman -R -N "nvim-${choice}"
+          fi
           break
           ;;
         "Select and Open"*,* | *,"Select and Open"*)
@@ -3005,19 +3475,53 @@ show_main_menu() {
           break
           ;;
         "Install Base"*,* | *,"Install Base"*)
+          printf "\nInstalling all Lazyman 'Base' Neovim configurations\n"
           lazyman -B -y -z -Q
           break
           ;;
         "Install Personal"*,* | *,"Install Personal"*)
-          lazyman -W -y -z -Q
+          printf "\nInstalling all Lazyman 'Personal' Neovim configurations\n"
+          lazyman -W -y -z -Q -q
           break
           ;;
         "Install Starter"*,* | *,"Install Starter"*)
-          lazyman -X -y -z -Q
+          printf "\nInstalling all Lazyman 'Starter' Neovim configurations\n"
+          lazyman -X -y -z -Q -q
+          break
+          ;;
+        "Install Custom"*,* | *,"Install Custom"*)
+          printf "\nInstalling all Lazyman 'Custom' Neovim configurations\n"
+          install_custom all
           break
           ;;
         "Install All"*,* | *,"Install All"*)
-          lazyman -A -y -z -Q
+          printf "\nInstalling all Lazyman Neovim configurations\n"
+          lazyman -A -y -z -Q -q
+          break
+          ;;
+        "Update Base"*,* | *,"Update Base"*)
+          printf "\nUpdating all Lazyman 'Base' Neovim configurations\n"
+          lazyman -B -y -z -Q -U
+          break
+          ;;
+        "Update Personal"*,* | *,"Update Personal"*)
+          printf "\nUpdating all Lazyman 'Personal' Neovim configurations\n"
+          lazyman -W -y -z -Q -q -U
+          break
+          ;;
+        "Update Starter"*,* | *,"Update Starter"*)
+          printf "\nUpdating all Lazyman 'Starter' Neovim configurations\n"
+          lazyman -X -y -z -Q -q -U
+          break
+          ;;
+        "Update Custom"*,* | *,"Update Custom"*)
+          printf "\nUpdating all Lazyman 'Custom' Neovim configurations\n"
+          update_custom all
+          break
+          ;;
+        "Update All"*,* | *,"Update All"*)
+          printf "\nUpdating all Lazyman Neovim configurations\n"
+          lazyman -A -y -z -Q -q -U
           break
           ;;
         "Install Tools"*,* | *,"Install Tools"*)
@@ -3110,23 +3614,32 @@ show_main_menu() {
           break
           ;;
         "Remove Base"*,* | *,"Remove Base"*)
+          printf "\nRemoving all Lazyman 'Base' Neovim configurations\n"
           lazyman -R -B -y
           break
           ;;
         "Remove Personal"*,* | *,"Remove Personal"*)
+          printf "\nRemoving all Lazyman 'Personal' Neovim configurations\n"
           lazyman -R -W -y
           break
           ;;
         "Remove Starter"*,* | *,"Remove Starter"*)
+          printf "\nRemoving all Lazyman 'Starter' Neovim configurations\n"
           lazyman -R -X -y
           break
           ;;
         "Remove All"*,* | *,"Remove All"*)
+          printf "\nRemoving all Lazyman Neovim configurations\n"
           for ndirm in "${ndirs[@]}"; do
             [ "${ndirm}" == "${LAZYMAN}" ] && continue
             [ "${ndirm}" == "nvim" ] && continue
             lazyman -R -N ${ndirm} -y
           done
+          break
+          ;;
+        "Remove Custom"*,* | *,"Remove Custom"*)
+          printf "\nRemoving all Lazyman 'Custom' Neovim configurations\n"
+          remove_custom all
           break
           ;;
         "Toggle"*,* | *,"Toggle"*)
@@ -3188,12 +3701,12 @@ get_config_str() {
     [ "${inst}" ] || installed=
   done
   if [ "${installed}" ]; then
-    configstr=" "
+    configstr="🌝"
   else
     if [ "${partial}" ]; then
-      configstr=" "
+      configstr="🌓"
     else
-      configstr=""
+      configstr="🌚"
     fi
   fi
 }
@@ -3253,6 +3766,7 @@ minivim=
 magicvim=
 nv=
 nvchad=
+nvimcustom=
 nvimprsnl=
 nvimstarter=
 spacevim=
@@ -3289,7 +3803,7 @@ spacevimdir="nvim-SpaceVim"
 magicvimdir="nvim-MagicVim"
 basenvimdirs=("$lazyvimdir" "$magicvimdir" "$spacevimdir" "$ecovimdir" "$astronvimdir" "$nvdir" "$nvchaddir" "$lunarvimdir" "$abstractdir")
 neovimdir=()
-while getopts "aAb:BcdD:eE:f:FghHiIjklmMnL:pPqQrRsSTUC:N:vw:Wx:XyzZu" flag; do
+while getopts "aAb:BcdD:eE:f:FghHiIjklmMnL:pPqQrRsSTUC:N:vw:Wx:XyYzZu" flag; do
   case $flag in
     a)
       astronvim=1
@@ -3297,6 +3811,7 @@ while getopts "aAb:BcdD:eE:f:FghHiIjklmMnL:pPqQrRsSTUC:N:vw:Wx:XyzZu" flag; do
       ;;
     A)
       all=1
+      nvimcustom=1
       nvimprsnl="all"
       nvimstarter="all"
       astronvim=1
@@ -3452,6 +3967,9 @@ while getopts "aAb:BcdD:eE:f:FghHiIjklmMnL:pPqQrRsSTUC:N:vw:Wx:XyzZu" flag; do
       proceed=1
       yes="-y"
       ;;
+    Y)
+      nvimcustom=1
+      ;;
     z)
       runvim=
       ;;
@@ -3502,6 +4020,20 @@ set_haves
   fi
   if alias nvims >/dev/null 2>&1; then
     nvimselect "$@"
+  fi
+  exit 0
+}
+
+[ "$nvimcustom" ] && {
+  if [ "$remove" ]; then
+    remove_custom all
+  else
+    if [ "${update}" ]
+    then
+      update_custom all
+    else
+      install_custom all
+    fi
   fi
   exit 0
 }
