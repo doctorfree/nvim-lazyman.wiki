@@ -1,9 +1,7 @@
 <h1 align="center">Lazyman Neovim Configuration</h1>
 
 <div align="center"><p>
-<img src="screenshots/alpha.png" style="width:800px;height:600px;">
-</p><p>
-<img src="screenshots/diagnostics.png" style="width:800px;height:600px;">
+<img src="screenshots/lazyman-plugins.png" style="width:800px;height:600px;">
 </p>
 </div>
 
@@ -41,7 +39,10 @@ easily configure and manage the Lazyman Neoovim configuration.
 
 #### General ⚙️
 
-![](https://raw.githubusercontent.com/wiki/doctorfree/nvim-lazyman/screenshots/alpha.png)
+<div align="center"><p>
+<img src="screenshots/alpha.png" style="width:800px;height:600px;">
+</p>
+</div>
 
 - Package management and plugin configuration via [lazy.nvim](https://github.com/folke/lazy.nvim)
 - Easily configure theme, active plugins, and their configuration via [configuration.lua](lua/configuration.lua)
@@ -77,7 +78,10 @@ easily configure and manage the Lazyman Neoovim configuration.
 
 #### Coding 🖥️
 
-![](https://raw.githubusercontent.com/wiki/doctorfree/nvim-lazyman/screenshots/diagnostics.png)
+<div align="center"><p>
+<img src="screenshots/diagnostics.png" style="width:800px;height:600px;">
+</p>
+</div>
 
 - Auto completion powered by [nvim-cmp](https://github.com/hrsh7th/nvim-cmp)
 - Built-in LSP configured via [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig), [mason](https://github.com/williamboman/mason.nvim), and [mason-lspconfig](https://github.com/williamboman/mason-lspconfig.nvim)
