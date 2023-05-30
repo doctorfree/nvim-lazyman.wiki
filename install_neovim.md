@@ -465,7 +465,7 @@ install_neovim_dependencies() {
           tar -C /tmp/ghit$$ -xzf "${TEMP_TGZ}"
           for ghimbin in /tmp/"ghit$$"/*/bin/gh /tmp/"ghit$$"/bin/gh
           do
-            [ "${ghimbin}" == "/tmp/nvim$$/*/bin/gh" ] && continue
+            [ "${ghimbin}" == "/tmp/ghit$$/*/bin/gh" ] && continue
             [ -f "${ghimbin}" ] && {
               ghimdir=$(dirname ${ghimbin})
               ghimdir=$(dirname ${ghimdir})
@@ -817,9 +817,13 @@ install_tools() {
   [ "$quiet" ] || printf "\nInstalling npm and treesitter dependencies"
 
   # First try to install tree-sitter-cli with cargo then npm
-  if ! command -v tree-sitter >/dev/null 2>&1; then
+  if command -v tree-sitter >/dev/null 2>&1; then
+    log "Using previously installed tree-sitter cli"
+  else
     if command -v "cargo" >/dev/null 2>&1; then
+      log "Installing tree-sitter cli with cargo ..."
       cargo install tree-sitter-cli >/dev/null 2>&1
+      [ "$quiet" ] || printf " done"
     fi
   fi
   if ! command -v tldr >/dev/null 2>&1; then
@@ -852,11 +856,58 @@ install_tools() {
       }
     fi
   fi
+  if command -v ascii-image-converter >/dev/null 2>&1; then
+      log "Using previously installed ascii-image-converter"
+  else
+    if [ "${use_homebrew}" ]; then
+      log "Installing ascii-image-converter ..."
+      "$BREW_EXE" install --quiet \
+        TheZoraiz/ascii-image-converter/ascii-image-converter >/dev/null 2>&1
+      [ "$quiet" ] || printf " done"
+    else
+      OWNER=TheZoraiz
+      PROJECT=ascii-image-converter
+      API_URL="https://api.github.com/repos/${OWNER}/${PROJECT}/releases/latest"
+      DL_URL=
+      [ "${have_curl}" ] && [ "${have_jq}" ] && {
+        DL_URL=$(curl --silent "${API_URL}" \
+            | jq --raw-output '.assets | .[]?.browser_download_url' \
+          | grep "Linux_amd64")
+      }
+      [ "${DL_URL}" ] && {
+        [ "${have_wget}" ] && {
+          log "Installing ascii-image-converter ..."
+          TEMP_TGZ="$(mktemp --suffix=.bin)"
+          wget --quiet -O "${TEMP_TGZ}" "${DL_URL}" >/dev/null 2>&1
+          chmod 644 "${TEMP_TGZ}"
+          mkdir -p /tmp/ascc$$
+          [ -d ${HOME}/.local/bin ] || mkdir -p ${HOME}/.local/bin
+          tar -C /tmp/ascc$$ -xzf "${TEMP_TGZ}"
+          for asccbin in /tmp/"ascc$$"/*/ascii-image-converter /tmp/"ascc$$"/ascii-image-converter
+          do
+            [ "${asccbin}" == "/tmp/ascc$$/*/ascii-image-converter" ] && continue
+            [ -f "${asccbin}" ] && {
+              cp "${asccbin}" ${HOME}/.local/bin/ascii-image-converter
+              [ -f ${HOME}/.local/bin/ascii-image-converter ] && {
+                chmod 755 ${HOME}/.local/bin/ascii-image-converter
+                break
+              }
+            }
+          done
+          rm -f "${TEMP_TGZ}"
+          rm -rf /tmp/ascc$$
+          [ "$quiet" ] || printf " done"
+        }
+      }
+    fi
+  fi
   have_npm=$(type -p npm)
   [ "$have_npm" ] && {
-    log "Installing tree-sitter command line npm package ..."
-    npm i -g tree-sitter-cli >/dev/null 2>&1
-    [ "$quiet" ] || printf " done"
+    if ! command -v tree-sitter >/dev/null 2>&1; then
+      log "Installing tree-sitter command line npm package ..."
+      npm i -g tree-sitter-cli >/dev/null 2>&1
+      [ "$quiet" ] || printf " done"
+    fi
 
     log "Installing Neovim npm package ..."
     npm i -g neovim >/dev/null 2>&1
@@ -866,17 +917,29 @@ install_tools() {
     npm i -g fd-find >/dev/null 2>&1
     [ "$quiet" ] || printf " done"
 
-    log "Installing cspell npm package ..."
-    npm i -g cspell >/dev/null 2>&1
-    [ "$quiet" ] || printf " done"
+    if command -v cspell >/dev/null 2>&1; then
+      log "Using previously installed cspell"
+    else
+      log "Installing cspell npm package ..."
+      npm i -g cspell >/dev/null 2>&1
+      [ "$quiet" ] || printf " done"
+    fi
 
-    log "Installing typescript npm package ..."
-    npm i -g typescript >/dev/null 2>&1
-    [ "$quiet" ] || printf " done"
+    if command -v tsserver >/dev/null 2>&1; then
+      log "Using previously installed typescript package"
+    else
+      log "Installing typescript npm package ..."
+      npm i -g typescript >/dev/null 2>&1
+      [ "$quiet" ] || printf " done"
+    fi
 
-    log "Installing eslint_d npm package ..."
-    npm i -g eslint_d >/dev/null 2>&1
-    [ "$quiet" ] || printf " done"
+    if command -v eslint_d >/dev/null 2>&1; then
+      log "Using previously installed eslint_d"
+    else
+      log "Installing eslint_d npm package ..."
+      npm i -g eslint_d >/dev/null 2>&1
+      [ "$quiet" ] || printf " done"
+    fi
 
     log "Installing the icon font for Visual Studio Code ..."
     npm i -g @vscode/codicons >/dev/null 2>&1
@@ -890,6 +953,13 @@ install_tools() {
   do
     plat_install "${pkg}"
   done
+  if ! command -v lsd >/dev/null 2>&1; then
+    if command -v "cargo" >/dev/null 2>&1; then
+      log "Installing lsd with cargo ..."
+      cargo install lsd >/dev/null 2>&1
+      [ "$quiet" ] || printf " done"
+    fi
+  fi
 
   [ "$quiet" ] || printf "\nInstalling Python dependencies"
   check_python
@@ -908,24 +978,30 @@ install_tools() {
   }
   link_python
   [ "$PYTHON" ] && {
+    PIPARGS="--user --no-cache-dir --upgrade --force-reinstall"
     log 'Upgrading pip, setuptools, wheel, doq, and pynvim ...'
-    "$PYTHON" -m pip install --upgrade pip >/dev/null 2>&1
-    "$PYTHON" -m pip install --upgrade setuptools >/dev/null 2>&1
-    "$PYTHON" -m pip install wheel >/dev/null 2>&1
-    "$PYTHON" -m pip install pynvim doq >/dev/null 2>&1
+    "$PYTHON" -m pip install ${PIPARGS} pip >/dev/null 2>&1
+    "$PYTHON" -m pip install ${PIPARGS} setuptools >/dev/null 2>&1
+    "$PYTHON" -m pip install ${PIPARGS} wheel >/dev/null 2>&1
+    "$PYTHON" -m pip install ${PIPARGS} pynvim doq >/dev/null 2>&1
     [ "$quiet" ] || printf " done"
     log 'Installing black, beautysh, and ruff formatters/linters ...'
-    "$PYTHON" -m pip install beautysh >/dev/null 2>&1
-    "$PYTHON" -m pip install black >/dev/null 2>&1
-    "$PYTHON" -m pip install ruff >/dev/null 2>&1
+    "$PYTHON" -m pip install ${PIPARGS} beautysh >/dev/null 2>&1
+    "$PYTHON" -m pip install ${PIPARGS} black >/dev/null 2>&1
+    "$PYTHON" -m pip install ${PIPARGS} ruff >/dev/null 2>&1
     [ "$quiet" ] || printf " done"
     [ "${native}" ] && [ "${debian}" ] && platform_install python3-venv
     [ "$quiet" ] || printf "\n\tInstalling neovim-remote (nvr) ..."
     if [ "${use_homebrew}" ]; then
       "$BREW_EXE" install -q neovim-remote >/dev/null 2>&1
     else
-      ${PYTHON} -m pip install neovim-remote >/dev/null 2>&1
+      ${PYTHON} -m pip install ${PIPARGS} neovim-remote >/dev/null 2>&1
     fi
+    [ "$quiet" ] || printf " done"
+    log 'Installing langchain, llama-cpp-python, and pygments ...'
+    "$PYTHON" -m pip install ${PIPARGS} pygments >/dev/null 2>&1
+    "$PYTHON" -m pip install --user --no-cache-dir --force-reinstall \
+      langchain==0.0.177 llama-cpp-python==0.1.48 > /dev/null 2>&1
     [ "$quiet" ] || printf " done"
     if command -v "rich" >/dev/null 2>&1; then
       log "Using previously installed rich-cli"
@@ -935,7 +1011,7 @@ install_tools() {
         "$BREW_EXE" install --quiet "rich-cli" >/dev/null 2>&1
         [ $? -eq 0 ] || "$BREW_EXE" link --overwrite --quiet "rich-cli" >/dev/null 2>&1
       else
-        ${PYTHON} -m pip install rich-cli >/dev/null 2>&1
+        ${PYTHON} -m pip install ${PIPARGS} rich-cli >/dev/null 2>&1
       fi
     fi
     [ "$quiet" ] || printf " done"
