@@ -29,11 +29,11 @@ BOLD=$(tput bold 2>/dev/null)
 NORM=$(tput sgr0 2>/dev/null)
 PLEASE="Please enter your choice"
 USEGUI=
-BASECFGS="Abstract AstroNvim Ecovim LazyVim LunarVim NvChad Penguin SpaceVim MagicVim"
+BASECFGS="Abstract AstroNvim BasicIde Ecovim LazyVim LunarVim NvChad Penguin SpaceVim MagicVim"
 PRSNLCFGS="Mini Ember Knvim Roiz Fennel Adib Optixal Plug Heiker Simple ONNO LaTeX"
 MINIMCFGS="Extralight Minimal StartBase Opinion StartLsp StartMason Modular"
 STARTCFGS="Basic Kickstart NvPak HardHacker PDE ${MINIMCFGS}"
-CUSTMCFGS="AlanVim BasicIde Brain Charles CodeArt Cosmic Elianiva Magidc Nv Slydragonn"
+CUSTMCFGS="AlanVim Brain Charles CodeArt Cosmic Elianiva Magidc Nv SaleVim Slydragonn"
 SPDIR="${HOME}/.SpaceVim.d"
 # Timeout length for nvim headless execution
 timeout=120
@@ -71,7 +71,7 @@ for_enabled_table=()
 
 brief_usage() {
   printf "\nUsage: lazyman [-A] [-a] [-B] [-b branch] [-c] [-d] [-e] [-E config]"
-  printf "\n   [-f path] [-F menu] [-g] [-i] [-k] [-l] [-m] [-M] [-s] [-S] [-v]"
+  printf "\n   [-f path] [-F menu] [-g] [-i] [-j] [-k] [-l] [-m] [-M] [-s] [-S] [-v]"
   printf "\n   [-n] [-o] [-p] [-P] [-q] [-Q] [-h] [-H] [-I] [-L cmd] [-rR] [-C url]"
   printf "\n   [-D subdir] [-N nvimdir] [-G] [-tT] [-U] [-w conf] [-W] [-x conf]"
   printf "\n   [-X] [-y] [-Y] [-z] [-Z] [-u] [install] [open] [remove] [status]"
@@ -101,6 +101,7 @@ usage() {
   printf "\n           'main', 'conf', 'lsp', 'format', 'plugin'"
   printf "\n    -G indicates no plugin manager, initialize with :TSUpdate"
   printf "\n    -g indicates install and initialize Abstract Neovim configuration"
+  printf "\n    -j indicates install and initialize BasicIde Neovim configuration"
   printf "\n    -k indicates install and initialize Kickstart Neovim configuration"
   printf "\n    -l indicates install and initialize LazyVim Neovim configuration"
   printf "\n    -m indicates install and initialize MagicVim Neovim configuration"
@@ -687,14 +688,6 @@ install_custom() {
     }
     printf "done"
   }
-  [ "${allcustom}" ] || [ "${customdir}" == "BasicIde" ] && {
-    printf "\nInstalling and initializing the BasicIde Neovim configuration ... "
-    [ "$tellme" ] || {
-      lazyman ${darg} -C https://github.com/LunarVim/nvim-basic-ide \
-        -N nvim-BasicIde ${allflags}
-    }
-    printf "done"
-  }
   [ "${allcustom}" ] || [ "${customdir}" == "Brain" ] && {
     printf "\nInstalling and initializing the Brain Neovim configuration ... "
     [ "$tellme" ] || {
@@ -740,6 +733,14 @@ install_custom() {
     [ "$tellme" ] || {
       lazyman ${darg} -C https://github.com/appelgriebsch/Nv \
         -N nvim-Nv ${allflags}
+    }
+    printf "done"
+  }
+  [ "${allcustom}" ] || [ "${customdir}" == "SaleVim" ] && {
+    printf "\nInstalling and initializing the SaleVim Neovim configuration ... "
+    [ "$tellme" ] || {
+      lazyman ${darg} -C https://github.com/igorcguedes/SaleVim \
+        -N nvim-SaleVim -P ${allflags}
     }
     printf "done"
   }
@@ -1137,6 +1138,8 @@ show_alias() {
     printf "\n\talias avim='NVIM_APPNAME=nvim-Abstract nvim'"
   elif [ "$astronvim" ]; then
     printf "\n\talias avim='NVIM_APPNAME=nvim-AstroNvim nvim'"
+  elif [ "$basicide" ]; then
+    printf "\n\talias bvim='NVIM_APPNAME=nvim-BasicIde nvim'"
   elif [ "$ecovim" ]; then
     printf "\n\talias evim='NVIM_APPNAME=nvim-Ecovim nvim'"
   elif [ "$kickstart" ]; then
@@ -1341,6 +1344,9 @@ install_config() {
     Basic)
       lazyman ${darg} -x Basic -z -y -Q -q
       ;;
+    BasicIde)
+      lazyman ${darg} -j -z -y -Q -q
+      ;;
     Ecovim)
       lazyman ${darg} -e -z -y -Q -q
       ;;
@@ -1434,7 +1440,7 @@ install_config() {
     Extralight)
       lazyman ${darg} -x Extralight -z -y -Q -q
       ;;
-    AlanVim|BasicIde|Brain|Charles|CodeArt|Cosmic|Elianiva|Magidc|Nv|Slydragonn)
+    AlanVim|Brain|Charles|CodeArt|Cosmic|Elianiva|Magidc|Nv|SaleVim|Slydragonn)
       install_custom "${confname}"
       ;;
     *)
@@ -4182,6 +4188,7 @@ tellme=
 exitafter=
 astronvim=
 abstract=
+basicide=
 ecovim=
 kickstart=
 lazyman=
@@ -4216,6 +4223,7 @@ lazymandir="${LAZYMAN}"
 astronvimdir="nvim-AstroNvim"
 abstractdir="nvim-Abstract"
 basicdir="nvim-Basic"
+basicidedir="nvim-BasicIde"
 ecovimdir="nvim-Ecovim"
 kickstartdir="nvim-Kickstart"
 lazyvimdir="nvim-LazyVim"
@@ -4231,9 +4239,9 @@ menu="main"
 nvchaddir="nvim-NvChad"
 spacevimdir="nvim-SpaceVim"
 magicvimdir="nvim-MagicVim"
-basenvimdirs=("$lazyvimdir" "$magicvimdir" "$spacevimdir" "$ecovimdir" "$astronvimdir" "$nvchaddir" "$lunarvimdir" "$abstractdir" "$penguinvimdir")
+basenvimdirs=("$lazyvimdir" "$magicvimdir" "$spacevimdir" "$ecovimdir" "$astronvimdir" "$nvchaddir" "$lunarvimdir" "$abstractdir" "$penguinvimdir" "$basicidedir")
 neovimdir=()
-while getopts "aAb:BcdD:eE:f:F:gGhHiIklmMnL:opPqQrRsStTUC:N:vw:Wx:XyYzZu" flag; do
+while getopts "aAb:BcdD:eE:f:F:gGhHiIjklmMnL:opPqQrRsStTUC:N:vw:Wx:XyYzZu" flag; do
   case $flag in
     a)
       astronvim=1
@@ -4246,6 +4254,7 @@ while getopts "aAb:BcdD:eE:f:F:gGhHiIklmMnL:opPqQrRsStTUC:N:vw:Wx:XyYzZu" flag; 
       nvimstarter="all"
       astronvim=1
       abstract=1
+      basicide=1
       ecovim=1
       lazyvim=1
       lunarvim=1
@@ -4259,6 +4268,7 @@ while getopts "aAb:BcdD:eE:f:F:gGhHiIklmMnL:opPqQrRsStTUC:N:vw:Wx:XyYzZu" flag; 
       all=1
       astronvim=1
       abstract=1
+      basicide=1
       ecovim=1
       lazyvim=1
       lunarvim=1
@@ -4266,6 +4276,7 @@ while getopts "aAb:BcdD:eE:f:F:gGhHiIklmMnL:opPqQrRsStTUC:N:vw:Wx:XyYzZu" flag; 
       nv=1
       nvchad=1
       spacevim=1
+      penguinvim=1
       neovimdir=("${basenvimdirs[@]}")
       ;;
     b)
@@ -4329,6 +4340,10 @@ while getopts "aAb:BcdD:eE:f:F:gGhHiIklmMnL:opPqQrRsStTUC:N:vw:Wx:XyYzZu" flag; 
       ;;
     I)
       langservers=2
+      ;;
+    j)
+      basicide=1
+      neovimdir=("$basicidedir")
       ;;
     k)
       kickstart=1
@@ -4534,7 +4549,7 @@ set_haves
       action="Installing"
       [ -d ${HOME}/.config/nvim-Knvim ] && action="Updating"
       printf "\n${action} Knvim Neovim configuration ..."
-      lazyman ${darg} -b main -C https://github.com/knmac/knvim \
+      lazyman ${darg} -C https://github.com/knmac/knvim \
         -N nvim-Knvim ${quietflag} -z ${yesflag}
       printf " done"
       show_alias "nvim-Knvim"
@@ -4548,14 +4563,14 @@ set_haves
       action="Installing"
       [ -d ${HOME}/.config/nvim-Adib ] && action="Updating"
       printf "\n${action} Adib Neovim configuration ..."
-      lazyman ${darg} -b main -C https://github.com/adibhanna/nvim \
+      lazyman ${darg} -C https://github.com/adibhanna/nvim \
         -N nvim-Adib ${quietflag} -z ${yesflag}
       printf " done"
       show_alias "nvim-Adib"
       action="Installing"
       [ -d ${HOME}/.config/nvim-ONNO ] && action="Updating"
       printf "\n${action} ONNO Neovim configuration ..."
-      lazyman ${darg} -C https://github.com/loctvl842/nvim.git -N nvim-ONNO \
+      lazyman ${darg} -C https://github.com/loctvl842/nvim -N nvim-ONNO \
         -f "${fix_onno}" ${quietflag} -z ${yesflag}
       printf " done"
       show_alias "nvim-ONNO"
@@ -4590,7 +4605,7 @@ set_haves
       action="Installing"
       [ -d ${HOME}/.config/nvim-Roiz ] && action="Updating"
       printf "\n${action} Roiz Neovim configuration ..."
-      lazyman ${darg} -b main -C https://github.com/MrRoiz/rnvim \
+      lazyman ${darg} -C https://github.com/MrRoiz/rnvim \
         -N nvim-Roiz ${quietflag} -z ${yesflag}
       printf " done\n"
       show_alias "nvim-Roiz"
@@ -4614,15 +4629,12 @@ set_haves
           ;;
         Adib)
           prsnl_url="https://github.com/adibhanna/nvim"
-          prsnl_opt="-b main"
           ;;
         Knvim)
           prsnl_url="https://github.com/knmac/knvim"
-          prsnl_opt="-b main"
           ;;
         Roiz)
           prsnl_url="https://github.com/MrRoiz/rnvim"
-          prsnl_opt="-b main"
           ;;
         Fennel)
           prsnl_url="https://github.com/jhchabran/nvim-config"
@@ -4635,7 +4647,7 @@ set_haves
           help_opt="-f ${fix_latex}"
           ;;
         ONNO)
-          prsnl_url="https://github.com/loctvl842/nvim.git"
+          prsnl_url="https://github.com/loctvl842/nvim"
           help_opt="-f ${fix_onno}"
           ;;
         Ember)
@@ -4841,6 +4853,7 @@ set_haves
   numvim=0
   [ "$astronvim" ] && numvim=$((numvim + 1))
   [ "$abstract" ] && numvim=$((numvim + 1))
+  [ "$basicide" ] && numvim=$((numvim + 1))
   [ "$ecovim" ] && numvim=$((numvim + 1))
   [ "$kickstart" ] && numvim=$((numvim + 1))
   [ "$lazyvim" ] && numvim=$((numvim + 1))
@@ -4859,6 +4872,7 @@ set_haves
   }
   [ "$astronvim" ] && astronvimdir="$name"
   [ "$abstract" ] && astronvimdir="$name"
+  [ "$basicide" ] && basicidedir="$name"
   [ "$ecovim" ] && ecovimdir="$name"
   [ "$kickstart" ] && kickstartdir="$name"
   [ "$lazyman" ] && lazymandir="$name"
@@ -4908,6 +4922,9 @@ set_haves
       ;;
     basic)
       ndir="$basicdir"
+      ;;
+    basicide)
+      ndir="$basicidedir"
       ;;
     ecovim)
       ndir="$ecovimdir"
@@ -5168,11 +5185,14 @@ done
   }
   [ "$quiet" ] || printf "done"
 }
+[ "$basicide" ] && {
+  clone_repo BasicIde LunarVim/nvim-basic-ide "$basicidedir"
+}
 [ "$ecovim" ] && {
   clone_repo Ecovim ecosse3/nvim "$ecovimdir"
 }
 [ "$kickstart" ] && {
-  clone_repo Kickstart nvim-lua/kickstart.nvim.git "$kickstartdir"
+  clone_repo Kickstart nvim-lua/kickstart.nvim "$kickstartdir"
 }
 [ "$lazyvim" ] && {
   clone_repo LazyVim LazyVim/starter "$lazyvimdir"
@@ -5255,7 +5275,7 @@ done
     }
     [ "$tellme" ] || {
       git clone \
-        https://github.com/echasnovski/nvim.git \
+        https://github.com/echasnovski/nvim \
         "${HOME}/.config/${minivimdir}" >/dev/null 2>&1
       git -C "${HOME}/.config/${minivimdir}" submodule update \
         --init --recursive >/dev/null 2>&1
