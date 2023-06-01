@@ -27,12 +27,14 @@ GET_CONF="${LMANDIR}/scripts/get_conf.lua"
 LOLCAT="lolcat"
 BOLD=$(tput bold 2>/dev/null)
 NORM=$(tput sgr0 2>/dev/null)
+LINE=$(tput smul 2>/dev/null)
+
 PLEASE="Please enter your choice"
 USEGUI=
 BASECFGS="Abstract AstroNvim BasicIde Ecovim LazyVim LunarVim NvChad Penguin SpaceVim MagicVim"
 PRSNLCFGS="Mini Ember Knvim Roiz Fennel Adib Optixal Plug Heiker Simple ONNO LaTeX"
 MINIMCFGS="Extralight Minimal StartBase Opinion StartLsp StartMason Modular"
-STARTCFGS="Basic Kickstart NvPak HardHacker PDE ${MINIMCFGS}"
+STARTCFGS="Basic Kickstart NvPak HardHacker Modern PDE ${MINIMCFGS}"
 CUSTMCFGS="AlanVim Brain Charles CodeArt Cosmic Elianiva Magidc Nv SaleVim Slydragonn"
 SPDIR="${HOME}/.SpaceVim.d"
 # Timeout length for nvim headless execution
@@ -134,9 +136,9 @@ usage() {
   printf "\n           'Adib' 'Optixal' 'Plug' 'Simple' 'Heiker' 'LaTeX'"
   printf "\n    -W indicates install and initialize all 'Personal' Neovim configurations"
   printf "\n    -x 'conf' indicates install and initialize nvim-starter 'conf' config"
-  printf "\n       'conf' can be one of 'Basic', 'Kickstart', 'NvPak',"
-  printf "\n       'Extralight', 'Opinion', 'StartLsp', 'StartMason',"
-  printf "\n       'Minimal', 'Modular', 'HardHacker', 'PDE', 'StartBase'"
+  printf "\n       'conf' can be one of 'Basic' 'Kickstart' 'NvPak'"
+  printf "\n       'Extralight' 'Opinion' 'StartLsp' 'StartMason' 'Minimal'"
+  printf "\n       'Modular' 'HardHacker' 'Modern' 'PDE' 'StartBase'"
   printf "\n    -X indicates install and initialize all 'Starter' configs"
   printf "\n    -y indicates do not prompt, answer 'yes' to any prompt"
   printf "\n    -Y indicates install and initialize all 'Custom' configs"
@@ -1144,6 +1146,8 @@ show_alias() {
     printf "\n\talias evim='NVIM_APPNAME=nvim-Ecovim nvim'"
   elif [ "$kickstart" ]; then
     printf "\n\talias kvim='NVIM_APPNAME=nvim-Kickstart nvim'"
+  elif [ "$modern" ]; then
+    printf "\n\talias mvim='NVIM_APPNAME=nvim-Modern nvim'"
   elif [ "$pde" ]; then
     printf "\n\talias dvim='NVIM_APPNAME=nvim-PDE nvim'"
   elif [ "$lazyman" ]; then
@@ -1367,6 +1371,9 @@ install_config() {
       ;;
     NvChad)
       lazyman ${darg} -c -z -y -Q -q
+      ;;
+    Modern)
+      lazyman ${darg} -x Modern -z -y -Q -q
       ;;
     PDE)
       lazyman ${darg} -x PDE -z -y -Q -q
@@ -1907,6 +1914,120 @@ select_theme() {
   [ "${mainmenu}" ] && show_main_menu
 }
 
+show_vers_help() {
+  if [ "${have_rich}" ]; then
+    rich "[cyan]Lazyman Neovim Version Manager Menu Help[/cyan]" -p -a rounded -c -C
+  else
+    printf "\n\tLazyman Neovim Version Manager Menu Help\n"
+  fi
+  printf "\nSelect and install Neovim versions managed by the Bob Neovim version manager."
+  printf "\nThe Bob Neovim version manager can also be used from the command line.\n"
+  printf "\n${BOLD}${LINE}Usage:${NORM} ${BOLD}bob <COMMAND>${NORM}"
+  printf "\n${BOLD}${LINE}Commands:${NORM}"
+  printf "\n  ${BOLD}use${NORM}        Switch to the specified version (install if not installed)"
+  printf "\n  ${BOLD}install${NORM}    Install the specified version"
+  printf "\n  ${BOLD}uninstall${NORM}  Uninstall the specified version"
+  printf "\n  ${BOLD}rollback${NORM}   Rollback to an existing nightly rollback"
+  printf "\n  ${BOLD}erase${NORM}      Erase any change bob ever made"
+  printf "\n  ${BOLD}list${NORM}       List all installed and used versions"
+  printf "\n  ${BOLD}complete${NORM}   Generate shell completion"
+  printf "\n  ${BOLD}help${NORM}       Print this message or the help of the given subcommand(s)"
+  printf "\n${BOLD}${LINE}Options:${NORM}"
+  printf "\n  ${BOLD}-h, --help${NORM}     Print help"
+  printf "\n  ${BOLD}-V, --version${NORM}  Print version\n"
+  prompt_continue
+}
+
+show_vers_menu() {
+  help=
+  tput reset
+  readarray -t bob_versions < <(bob list | awk ' { print $2 } ' | grep -v Version | grep -v ^$ | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/\x1B\[[0-9;]*[A-Za-z]//g')
+  readarray -t bob_status < <(bob list | awk ' { print $4 } ' | grep -v Status | grep -v ^$ | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+  if [ "${have_rich}" ]; then
+    rich "[b cyan]Lazyman Neovim Version Menu[/]" -p -a rounded -c -C
+  else
+    [ "${have_figlet}" ] && show_figlet "Neovim Version"
+  fi
+  bob list
+  nveropts=()
+  used_ver=
+  for ind in "${!bob_versions[@]}"; do
+    spc_status=$(echo ${bob_status[$ind]} | sed -e 's/\x1B\[[0-9;]*[A-Za-z]//g')
+    if [ "${spc_status}" == "Used" ]
+    then
+      status="[Used]"
+      used_ver="${bob_versions[$ind]}"
+    else
+      status=
+    fi
+    nveropts+=("${bob_versions[$ind]} ${status}")
+  done
+  OWNER=neovim
+  REPO=neovim
+  API_URL="https://api.github.com/repos/${OWNER}/${REPO}/releases"
+  have_jq=$(type -p jq)
+  [ "${have_jq}" ] && {
+    readarray -t nvim_releases < <(curl --silent "${API_URL}" | jq -r ".[] | .tag_name")
+    for release in "${nvim_releases[@]}"; do
+      if [[ ! " ${bob_versions[*]} " =~ " ${release} " ]]; then
+        nveropts+=("${release}")
+      fi
+    done
+    if [[ ! " ${bob_versions[*]} " =~ " nightly " ]]; then
+      if [[ ! " ${nvim_releases[*]} " =~ " nightly " ]]; then
+        nveropts+=("nightly")
+      fi
+    fi
+  }
+  nveropts+=("OK")
+  nveropts+=("Quit")
+  select opt in "${nveropts[@]}"; do
+    case "$opt,$REPLY" in
+      "h",* | *,"h" | "H",* | *,"H" | "help",* | *,"help" | "Help",* | *,"Help")
+        [ "$debug" ] || tput reset
+        printf "\n"
+        show_vers_help
+        help=1
+        break
+        ;;
+      "OK"*,* | *,"OK"* | "ok"*,* | *,"ok"* | "Ok"*,* | *,"Ok"*)
+        break
+        ;;
+      "Quit",* | *,"Quit" | "quit",* | *,"quit")
+        printf "\nExiting Lazyman\n"
+        exit 0
+        ;;
+      *)
+        if [ "${opt}" ]; then
+          nvimvers=$(echo ${opt} | awk ' { print $1 } ')
+        else
+          nvimvers=$(echo ${REPLY} | awk ' { print $1 } ')
+        fi
+        [ "${nvimvers}" == "${used_ver}" ] || {
+          bob use ${nvimvers} > /dev/null 2>&1
+        }
+        break
+        ;;
+    esac
+    REPLY=
+  done
+  [ "${help}" ] && show_vers_menu
+}
+
+show_plug_help() {
+  if [ "${have_rich}" ]; then
+    rich "[cyan]Lazyman Plugins Menu Help[/cyan]" -p -a rounded -c -C
+  else
+    printf "\n\tLazyman Plugins Menu Help\n"
+  fi
+  printf "\nEnable and disable installed Neovim plugins and plugin configuration."
+  printf "\nEnabled plugins and plugin configurations are indicated with a []"
+  printf "\nDisabled plugins and plugin configurations are indicated with a [✗]\n"
+  printf "\nSettings in this menu only effect the Lazyman Neovim configuration in:"
+  printf "\n\t${HOME}/.config/nvim-Lazyman\n"
+  prompt_continue
+}
+
 show_plugin_menu() {
   set_haves
   pluginit=
@@ -1915,6 +2036,7 @@ show_plugin_menu() {
     confmenu=
     lspmenu=
     formenu=
+    versmenu=
     [ -f ${GET_CONF} ] || {
       printf "\n\nWARNING: missing ${GET_CONF}"
       printf "\nUnable to modify configuration from this menu"
@@ -2191,6 +2313,11 @@ show_plugin_menu() {
     [ -d "${LMANDIR}" ] && options+=("Open Lazyman")
     options+=("Formatters")
     options+=("LSP Servers")
+    have_bob=$(type -p bob)
+    [ "${have_bob}" ] && {
+      used=$(bob list | grep Used | awk ' { print $2 } ')
+      options+=("Neovim Ver [${used}]")
+    }
     options+=("Config Menu")
     options+=("Main Menu")
     options+=("Quit")
@@ -2198,8 +2325,7 @@ show_plugin_menu() {
       case "$opt,$REPLY" in
         "h",* | *,"h" | "H",* | *,"H" | "help",* | *,"help" | "Help",* | *,"Help")
           [ "$debug" ] || tput reset
-          printf "\n"
-          man lazyman
+          show_plug_help
           break
           ;;
         "Media"*,* | *,"Media"*)
@@ -2672,7 +2798,7 @@ show_plugin_menu() {
           ;;
         "Indentline"*,* | *,"Indentline"*)
           choices=("background" "colored" "context" "listchars" "simple" "none")
-          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Indentline Styule  " --layout=reverse --border --exit-0)
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Indentline Style  " --layout=reverse --border --exit-0)
           [ "${choice}" == "${use_indentline}" ] || {
             if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
               set_conf_value "indentline_style" "${choice}"
@@ -2788,6 +2914,10 @@ show_plugin_menu() {
           fi
           break
           ;;
+        "Neovim Ver"*,* | *,"Neovim Ver"*)
+          versmenu=1
+          break
+          ;;
         "Config Menu"*,* | *,"Config Menu"*)
           confmenu=1
           break 2
@@ -2818,12 +2948,32 @@ show_plugin_menu() {
       esac
       REPLY=
     done
+    [ "${versmenu}" ] && show_vers_menu
   done
   [ "${pluginit}" ] && init_neovim nvim-Lazyman
   [ "${confmenu}" ] && show_conf_menu
   [ "${mainmenu}" ] && show_main_menu
   [ "${lspmenu}" ] && show_lsp_menu
   [ "${formenu}" ] && show_formlint_menu
+}
+
+show_lsp_help() {
+  if [ "${have_rich}" ]; then
+    rich "[cyan]Lazyman LSP Servers Menu Help[/cyan]" -p -a rounded -c -C
+  else
+    printf "\n\tLazyman LSP Servers Menu Help\n"
+  fi
+  printf "\nEnable and disable installed Neovim language servers."
+  printf "\nEnabled language servers are indicated with a []"
+  printf "\nDisabled language servers are indicated with a [✗]\n"
+  printf "\nThe Language Server Protocol (LSP) is an open protocol for use between"
+  printf "\nsource code editors or integrated development environments (IDEs) and"
+  printf "\nservers that provide programming language-specific features like code"
+  printf "\ncompletion, syntax highlighting and marking of warnings and errors,"
+  printf "\nas well as refactoring routines.\n"
+  printf "\nSettings in this menu only effect the Lazyman Neovim configuration in:"
+  printf "\n\t${HOME}/.config/nvim-Lazyman\n"
+  prompt_continue
 }
 
 show_lsp_menu() {
@@ -2834,6 +2984,7 @@ show_lsp_menu() {
     confmenu=
     plugmenu=
     formmenu=
+    versmenu=
     [ -f ${GET_CONF} ] || {
       printf "\n\nWARNING: missing ${GET_CONF}"
       printf "\nUnable to modify configuration from this menu"
@@ -2873,6 +3024,11 @@ show_lsp_menu() {
     options+=("Enable All")
     options+=("Formatters Menu")
     options+=("Plugins Menu")
+    have_bob=$(type -p bob)
+    [ "${have_bob}" ] && {
+      used=$(bob list | grep Used | awk ' { print $2 } ')
+      options+=("Neovim Ver [${used}]")
+    }
     options+=("Config Menu")
     options+=("Main Menu")
     options+=("Quit")
@@ -2880,8 +3036,7 @@ show_lsp_menu() {
       case "$opt,$REPLY" in
         "h",* | *,"h" | "H",* | *,"H" | "help",* | *,"help" | "Help",* | *,"Help")
           [ "$debug" ] || tput reset
-          printf "\n"
-          man lazyman
+          show_lsp_help
           break
           ;;
         "Disable All"*,* | *,"Disable All"*)
@@ -2901,6 +3056,10 @@ show_lsp_menu() {
         "Formatters Menu"*,* | *,"Formatters Menu"*)
           formmenu=1
           break 2
+          ;;
+        "Neovim Ver"*,* | *,"Neovim Ver"*)
+          versmenu=1
+          break
           ;;
         "Config Menu"*,* | *,"Config Menu"*)
           confmenu=1
@@ -2938,12 +3097,29 @@ show_lsp_menu() {
       esac
       REPLY=
     done
+    [ "${versmenu}" ] && show_vers_menu
   done
   [ "${pluginit}" ] && init_neovim nvim-Lazyman
   [ "${mainmenu}" ] && show_main_menu
   [ "${confmenu}" ] && show_conf_menu
   [ "${plugmenu}" ] && show_plugin_menu
   [ "${formmenu}" ] && show_formlint_menu
+}
+
+show_form_help() {
+  if [ "${have_rich}" ]; then
+    rich "[cyan]Lazyman Formatters and Linters Menu Help[/cyan]" -p -a rounded -c -C
+  else
+    printf "\n\tLazyman Formatters and Linters Menu Help\n"
+  fi
+  printf "\nEnable and disable installed Neovim formatters and linters."
+  printf "\nEnabled formatters and linters are indicated with a []"
+  printf "\nDisabled formatters and linters are indicated with a [✗]\n"
+  printf "\nThese tools perform code formatting, static code analysis, and flag"
+  printf "\nprogramming errors, bugs, stylistic errors and suspicious constructs.\n"
+  printf "\nSettings in this menu only effect the Lazyman Neovim configuration in:"
+  printf "\n\t${HOME}/.config/nvim-Lazyman\n"
+  prompt_continue
 }
 
 show_formlint_menu() {
@@ -2954,6 +3130,7 @@ show_formlint_menu() {
     confmenu=
     plugmenu=
     lspsmenu=
+    versmenu=
     [ -f ${GET_CONF} ] || {
       printf "\n\nWARNING: missing ${GET_CONF}"
       printf "\nUnable to modify configuration from this menu"
@@ -2993,6 +3170,11 @@ show_formlint_menu() {
     options+=("Enable All")
     options+=("LSP Servers Menu")
     options+=("Plugins Menu")
+    have_bob=$(type -p bob)
+    [ "${have_bob}" ] && {
+      used=$(bob list | grep Used | awk ' { print $2 } ')
+      options+=("Neovim Ver [${used}]")
+    }
     options+=("Config Menu")
     options+=("Main Menu")
     options+=("Quit")
@@ -3000,8 +3182,7 @@ show_formlint_menu() {
       case "$opt,$REPLY" in
         "h",* | *,"h" | "H",* | *,"H" | "help",* | *,"help" | "Help",* | *,"Help")
           [ "$debug" ] || tput reset
-          printf "\n"
-          man lazyman
+          show_form_help
           break
           ;;
         "Disable All"*,* | *,"Disable All"*)
@@ -3025,6 +3206,10 @@ show_formlint_menu() {
         "Plugins Menu"*,* | *,"Plugins Menu"*)
           plugmenu=1
           break 2
+          ;;
+        "Neovim Ver"*,* | *,"Neovim Ver"*)
+          versmenu=1
+          break
           ;;
         "Config Menu"*,* | *,"Config Menu"*)
           confmenu=1
@@ -3058,6 +3243,7 @@ show_formlint_menu() {
       esac
       REPLY=
     done
+    [ "${versmenu}" ] && show_vers_menu
   done
   [ "${pluginit}" ] && init_neovim nvim-Lazyman
   [ "${mainmenu}" ] && show_main_menu
@@ -3074,6 +3260,7 @@ show_conf_menu() {
     plugmenu=
     lspmenu=
     formenu=
+    versmenu=
     [ -f ${GET_CONF} ] || {
       printf "\n\nWARNING: missing ${GET_CONF}"
       printf "\nUnable to modify configuration from this menu"
@@ -3187,6 +3374,11 @@ show_conf_menu() {
     options+=("Minimal Config")
     [ -f ${CONFBACK} ] && {
       diff ${CONFBACK} ${NVIMCONF} >/dev/null || options+=("Reset to Defaults")
+    }
+    have_bob=$(type -p bob)
+    [ "${have_bob}" ] && {
+      used=$(bob list | grep Used | awk ' { print $2 } ')
+      options+=("Neovim Ver [${used}]")
     }
     [ -d "${LMANDIR}" ] && options+=("Open Lazyman")
     options+=("Formatters")
@@ -3418,6 +3610,10 @@ show_conf_menu() {
           }
           break
           ;;
+        "Neovim Ver"*,* | *,"Neovim Ver"*)
+          versmenu=1
+          break
+          ;;
         "Open Lazyman",* | *,"Open Lazyman")
           if [ "${USEGUI}" ]; then
             NVIM_APPNAME="nvim-Lazyman" neovide
@@ -3456,6 +3652,7 @@ show_conf_menu() {
       esac
       REPLY=
     done
+    [ "${versmenu}" ] && show_vers_menu
   done
   [ "${pluginit}" ] && init_neovim nvim-Lazyman
   [ "${mainmenu}" ] && show_main_menu
@@ -3477,6 +3674,7 @@ show_main_menu() {
     showinstalled=1
     show_warning=
     confmenu=
+    versmenu=
     if [ -f "${LMANDIR}"/.lazymanrc ]; then
       source "${LMANDIR}"/.lazymanrc
     else
@@ -3595,7 +3793,6 @@ show_main_menu() {
     else
       options+=("Install All       ${configstr}")
     fi
-    options+=("Install Tools")
     uninstalled=()
     if [ "${have_fzf}" ]
     then
@@ -3665,10 +3862,20 @@ show_main_menu() {
     [ ${numndirs} -gt 1 ] && {
       options+=("Remove All")
     }
+    options+=("Install Tools")
     if [ "${debug}" ]; then
       options+=("Debug Mode [on]")
     else
       options+=("Debug Mode [off]")
+    fi
+    have_bob=$(type -p bob)
+    if [ "${have_bob}" ]
+    then
+      used=$(bob list | grep Used | awk ' { print $2 } ')
+      options+=("Neovim Ver [${used}]")
+    else
+      options+=("Install Bob")
+      options+=(" What is Bob?")
     fi
     if [ "${have_neovide}" ]; then
       options+=("Toggle UI [${use_gui}]")
@@ -3942,6 +4149,53 @@ show_main_menu() {
           lazyman ${darg} -A -y -z -Q -q -U
           break
           ;;
+        "Neovim Ver"*,* | *,"Neovim Ver"*)
+          versmenu=1
+          break
+          ;;
+        " What is Bob"*,* | *," What is Bob"*)
+          printf "\nBob is a cross-platform and easy-to-use Neovim version manager,"
+          printf "\nallowing easy switching between versions from the command line.\n"
+          printf "\nFor example, with Bob you could easily open a Neovim configuration"
+          printf "\nin the latest stable release of Neovim and then quickly and easily"
+          printf "\nreopen that same configuration using the nightly Neovim build.\n"
+          printf "\nSee https://github.com/MordechaiHadad/bob for more info on Bob.\n"
+          prompt_continue
+          break
+          ;;
+        "Install Bob"*,* | *,"Install Bob"*)
+          if [ -x "${LMANDIR}/scripts/install_bob.sh" ]; then
+            "${LMANDIR}"/scripts/install_bob.sh
+          else
+            if command -v "cargo" >/dev/null 2>&1; then
+              printf "\n\tInstalling bob with cargo ..."
+              cargo install bob >/dev/null 2>&1
+              printf " done\n"
+            else
+              printf "\n\tCannot locate cargo. Skipping installation of bob.\n"
+              prompt_continue
+              break
+            fi
+          fi
+          if [ -x ${HOME}/.cargo/bin/bob ]
+          then
+            have_bob="${HOME}/.cargo/bin/bob"
+            export PATH=$PATH:${HOME}/.cargo/bin
+          else
+            have_bob=$(type -p bob)
+          fi
+          if [ "${have_bob}" ]
+          then
+            printf "\n\tThe 'bob' neovim version manager is installed as:"
+            printf "\n\t\t${have_bob}"
+          else
+            printf "\n\tThe 'bob' neovim version manager cannot be located."
+            printf "\n\tCheck your execution PATH or reinstall bob."
+            printf "\n\tSee https://github.com/MordechaiHadad/bob"
+          fi
+          prompt_continue
+          break
+          ;;
         "Install Tools"*,* | *,"Install Tools"*)
           lazyman ${darg} -I
           set_haves
@@ -4111,6 +4365,7 @@ show_main_menu() {
       esac
       REPLY=
     done
+    [ "${versmenu}" ] && show_vers_menu
   done
   [ "${confmenu}" ] && show_conf_menu
 }
@@ -4200,6 +4455,7 @@ nvchad=
 nvimcustom=
 nvimprsnl=
 nvimstarter=
+modern=
 pde=
 penguinvim=
 spacevim=
@@ -4230,6 +4486,7 @@ lazyvimdir="nvim-LazyVim"
 lunarvimdir="nvim-LunarVim"
 minivimdir="nvim-Mini"
 onnovimdir="nvim-ONNO"
+moderndir="nvim-Modern"
 pdedir="nvim-PDE"
 penguinvimdir="nvim-Penguin"
 fix_onno="lua/tvl/core/resources/treesitter.lua"
@@ -4241,6 +4498,7 @@ spacevimdir="nvim-SpaceVim"
 magicvimdir="nvim-MagicVim"
 basenvimdirs=("$lazyvimdir" "$magicvimdir" "$spacevimdir" "$ecovimdir" "$astronvimdir" "$nvchaddir" "$lunarvimdir" "$abstractdir" "$penguinvimdir" "$basicidedir")
 neovimdir=()
+[ $# -eq 1 ] && [ "$1" == "-F" ] && set -- "$@" 'config'
 while getopts "aAb:BcdD:eE:f:F:gGhHiIjklmMnL:opPqQrRsStTUC:N:vw:Wx:XyYzZu" flag; do
   case $flag in
     a)
@@ -4742,6 +5000,13 @@ set_haves
       printf " done"
       show_alias "nvim-HardHacker"
       action="Installing"
+      [ -d ${HOME}/.config/nvim-Modern ] && action="Updating"
+      printf "\n${action} Modern Neovim configuration ..."
+      lazyman ${darg} -C https://github.com/alpha2phi/modern-neovim \
+        -N nvim-Modern ${quietflag} -z ${yesflag}
+      printf " done"
+      show_alias "nvim-Modern"
+      action="Installing"
       [ -d ${HOME}/.config/nvim-PDE ] && action="Updating"
       printf "\n${action} PDE Neovim configuration ..."
       lazyman ${darg} -C https://github.com/alpha2phi/neovim-pde \
@@ -4786,6 +5051,15 @@ set_haves
             -N nvim-HardHacker ${quietflag} -z ${yesflag}
           printf " done"
           show_alias "nvim-HardHacker"
+          ;;
+        Modern)
+          action="Installing"
+          [ -d ${HOME}/.config/nvim-Modern ] && action="Updating"
+          printf "\n${action} Modern Neovim configuration ..."
+          lazyman ${darg} -C https://github.com/alpha2phi/modern-neovim \
+            -N nvim-Modern ${quietflag} -z ${yesflag}
+          printf " done"
+          show_alias "nvim-Modern"
           ;;
         PDE)
           action="Installing"
@@ -4863,6 +5137,7 @@ set_haves
   [ "$minivim" ] && numvim=$((numvim + 1))
   [ "$nv" ] && numvim=$((numvim + 1))
   [ "$nvchad" ] && numvim=$((numvim + 1))
+  [ "$modern" ] && numvim=$((numvim + 1))
   [ "$pde" ] && numvim=$((numvim + 1))
   [ "$penguinvim" ] && numvim=$((numvim + 1))
   [ "$spacevim" ] && numvim=$((numvim + 1))
@@ -4881,6 +5156,7 @@ set_haves
   [ "$magicvim" ] && magicvimdir="$name"
   [ "$minivim" ] && minivimdir="$name"
   [ "$nvchad" ] && nvchaddir="$name"
+  [ "$modern" ] && moderndir="$name"
   [ "$pde" ] && pdedir="$name"
   [ "$penguinvim" ] && penguinvimdir="$name"
   [ "$spacevim" ] && spacevimdir="$name"
@@ -4952,6 +5228,9 @@ set_haves
       ;;
     magicvim)
       ndir="$magicvimdir"
+      ;;
+    modern)
+      ndir="$moderndir"
       ;;
     pde)
       ndir="$pdedir"
@@ -5309,6 +5588,9 @@ done
     fi
   }
   [ "$quiet" ] || printf "done"
+}
+[ "$modern" ] && {
+  clone_repo Modern alpha2phi/modern-neovim "$moderndir"
 }
 [ "$pde" ] && {
   clone_repo PDE alpha2phi/neovim-pde "$pdedir"
