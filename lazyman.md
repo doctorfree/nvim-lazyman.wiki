@@ -34,8 +34,8 @@ USEGUI=
 BASECFGS="Abstract AstroNvim BasicIde Ecovim LazyVim LunarVim NvChad Penguin SpaceVim MagicVim"
 PRSNLCFGS="Mini Ember Knvim Roiz Fennel Adib Optixal Plug Heiker Simple ONNO LaTeX"
 MINIMCFGS="Extralight Minimal StartBase Opinion StartLsp StartMason Modular"
-STARTCFGS="Basic Kickstart NvPak HardHacker Modern PDE ${MINIMCFGS}"
-CUSTMCFGS="AlanVim Brain Charles CodeArt Cosmic Elianiva Magidc Nv SaleVim Slydragonn"
+STARTCFGS="Basic CodeArt Cosmic Kickstart NvPak HardHacker Modern PDE ${MINIMCFGS}"
+CUSTMCFGS="AlanVim Brain Charles 3rd Elianiva Magidc Nv Python SaleVim Slydragonn"
 SPDIR="${HOME}/.SpaceVim.d"
 # Timeout length for nvim headless execution
 timeout=120
@@ -136,9 +136,9 @@ usage() {
   printf "\n           'Adib' 'Optixal' 'Plug' 'Simple' 'Heiker' 'LaTeX'"
   printf "\n    -W indicates install and initialize all 'Personal' Neovim configurations"
   printf "\n    -x 'conf' indicates install and initialize nvim-starter 'conf' config"
-  printf "\n       'conf' can be one of 'Basic' 'Kickstart' 'NvPak'"
+  printf "\n       'conf' can be one of 'Basic' 'CodeArt' 'Kickstart' 'NvPak'"
   printf "\n       'Extralight' 'Opinion' 'StartLsp' 'StartMason' 'Minimal'"
-  printf "\n       'Modular' 'HardHacker' 'Modern' 'PDE' 'StartBase'"
+  printf "\n       'Modular' 'HardHacker' 'Modern' 'PDE' 'StartBase' 'Cosmic'"
   printf "\n    -X indicates install and initialize all 'Starter' configs"
   printf "\n    -y indicates do not prompt, answer 'yes' to any prompt"
   printf "\n    -Y indicates install and initialize all 'Custom' configs"
@@ -434,7 +434,7 @@ init_neovim() {
             else
               [ "${neodir}" == "${minivimdir}" ] || {
                 xtimeout ${timeout} nvim --headless "+Lazy! sync" +qa > ${LOG} 2>&1
-                [ "${neodir}" == "${nvchaddir}" ] && {
+                [ "${neodir}" == "${nvchaddir}" ] || [ "${neodir}" == "nvim-Python" ] && {
                   xtimeout ${timeout} nvim --headless "+MasonInstallAll" +qa >> ${LOG} 2>&1
                 }
               }
@@ -482,7 +482,7 @@ init_neovim() {
               [ "${neodir}" == "${minivimdir}" ] || {
                 xtimeout ${timeout} nvim --headless \
                   "+Lazy! sync" +qa >/dev/null 2>&1
-                [ "${neodir}" == "${nvchaddir}" ] && {
+                [ "${neodir}" == "${nvchaddir}" ] || [ "${neodir}" == "nvim-Python" ] && {
                   xtimeout ${timeout} nvim --headless \
                     "+MasonInstallAll" +qa >/dev/null 2>&1
                 }
@@ -682,6 +682,22 @@ install_custom() {
   customdir="$1"
   allflags="-q -Q -y -z"
 
+  [ "${allcustom}" ] || [ "${customdir}" == "3rd" ] && {
+    printf "\nInstalling and initializing the 3rd Neovim configuration ... "
+    [ "$tellme" ] || {
+      lazyman ${darg} -C https://github.com/3rd/config \
+        -D home/dotfiles/nvim -N nvim-3rd ${allflags}
+      for symlink in plugins/syslang/queries/syslang linters/eslint
+      do
+        [ -L ${HOME}/.config/nvim-3rd/${symlink} ] && {
+          [ -e ${HOME}/.config/nvim-3rd/${symlink} ] || {
+            rm -f ${HOME}/.config/nvim-3rd/${symlink}
+          }
+        }
+      done
+    }
+    printf "done"
+  }
   [ "${allcustom}" ] || [ "${customdir}" == "AlanVim" ] && {
     printf "\nInstalling and initializing the AlanVim Neovim configuration ... "
     [ "$tellme" ] || {
@@ -703,14 +719,6 @@ install_custom() {
     [ "$tellme" ] || {
       lazyman ${darg} -C https://github.com/CharlesChiuGit/nvimdots.lua \
         -N nvim-Charles ${allflags}
-    }
-    printf "done"
-  }
-  [ "${allcustom}" ] || [ "${customdir}" == "CodeArt" ] && {
-    printf "\nInstalling and initializing the CodeArt Neovim configuration ... "
-    [ "$tellme" ] || {
-      lazyman ${darg} -C https://github.com/artart222/CodeArt \
-        -N nvim-CodeArt -P ${allflags}
     }
     printf "done"
   }
@@ -738,6 +746,36 @@ install_custom() {
     }
     printf "done"
   }
+  [ "${allcustom}" ] || [ "${customdir}" == "Python" ] && {
+    printf "\nInstalling and initializing the Python Neovim configuration ... "
+    [ "$tellme" ] || {
+      [ -d "${HOME}/.config/nvim-Python" ] || {
+        git clone https://github.com/NvChad/NvChad \
+          "${HOME}/.config/nvim-Python" --depth 1 >/dev/null 2>&1
+      }
+      if [ -d "${HOME}/.config/nvim-Python/lua/custom" ]; then
+        update_config "nvim-Python"
+      else
+        printf "\nAdding custom Python configuration into"
+        printf "\n\t${HOME}/.config/nvim-Python/lua/custom ... "
+        git clone https://github.com/dreamsofcode-io/neovim-python \
+          ${HOME}/.config/nvim-Python/lua/custom >/dev/null 2>&1
+      fi
+      # Patch reference to ~/.config/nvim/
+      custom_plugins="${HOME}/.config/nvim-Python/lua/custom/plugins.lua"
+      [ -f ${custom_plugins} ] && {
+        grep /nvim/ ${custom_plugins} > /dev/null && {
+          cat "${custom_plugins}" | sed -e "s%/nvim/%/nvim-Python/%" > /tmp/nvim$$
+          cp /tmp/nvim$$ "${custom_plugins}"
+          rm -f /tmp/nvim$$
+        }
+      }
+      # Initialize nvim-Python
+      init_neovim nvim-Python
+      add_nvimdirs_entry "nvim-Python"
+    }
+    printf "done"
+  }
   [ "${allcustom}" ] || [ "${customdir}" == "SaleVim" ] && {
     printf "\nInstalling and initializing the SaleVim Neovim configuration ... "
     [ "$tellme" ] || {
@@ -751,25 +789,6 @@ install_custom() {
     [ "$tellme" ] || {
       lazyman ${darg} -b main -C https://github.com/slydragonn/dotfiles \
         -D '.config/nvim' -N nvim-Slydragonn -P ${allflags}
-    }
-    printf "done"
-  }
-  [ "${allcustom}" ] || [ "${customdir}" == "Cosmic" ] && {
-    printf "\nInstalling and initializing the CosmicNvim Neovim configuration ... "
-    [ "$tellme" ] || {
-      lazyman ${darg} -C https://github.com/CosmicNvim/CosmicNvim \
-        -N nvim-Cosmic ${allflags}
-      CMICDIR="${HOME}"/.config/nvim-Cosmic/lua/cosmic/config
-      [ -f "${CMICDIR}"/config.lua ] || {
-        [ -f "${CMICDIR}"/examples/config.lua ] && {
-          cp "${CMICDIR}"/examples/config.lua "${CMICDIR}"/config.lua
-        }
-      }
-      [ -f "${CMICDIR}"/editor.lua ] || {
-        [ -f "${CMICDIR}"/examples/editor.lua ] && {
-          cp "${CMICDIR}"/examples/editor.lua "${CMICDIR}"/editor.lua
-        }
-      }
     }
     printf "done"
   }
@@ -873,7 +892,7 @@ update_config() {
         chmod 755 "${HOME}"/.local/bin/lazyman
       }
     }
-    [ "${ndir}" == "${astronvimdir}" ] || [ "${ndir}" == "${nvchaddir}" ] && {
+    [ "${ndir}" == "${astronvimdir}" ] || [ "${ndir}" == "${nvchaddir}" ] || [ "${ndir}" == "nvim-Python" ] && {
       if [ "${ndir}" == "${astronvimdir}" ]; then
         cdir="lua/user"
       else
@@ -1108,7 +1127,7 @@ show_info() {
         printf "\n  %-45s  Custom config folder not found" "${tdir}"
       fi
     }
-    [ "${neovim}" == "${astronvimdir}" ] || [ "${neovim}" == "${nvchaddir}" ] && {
+    [ "${neovim}" == "${astronvimdir}" ] || [ "${neovim}" == "${nvchaddir}" ] || [ "${neovim}" == "nvim-Python" ] && {
       if [ "${neovim}" == "${astronvimdir}" ]; then
         cdir="lua/user"
         tdir="~/.config/${neovim}/lua/user"
@@ -1133,43 +1152,45 @@ show_info() {
 
 show_alias() {
   adir="$1"
-  printf "\nAliases like the following are defined in ~/.config/nvim-Lazyman/.lazymanrc"
-  if [ "$all" ]; then
-    printf "\n\talias lnvim='NVIM_APPNAME=${LAZYMAN} nvim'"
-  elif [ "$abstract" ]; then
-    printf "\n\talias avim='NVIM_APPNAME=nvim-Abstract nvim'"
-  elif [ "$astronvim" ]; then
-    printf "\n\talias avim='NVIM_APPNAME=nvim-AstroNvim nvim'"
-  elif [ "$basicide" ]; then
-    printf "\n\talias bvim='NVIM_APPNAME=nvim-BasicIde nvim'"
-  elif [ "$ecovim" ]; then
-    printf "\n\talias evim='NVIM_APPNAME=nvim-Ecovim nvim'"
-  elif [ "$kickstart" ]; then
-    printf "\n\talias kvim='NVIM_APPNAME=nvim-Kickstart nvim'"
-  elif [ "$modern" ]; then
-    printf "\n\talias mvim='NVIM_APPNAME=nvim-Modern nvim'"
-  elif [ "$pde" ]; then
-    printf "\n\talias dvim='NVIM_APPNAME=nvim-PDE nvim'"
-  elif [ "$lazyman" ]; then
-    printf "\n\talias lmvim='NVIM_APPNAME=${LAZYMAN} nvim'"
-  elif [ "$lazyvim" ]; then
-    printf "\n\talias lvim='NVIM_APPNAME=nvim-LazyVim nvim'"
-  elif [ "$lunarvim" ]; then
-    printf "\n\talias lvim='NVIM_APPNAME=nvim-LunarVim nvim'"
-  elif [ "$minivim" ]; then
-    printf "\n\talias lvim='NVIM_APPNAME=nvim-Mini nvim'"
-  elif [ "$penguinvim" ]; then
-    printf "\n\talias pvim='NVIM_APPNAME=nvim-Penguin nvim'"
-  elif [ "$spacevim" ]; then
-    printf "\n\talias svim='NVIM_APPNAME=nvim-SpaceVim nvim'"
-  elif [ "$nvchad" ]; then
-    printf "\n\talias cvim='NVIM_APPNAME=nvim-NvChad nvim'"
-  elif [ "$magicvim" ]; then
-    printf "\n\talias mvim='NVIM_APPNAME=nvim-MagicVim nvim'"
-  else
-    printf "\n\talias lmvim=\"NVIM_APPNAME=${adir} nvim\""
-  fi
-  printf "\n"
+  [ "${quiet}" ] || {
+    printf "\nAliases like the following are defined in ~/.config/nvim-Lazyman/.lazymanrc"
+    if [ "$all" ]; then
+      printf "\n\talias lnvim='NVIM_APPNAME=${LAZYMAN} nvim'"
+    elif [ "$abstract" ]; then
+      printf "\n\talias avim='NVIM_APPNAME=nvim-Abstract nvim'"
+    elif [ "$astronvim" ]; then
+      printf "\n\talias avim='NVIM_APPNAME=nvim-AstroNvim nvim'"
+    elif [ "$basicide" ]; then
+      printf "\n\talias bvim='NVIM_APPNAME=nvim-BasicIde nvim'"
+    elif [ "$ecovim" ]; then
+      printf "\n\talias evim='NVIM_APPNAME=nvim-Ecovim nvim'"
+    elif [ "$kickstart" ]; then
+      printf "\n\talias kvim='NVIM_APPNAME=nvim-Kickstart nvim'"
+    elif [ "$modern" ]; then
+      printf "\n\talias mvim='NVIM_APPNAME=nvim-Modern nvim'"
+    elif [ "$pde" ]; then
+      printf "\n\talias dvim='NVIM_APPNAME=nvim-PDE nvim'"
+    elif [ "$lazyman" ]; then
+      printf "\n\talias lmvim='NVIM_APPNAME=${LAZYMAN} nvim'"
+    elif [ "$lazyvim" ]; then
+      printf "\n\talias lvim='NVIM_APPNAME=nvim-LazyVim nvim'"
+    elif [ "$lunarvim" ]; then
+      printf "\n\talias lvim='NVIM_APPNAME=nvim-LunarVim nvim'"
+    elif [ "$minivim" ]; then
+      printf "\n\talias lvim='NVIM_APPNAME=nvim-Mini nvim'"
+    elif [ "$penguinvim" ]; then
+      printf "\n\talias pvim='NVIM_APPNAME=nvim-Penguin nvim'"
+    elif [ "$spacevim" ]; then
+      printf "\n\talias svim='NVIM_APPNAME=nvim-SpaceVim nvim'"
+    elif [ "$nvchad" ]; then
+      printf "\n\talias cvim='NVIM_APPNAME=nvim-NvChad nvim'"
+    elif [ "$magicvim" ]; then
+      printf "\n\talias mvim='NVIM_APPNAME=nvim-MagicVim nvim'"
+    else
+      printf "\n\talias lmvim=\"NVIM_APPNAME=${adir} nvim\""
+    fi
+    printf "\n"
+  }
 }
 
 check_python_version() {
@@ -1408,6 +1429,12 @@ install_config() {
     Fennel)
       lazyman ${darg} -w Fennel -z -y -Q -q
       ;;
+    CodeArt)
+      lazyman ${darg} -x CodeArt -z -y -Q -q
+      ;;
+    Cosmic)
+      lazyman ${darg} -x Cosmic -z -y -Q -q
+      ;;
     NvPak)
       lazyman ${darg} -x NvPak -z -y -Q -q
       ;;
@@ -1447,7 +1474,7 @@ install_config() {
     Extralight)
       lazyman ${darg} -x Extralight -z -y -Q -q
       ;;
-    AlanVim|Brain|Charles|CodeArt|Cosmic|Elianiva|Magidc|Nv|SaleVim|Slydragonn)
+    AlanVim|Brain|Charles|3rd|Elianiva|Magidc|Nv|Python|SaleVim|Slydragonn)
       install_custom "${confname}"
       ;;
     *)
@@ -2057,6 +2084,8 @@ show_plugin_menu() {
     use_media_backend="${media_backend}"
     session_manager=$(get_conf_value session_manager)
     use_session_manager="${session_manager}"
+    enable_snippets=$(get_conf_value enable_snippets)
+    use_enable_snippets="${enable_snippets}"
     file_tree=$(get_conf_value file_tree)
     use_neotree="${file_tree}"
     enable_noice=$(get_conf_value enable_noice)
@@ -2298,6 +2327,7 @@ show_plugin_menu() {
     }
     options+=("Session [${use_session_manager}]")
     options+=("Smooth Scroll [${use_smooth_scrolling}]")
+    options+=("Snippets [${use_enable_snippets}]")
     options+=("StartupTime   [${use_startuptime}]")
     options+=("Surround      [${use_surround}]")
     options+=("Terminal      [${use_terminal}]")
@@ -2349,6 +2379,25 @@ show_plugin_menu() {
               else
                 if [ "${choice}" == "None" ]; then
                   set_conf_value "session_manager" "none"
+                fi
+              fi
+            fi
+            pluginit=1
+          fi
+          break
+          ;;
+        "Snippets"*,* | *,"Snippets"*)
+          choices=("Luasnip" "Snippy" "None")
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Neovim Snippets Plugin  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            if [ "${choice}" == "Luasnip" ]; then
+              set_conf_value "enable_snippets" "luasnip"
+            else
+              if [ "${choice}" == "Snippy" ]; then
+                set_conf_value "enable_snippets" "snippy"
+              else
+                if [ "${choice}" == "None" ]; then
+                  set_conf_value "enable_snippets" "none"
                 fi
               fi
             fi
@@ -2812,6 +2861,7 @@ show_plugin_menu() {
           set_conf_value "file_tree" "none"
           set_conf_value "media_backend" "none"
           set_conf_value "session_manager" "none"
+          set_conf_value "enable_snippets" "none"
           set_conf_value "enable_noice" "false"
           set_conf_value "enable_chatgpt" "false"
           set_conf_value "enable_codeexplain" "false"
@@ -2853,6 +2903,7 @@ show_plugin_menu() {
           set_conf_value "file_tree" "neo-tree"
           set_conf_value "media_backend" "jp2a"
           set_conf_value "session_manager" "possession"
+          set_conf_value "enable_snippets" "luasnip"
           set_conf_value "enable_noice" "true"
           set_conf_value "enable_chatgpt" "true"
           [ -f "${HOME}/.codeexplain/model.bin" ] && {
@@ -3330,11 +3381,7 @@ show_conf_menu() {
       use_tabline="✗"
     fi
     enable_winbar=$(get_conf_value enable_winbar)
-    if [ "${enable_winbar}" == "true" ]; then
-      use_winbar=""
-    else
-      use_winbar="✗"
-    fi
+    use_winbar="${enable_winbar}"
     show_diagnostics=$(get_conf_value show_diagnostics)
     use_show_diagnostics="${show_diagnostics}"
     enable_semantic_highlighting=$(get_conf_value enable_semantic_highlighting)
@@ -3366,7 +3413,12 @@ show_conf_menu() {
     options+=("Status Line   [${use_statusline}]")
     options+=("Tab Line      [${use_tabline}]")
     options+=(" Showtabline  [${use_showtabline}]")
-    options+=("Winbar        [${use_winbar}]")
+    if [ "${use_winbar}" == "none" ]
+    then
+      options+=("Winbar     [${use_winbar}]")
+    else
+      options+=("Winbar [${use_winbar}]")
+    fi
     options+=("Semantic HL   [${use_semantic_highlighting}]")
     options+=("Convert SemHL [${convert_semantic_highlighting}]")
     options+=("Disable All")
@@ -3413,12 +3465,22 @@ show_conf_menu() {
           break
           ;;
         "Winbar"*,* | *,"Winbar"*)
-          if [ "${enable_winbar}" == "true" ]; then
-            set_conf_value "enable_winbar" "false"
-          else
-            set_conf_value "enable_winbar" "true"
+          choices=("Barbecue" "Standard" "None")
+          choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select winbar style  " --layout=reverse --border --exit-0)
+          if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
+            if [ "${choice}" == "Barbecue" ]; then
+              set_conf_value "enable_winbar" "barbecue"
+            else
+              if [ "${choice}" == "Winbar" ]; then
+                set_conf_value "enable_winbar" "standard"
+              else
+                if [ "${choice}" == "None" ]; then
+                  set_conf_value "enable_winbar" "none"
+                fi
+              fi
+            fi
+            pluginit=1
           fi
-          pluginit=1
           break
           ;;
         " Style"*,* | *," Style"*)
@@ -3527,7 +3589,7 @@ show_conf_menu() {
           set_conf_value "enable_statusline" "false"
           set_conf_value "enable_tabline" "false"
           set_conf_value "showtabline" "0"
-          set_conf_value "enable_winbar" "false"
+          set_conf_value "enable_winbar" "none"
           set_conf_value "show_diagnostics" "none"
           set_conf_value "enable_semantic_highlighting" "false"
           set_conf_value "convert_semantic_highlighting" "false"
@@ -3574,7 +3636,7 @@ show_conf_menu() {
           set_conf_value "enable_statusline" "false"
           set_conf_value "enable_tabline" "false"
           set_conf_value "showtabline" "0"
-          set_conf_value "enable_winbar" "false"
+          set_conf_value "enable_winbar" "none"
           set_conf_value "enable_transparent" "false"
           set_conf_value "show_diagnostics" "none"
           set_conf_value "enable_semantic_highlighting" "false"
@@ -3590,7 +3652,7 @@ show_conf_menu() {
           set_conf_value "enable_statusline" "true"
           set_conf_value "enable_tabline" "true"
           set_conf_value "showtabline" "2"
-          set_conf_value "enable_winbar" "true"
+          set_conf_value "enable_winbar" "barbecue"
           set_conf_value "enable_transparent" "true"
           set_conf_value "show_diagnostics" "popup"
           set_conf_value "enable_semantic_highlighting" "true"
@@ -4121,7 +4183,14 @@ show_main_menu() {
           ;;
         "Install All"*,* | *,"Install All"*)
           printf "\nInstalling all Lazyman Neovim configurations\n"
-          lazyman ${darg} -A -y -z -Q -q
+          printf "\nInstalling all Lazyman 'Base' Neovim configurations\n"
+          lazyman ${darg} -B -y -z -Q
+          printf "\nInstalling all Lazyman 'Personal' Neovim configurations\n"
+          lazyman ${darg} -W -y -z -Q -q
+          printf "\nInstalling all Lazyman 'Starter' Neovim configurations\n"
+          lazyman ${darg} -X -y -z -Q -q
+          printf "\nInstalling all Lazyman 'Custom' Neovim configurations\n"
+          install_custom all
           break
           ;;
         "Update Base"*,* | *,"Update Base"*)
@@ -4146,7 +4215,14 @@ show_main_menu() {
           ;;
         "Update All"*,* | *,"Update All"*)
           printf "\nUpdating all Lazyman Neovim configurations\n"
-          lazyman ${darg} -A -y -z -Q -q -U
+          printf "\nUpdating all Lazyman 'Base' Neovim configurations\n"
+          lazyman ${darg} -B -y -z -Q -U
+          printf "\nUpdating all Lazyman 'Personal' Neovim configurations\n"
+          lazyman ${darg} -W -y -z -Q -q -U
+          printf "\nUpdating all Lazyman 'Starter' Neovim configurations\n"
+          lazyman ${darg} -X -y -z -Q -q -U
+          printf "\nUpdating all Lazyman 'Custom' Neovim configurations\n"
+          update_custom all
           break
           ;;
         "Neovim Ver"*,* | *,"Neovim Ver"*)
@@ -4154,11 +4230,14 @@ show_main_menu() {
           break
           ;;
         " What is Bob"*,* | *," What is Bob"*)
-          printf "\nBob is a cross-platform and easy-to-use Neovim version manager,"
-          printf "\nallowing easy switching between versions from the command line.\n"
-          printf "\nFor example, with Bob you could easily open a Neovim configuration"
-          printf "\nin the latest stable release of Neovim and then quickly and easily"
+          printf "\nBob is an easy to use cross-platform Neovim version manager,"
+          printf "\nallowing switching between Neovim versions from the command line.\n"
+          printf "\nFor example, with Bob you could open a Neovim configuration with"
+          printf "\nthe latest stable release of Neovim and then quickly and easily"
           printf "\nreopen that same configuration using the nightly Neovim build.\n"
+          printf "\nThe Bob Neovim version manager can install and manage multiple"
+          printf "\nNeovim versions from the command line and has been integrated"
+          printf "\ninto Lazyman via the Lazyman Menu interface for ease of use.\n"
           printf "\nSee https://github.com/MordechaiHadad/bob for more info on Bob.\n"
           prompt_continue
           break
@@ -4188,6 +4267,7 @@ show_main_menu() {
           then
             printf "\n\tThe 'bob' neovim version manager is installed as:"
             printf "\n\t\t${have_bob}"
+            export PATH="${HOME}/.local/share/bob/nvim-bin${PATH:+:${PATH}}"
           else
             printf "\n\tThe 'bob' neovim version manager cannot be located."
             printf "\n\tCheck your execution PATH or reinstall bob."
@@ -4986,6 +5066,31 @@ set_haves
       printf " done"
       show_alias "nvim-Kickstart"
       action="Installing"
+      [ -d ${HOME}/.config/nvim-CodeArt ] && action="Updating"
+      printf "\n${action} CodeArt Neovim configuration ..."
+      lazyman ${darg} -C https://github.com/artart222/CodeArt \
+        -N nvim-CodeArt ${quietflag} -z ${yesflag}
+      printf " done"
+      show_alias "nvim-CodeArt"
+      action="Installing"
+      [ -d ${HOME}/.config/nvim-Cosmic ] && action="Updating"
+      printf "\n${action} Cosmic Neovim configuration ..."
+      lazyman ${darg} -C https://github.com/CosmicNvim/CosmicNvim \
+        -N nvim-Cosmic ${quietflag} -z ${yesflag}
+      CMICDIR="${HOME}"/.config/nvim-Cosmic/lua/cosmic/config
+      [ -f "${CMICDIR}"/config.lua ] || {
+        [ -f "${CMICDIR}"/examples/config.lua ] && {
+          cp "${CMICDIR}"/examples/config.lua "${CMICDIR}"/config.lua
+        }
+      }
+      [ -f "${CMICDIR}"/editor.lua ] || {
+        [ -f "${CMICDIR}"/examples/editor.lua ] && {
+          cp "${CMICDIR}"/examples/editor.lua "${CMICDIR}"/editor.lua
+        }
+      }
+      printf " done"
+      show_alias "nvim-Cosmic"
+      action="Installing"
       [ -d ${HOME}/.config/nvim-NvPak ] && action="Updating"
       printf "\n${action} NvPak Neovim configuration ..."
       lazyman ${darg} -C https://github.com/Pakrohk-DotFiles/NvPak.git \
@@ -5033,6 +5138,35 @@ set_haves
           lazyman ${darg} -k ${quietflag} -z ${yesflag}
           printf " done"
           show_alias "nvim-Kickstart"
+          ;;
+        CodeArt)
+          action="Installing"
+          [ -d ${HOME}/.config/nvim-CodeArt ] && action="Updating"
+          printf "\n${action} CodeArt Neovim configuration ..."
+          lazyman ${darg} -C https://github.com/artart222/CodeArt \
+            -N nvim-CodeArt ${quietflag} -z ${yesflag}
+          printf " done"
+          show_alias "nvim-CodeArt"
+          ;;
+        Cosmic)
+          action="Installing"
+          [ -d ${HOME}/.config/nvim-Cosmic ] && action="Updating"
+          printf "\n${action} Cosmic Neovim configuration ..."
+          lazyman ${darg} -C https://github.com/CosmicNvim/CosmicNvim \
+            -N nvim-Cosmic ${quietflag} -z ${yesflag}
+          CMICDIR="${HOME}"/.config/nvim-Cosmic/lua/cosmic/config
+          [ -f "${CMICDIR}"/config.lua ] || {
+            [ -f "${CMICDIR}"/examples/config.lua ] && {
+              cp "${CMICDIR}"/examples/config.lua "${CMICDIR}"/config.lua
+            }
+          }
+          [ -f "${CMICDIR}"/editor.lua ] || {
+            [ -f "${CMICDIR}"/examples/editor.lua ] && {
+              cp "${CMICDIR}"/examples/editor.lua "${CMICDIR}"/editor.lua
+            }
+          }
+          printf " done"
+          show_alias "nvim-Cosmic"
           ;;
         NvPak)
           action="Installing"
@@ -5262,6 +5396,13 @@ set_haves
     [ "${all}" ] && [ "${neovim}" == "${lazymandir}" ] && continue
     remove_config "$neovim"
   done
+  [ "${all}" ] && {
+    cat "${NVIMDIRS}" | while read nvimdir
+    do
+      [ "${nvimdir}" == "${lazymandir}" ] && continue
+      remove_config "$nvimdir"
+    done
+  }
   exit 0
 }
 
@@ -5659,6 +5800,12 @@ done
   fi
 }
 
+# Apply any patch we have created for this config
+[ -f "${LMANDIR}"/scripts/patches/${neovimdir[0]}.patch ] && {
+  [ -x "${LMANDIR}"/scripts/patch_config.sh ] && {
+    "${LMANDIR}"/scripts/patch_config.sh "${neovimdir[0]}"
+  }
+}
 [ "${fix_help}" ] && {
   fix_help_file "${HOME}/.config/${neovimdir[0]}/${fix_help}"
 }
