@@ -1,6 +1,6 @@
 ## Usage
 
-The [lazyman.sh](lazyman.sh) script is located in `~/.config/nvim-lazyman`.
+The [lazyman.sh](lazyman_command) script is located in `~/.config/nvim-lazyman`.
 It installs itself as `$HOME/.local/bin/lazyman`. If `$HOME/.local/bin` is
 in your execution `PATH` then `lazyman` can be executed from the command
 line as simply `lazyman`. The manual page can be viewed with `man lazyman`.
