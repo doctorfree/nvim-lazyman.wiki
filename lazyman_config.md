@@ -255,15 +255,6 @@ set_waka_opt() {
   set_conf_value "enable_wakatime" "${waka}"
 }
 
-set_chat_gpt() {
-  if [ "$OPENAI_API_KEY" ]; then
-    openai="true"
-  else
-    openai="false"
-  fi
-  set_conf_value "enable_chatgpt" "${openai}"
-}
-
 set_code_explain() {
   if [ -f "${HOME}/.codeexplain/model.bin" ]; then
     pyver=$(check_python_version)
@@ -706,6 +697,12 @@ show_plugin_menu() {
     else
       use_copilot="✗"
     fi
+    enable_neoai=$(get_conf_value enable_neoai)
+    if [ "${enable_neoai}" == "true" ]; then
+      use_neoai=""
+    else
+      use_neoai="✗"
+    fi
     enable_surround=$(get_conf_value enable_surround)
     if [ "${enable_surround}" == "true" ]; then
       use_surround=""
@@ -890,15 +887,16 @@ show_plugin_menu() {
     options+=("Ascii Art     [${use_asciiart}]")
     options+=("Bdelete cmd   [${use_bbye}]")
     options+=("Bookmarks     [${use_bookmarks}]")
-    options+=("ChatGPT       [${use_chatgpt}]")
-    options+=("Copilot       [${use_copilot}]")
+    options+=("ChatGPT (AI)  [${use_chatgpt}]")
+    options+=("Copilot (AI)  [${use_copilot}]")
     pyver=$(check_python_version)
     [ "${pyver}" == "OK" ] && {
-      options+=("GPT4ALL       [${use_codeexplain}]")
+      options+=("GPT4ALL (AI)  [${use_codeexplain}]")
     }
     [ -f "${HOME}/.codeexplain/model.bin" ] && {
       options+=(" Remove GPT model")
     }
+    options+=("NeoAI   (AI)  [${use_neoai}]")
     options+=("Cheatsheets   [${use_cheatsheet}]")
     options+=("Enable coding [${use_coding}]")
     options+=("Compile & Run [${use_compile}]")
@@ -1162,7 +1160,7 @@ show_plugin_menu() {
               }
               printf "\nThe GPT4ALL model must be downloaded before"
               printf "\nenabling the codeexplain.nvim GPT4ALL plugin."
-              printf "\nThe model is 3.5GB, located in your HOME directory."
+              printf "\nThe model is nearly 4GB in ${HOME}/.codeexplain/."
               printf "\nWould you like to download the GPT4ALL model?\n"
               while true; do
                 read -r -p "Download GPT4ALL model (no API key required) ? (y/n) " yn
@@ -1188,6 +1186,15 @@ show_plugin_menu() {
                 esac
               done
             fi
+          fi
+          pluginit=1
+          break
+          ;;
+        "NeoAI"*,* | *,"NeoAI"*)
+          if [ "${enable_neoai}" == "true" ]; then
+            set_conf_value "enable_neoai" "false"
+          else
+            set_conf_value "enable_neoai" "true"
           fi
           pluginit=1
           break
@@ -1542,7 +1549,7 @@ show_plugin_menu() {
           break
           ;;
         "Indentline"*,* | *,"Indentline"*)
-          choices=("background" "colored" "context" "listchars" "simple" "none")
+          choices=("background" "colored" "context" "listchars" "mini" "simple" "none")
           choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Select Indentline Style  " --layout=reverse --border --exit-0)
           [ "${choice}" == "${use_indentline}" ] || {
             if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
@@ -1561,6 +1568,7 @@ show_plugin_menu() {
           set_conf_value "enable_chatgpt" "false"
           set_conf_value "enable_copilot" "false"
           set_conf_value "enable_codeexplain" "false"
+          set_conf_value "enable_neoai" "false"
           set_conf_value "enable_surround" "false"
           set_conf_value "enable_fancy" "false"
           set_conf_value "enable_wilder" "false"
@@ -1603,6 +1611,7 @@ show_plugin_menu() {
           set_conf_value "enable_noice" "true"
           set_conf_value "enable_chatgpt" "true"
           set_conf_value "enable_copilot" "true"
+          set_conf_value "enable_neoai" "true"
           [ -f "${HOME}/.codeexplain/model.bin" ] && {
             pyver=$(check_python_version)
             [ "${pyver}" == "OK" ] && {
@@ -1639,7 +1648,7 @@ show_plugin_menu() {
           set_conf_value "enable_dashboard_header" "true"
           set_conf_value "enable_dashboard_quick_links" "true"
           set_conf_value "enable_screensaver" "random"
-          set_conf_value "indentline_style" "colored"
+          set_conf_value "indentline_style" "mini"
           set_conf_value "list" "true"
           pluginit=1
           break
@@ -1647,7 +1656,6 @@ show_plugin_menu() {
         "Reset"*,* | *,"Reset"*)
           [ -f ${CONFBACK} ] && {
             cp ${CONFBACK} ${NVIMCONF}
-            set_chat_gpt
             set_code_explain
             set_ranger_float
             set_waka_opt
@@ -2262,6 +2270,7 @@ show_conf_menu() {
           set_conf_value "enable_chatgpt" "false"
           set_conf_value "enable_copilot" "false"
           set_conf_value "enable_codeexplain" "false"
+          set_conf_value "enable_neoai" "false"
           set_conf_value "enable_surround" "false"
           set_conf_value "enable_fancy" "false"
           set_conf_value "enable_wilder" "false"
@@ -2329,7 +2338,6 @@ show_conf_menu() {
         "Reset"*,* | *,"Reset"*)
           [ -f ${CONFBACK} ] && {
             cp ${CONFBACK} ${NVIMCONF}
-            set_chat_gpt
             set_code_explain
             set_ranger_float
             set_waka_opt
@@ -2438,7 +2446,6 @@ shift $((OPTIND - 1))
 set_haves
 
 [ "${initplugs}" ] && {
-  set_chat_gpt
   set_code_explain
   set_ranger_float
   set_waka_opt
