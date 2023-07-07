@@ -17,19 +17,17 @@ The source code for the `lazyman_config.sh` script:
 
 LAZYMAN="nvim-Lazyman"
 LMANDIR="${HOME}/.config/${LAZYMAN}"
-NVIMDIRS="${LMANDIR}/.nvimdirs"
 NVIMCONF="${LMANDIR}/lua/configuration.lua"
 CONFBACK="${LMANDIR}/lua/configuration-orig.lua"
 GET_CONF="${LMANDIR}/scripts/get_conf.lua"
+WEBDEV="${LMANDIR}/scripts/webdev_config.sh"
+LZYIDE="${LMANDIR}/scripts/lzyide_config.sh"
 LOLCAT="lolcat"
 BOLD=$(tput bold 2>/dev/null)
 NORM=$(tput sgr0 2>/dev/null)
-LINE=$(tput smul 2>/dev/null)
 
 PLEASE="Please enter your choice"
 USEGUI=
-# Timeout length for nvim headless execution
-timeout=120
 # Array with font names
 fonts=("slant" "shadow" "small" "script" "standard")
 # Supported themes
@@ -80,16 +78,9 @@ prompt_continue() {
 
 set_haves() {
   have_fzf=$(type -p fzf)
-  have_cargo=$(type -p cargo)
-  have_neovide=$(type -p neovide)
   have_figlet=$(type -p figlet)
-  have_tscli=$(type -p tree-sitter)
-  have_julia=$(type -p julia)
-  have_composer=$(type -p composer)
-  have_rocks=$(type -p luarocks)
   have_lolcat=$(type -p lolcat)
   have_rich=$(type -p rich)
-  have_zoxi=$(type -p zoxide)
 }
 
 show_figlet() {
@@ -223,11 +214,11 @@ set_conf_table() {
         case ${action} in
           disable)
             cat "${NVIMCONF}" \
-              | sed -e "s/  \"${confval}\",[[:space:]]\+--[[:space:]]\+${marker}/  -- \"${confval}\", -- ${marker}/" >/tmp/nvim$$
+              | sed -E "s/  \"${confval}\",[[:space:]]+--[[:space:]]+${marker}/  -- \"${confval}\", -- ${marker}/" >/tmp/nvim$$
             ;;
           enable)
             cat "${NVIMCONF}" \
-              | sed -e "s/-- \"${confval}\",[[:space:]]\+--[[:space:]]\+${marker}/\"${confval}\", -- ${marker}/" >/tmp/nvim$$
+              | sed -E "s/-- \"${confval}\",[[:space:]]+--[[:space:]]+${marker}/\"${confval}\", -- ${marker}/" >/tmp/nvim$$
             ;;
         esac
         cp /tmp/nvim$$ "${NVIMCONF}"
@@ -691,6 +682,12 @@ show_plugin_menu() {
     else
       use_codeexplain="✗"
     fi
+    enable_codeium=$(get_conf_value enable_codeium)
+    if [ "${enable_codeium}" == "true" ]; then
+      use_codeium=""
+    else
+      use_codeium="✗"
+    fi
     enable_copilot=$(get_conf_value enable_copilot)
     if [ "${enable_copilot}" == "true" ]; then
       use_copilot=""
@@ -862,6 +859,12 @@ show_plugin_menu() {
     else
       use_smooth_scrolling="✗"
     fi
+    enable_securitree=$(get_conf_value enable_securitree)
+    if [ "${enable_securitree}" == "true" ]; then
+      use_securitree=""
+    else
+      use_securitree="✗"
+    fi
     dashboard_recent_files=$(get_conf_value dashboard_recent_files)
     use_dashboard_recent_files="${dashboard_recent_files}"
     enable_dashboard_header=$(get_conf_value enable_dashboard_header)
@@ -888,6 +891,7 @@ show_plugin_menu() {
     options+=("Bdelete cmd   [${use_bbye}]")
     options+=("Bookmarks     [${use_bookmarks}]")
     options+=("ChatGPT (AI)  [${use_chatgpt}]")
+    options+=("Codeium (AI)  [${use_codeium}]")
     options+=("Copilot (AI)  [${use_copilot}]")
     pyver=$(check_python_version)
     [ "${pyver}" == "OK" ] && {
@@ -933,6 +937,7 @@ show_plugin_menu() {
     [ "${use_screensaver}" == "none" ] || {
       options+=(" Timeout    [${use_timeout}]")
     }
+    options+=("Securitree    [${use_securitree}]")
     options+=("Session [${use_session_manager}]")
     options+=("Smooth Scroll [${use_smooth_scrolling}]")
     options+=("StartupTime   [${use_startuptime}]")
@@ -1124,6 +1129,15 @@ show_plugin_menu() {
           fi
           break
           ;;
+        "Codeium"*,* | *,"Codeium"*)
+          if [ "${enable_codeium}" == "true" ]; then
+            set_conf_value "enable_codeium" "false"
+          else
+            set_conf_value "enable_codeium" "true"
+          fi
+          pluginit=1
+          break
+          ;;
         "Copilot"*,* | *,"Copilot"*)
           if [ "${enable_copilot}" == "true" ]; then
             set_conf_value "enable_copilot" "false"
@@ -1193,10 +1207,17 @@ show_plugin_menu() {
         "NeoAI"*,* | *,"NeoAI"*)
           if [ "${enable_neoai}" == "true" ]; then
             set_conf_value "enable_neoai" "false"
+            pluginit=1
           else
-            set_conf_value "enable_neoai" "true"
+            if [ "$OPENAI_API_KEY" ]; then
+              set_conf_value "enable_neoai" "true"
+              pluginit=1
+            else
+              printf "\nThe OPENAI_API_KEY environment variable must be set"
+              printf "\nbefore enabling the NeoAI plugin."
+              prompt_continue
+            fi
           fi
-          pluginit=1
           break
           ;;
         "Surround"*,* | *,"Surround"*)
@@ -1333,6 +1354,15 @@ show_plugin_menu() {
             set_conf_value "enable_ranger_float" "false"
           else
             set_conf_value "enable_ranger_float" "true"
+          fi
+          pluginit=1
+          break
+          ;;
+        "Securitree"*,* | *,"Securitree"*)
+          if [ "${enable_securitree}" == "true" ]; then
+            set_conf_value "enable_securitree" "false"
+          else
+            set_conf_value "enable_securitree" "true"
           fi
           pluginit=1
           break
@@ -1566,6 +1596,7 @@ show_plugin_menu() {
           set_conf_value "session_manager" "none"
           set_conf_value "enable_noice" "false"
           set_conf_value "enable_chatgpt" "false"
+          set_conf_value "enable_codeium" "false"
           set_conf_value "enable_copilot" "false"
           set_conf_value "enable_codeexplain" "false"
           set_conf_value "enable_neoai" "false"
@@ -1586,6 +1617,7 @@ show_plugin_menu() {
           set_conf_value "enable_motion" "none"
           set_conf_value "enable_ranger_float" "false"
           set_conf_value "enable_renamer" "false"
+          set_conf_value "enable_securitree" "false"
           set_conf_value "enable_multi_cursor" "false"
           set_conf_value "enable_bbye" "false"
           set_conf_value "enable_startuptime" "false"
@@ -1610,6 +1642,7 @@ show_plugin_menu() {
           set_conf_value "session_manager" "possession"
           set_conf_value "enable_noice" "true"
           set_conf_value "enable_chatgpt" "true"
+          set_conf_value "enable_codeium" "true"
           set_conf_value "enable_copilot" "true"
           set_conf_value "enable_neoai" "true"
           [ -f "${HOME}/.codeexplain/model.bin" ] && {
@@ -1635,6 +1668,7 @@ show_plugin_menu() {
           set_conf_value "enable_motion" "leap"
           set_conf_value "enable_ranger_float" "true"
           set_conf_value "enable_renamer" "true"
+          set_conf_value "enable_securitree" "true"
           set_conf_value "enable_multi_cursor" "true"
           set_conf_value "enable_bbye" "true"
           set_conf_value "enable_startuptime" "true"
@@ -1989,7 +2023,8 @@ show_conf_menu() {
     plugmenu=
     lspmenu=
     formenu=
-    versmenu=
+    lidemenu=
+    wdevmenu=
     [ -f ${GET_CONF} ] || {
       printf "\n\nWARNING: missing ${GET_CONF}"
       printf "\nUnable to modify configuration from this menu"
@@ -2031,6 +2066,12 @@ show_conf_menu() {
       use_relative_number=""
     else
       use_relative_number="✗"
+    fi
+    enable_smartcolumn=$(get_conf_value enable_smartcolumn)
+    if [ "${enable_smartcolumn}" == "true" ]; then
+      use_smartcolumn=""
+    else
+      use_smartcolumn="✗"
     fi
     enable_global_statusline=$(get_conf_value global_statusline)
     if [ "${enable_global_statusline}" == "true" ]; then
@@ -2074,6 +2115,12 @@ show_conf_menu() {
     else
       convert_semantic_highlighting="✗"
     fi
+    enable_zenmode=$(get_conf_value enable_zenmode)
+    if [ "${enable_zenmode}" == "true" ]; then
+      use_zenmode=""
+    else
+      use_zenmode="✗"
+    fi
     PS3="${BOLD}${PLEASE} (numeric or text, 'h' for help): ${NORM}"
     options=()
     options+=("Diagnostics [${use_show_diagnostics}]")
@@ -2087,6 +2134,7 @@ show_conf_menu() {
     options+=("Number Lines  [${use_number}]")
     options+=("Relative Nums [${use_relative_number}]")
     options+=("List Chars    [${use_list}]")
+    options+=("Smart Column  [${use_smartcolumn}]")
     options+=("Global Status [${use_global_statusline}]")
     options+=("Status Line   [${use_statusline}]")
     options+=("Tab Line      [${use_tabline}]")
@@ -2099,6 +2147,7 @@ show_conf_menu() {
     fi
     options+=("Semantic HL   [${use_semantic_highlighting}]")
     options+=("Convert SemHL [${convert_semantic_highlighting}]")
+    options+=("Zen Mode      [${use_zenmode}]")
     options+=("Disable All")
     options+=("Enable All")
     options+=("Minimal Config")
@@ -2109,6 +2158,12 @@ show_conf_menu() {
     options+=("Formatters")
     options+=("LSP Servers")
     options+=("Plugins Menu")
+    [ -f ${HOME}/.config/nvim-LazyIde/lua/configuration.lua ] && {
+      options+=("LazyIde Config")
+    }
+    [ -f ${HOME}/.config/nvim-Webdev/lua/configuration.lua ] && {
+      options+=("Webdev Config")
+    }
     options+=("Main Menu")
     options+=("Quit")
     select opt in "${options[@]}"; do
@@ -2117,6 +2172,15 @@ show_conf_menu() {
           [ "$debug" ] || tput reset
           printf "\n"
           man lazyman
+          break
+          ;;
+        "Smart Column"*,* | *,"Smart Column"*)
+          if [ "${enable_smartcolumn}" == "true" ]; then
+            set_conf_value "enable_smartcolumn" "false"
+          else
+            set_conf_value "enable_smartcolumn" "true"
+          fi
+          pluginit=1
           break
           ;;
         "Status Line"*,* | *,"Status Line"*)
@@ -2257,10 +2321,21 @@ show_conf_menu() {
           fi
           break
           ;;
+        "Zen Mode"*,* | *,"Zen Mode"*)
+          if [ "${enable_zenmode}" == "true" ]; then
+            set_conf_value "enable_zenmode" "false"
+          else
+            set_conf_value "enable_zenmode" "true"
+          fi
+          pluginit=1
+          break
+          ;;
         "Minimal Config"*,* | *,"Minimal Config"*)
           set_conf_value "global_statusline" "false"
+          set_conf_value "enable_smartcolumn" "false"
           set_conf_value "enable_statusline" "false"
           set_conf_value "enable_tabline" "false"
+          set_conf_value "enable_zenmode" "false"
           set_conf_value "showtabline" "0"
           set_conf_value "enable_winbar" "none"
           set_conf_value "show_diagnostics" "none"
@@ -2268,6 +2343,7 @@ show_conf_menu() {
           set_conf_value "convert_semantic_highlighting" "false"
           set_conf_value "media_backend" "none"
           set_conf_value "enable_chatgpt" "false"
+          set_conf_value "enable_codeium" "false"
           set_conf_value "enable_copilot" "false"
           set_conf_value "enable_codeexplain" "false"
           set_conf_value "enable_neoai" "false"
@@ -2283,6 +2359,7 @@ show_conf_menu() {
           set_conf_value "enable_motion" "none"
           set_conf_value "enable_ranger_float" "false"
           set_conf_value "enable_renamer" "false"
+          set_conf_value "enable_securitree" "false"
           set_conf_value "enable_multi_cursor" "false"
           set_conf_value "enable_bbye" "false"
           set_conf_value "enable_startuptime" "false"
@@ -2306,9 +2383,11 @@ show_conf_menu() {
         "Disable All"*,* | *,"Disable All"*)
           set_conf_value "number" "false"
           set_conf_value "relative_number" "false"
+          set_conf_value "enable_smartcolumn" "false"
           set_conf_value "global_statusline" "false"
           set_conf_value "enable_statusline" "false"
           set_conf_value "enable_tabline" "false"
+          set_conf_value "enable_zenmode" "false"
           set_conf_value "showtabline" "0"
           set_conf_value "enable_winbar" "none"
           set_conf_value "enable_transparent" "false"
@@ -2322,6 +2401,7 @@ show_conf_menu() {
         "Enable All"*,* | *,"Enable All"*)
           set_conf_value "number" "true"
           set_conf_value "relative_number" "true"
+          set_conf_value "enable_smartcolumn" "true"
           set_conf_value "global_statusline" "true"
           set_conf_value "enable_statusline" "true"
           set_conf_value "enable_tabline" "true"
@@ -2365,6 +2445,14 @@ show_conf_menu() {
           plugmenu=1
           break 2
           ;;
+        "LazyIde Config",* | *,"LazyIde Config")
+          lidemenu=1
+          break 2
+          ;;
+        "Webdev Config",* | *,"Webdev Config")
+          wdevmenu=1
+          break 2
+          ;;
         "Main Menu"*,* | *,"Main Menu"*)
           [ "${pluginit}" ] && lazyman -N nvim-Lazyman init
           mainmenu=1
@@ -2389,10 +2477,17 @@ show_conf_menu() {
   [ "${plugmenu}" ] && show_plugin_menu
   [ "${lspmenu}" ] && show_lsp_menu
   [ "${formenu}" ] && show_formlint_menu
+  [ "${lidemenu}" ] && {
+    ${LZYIDE}
+    [ $? -eq 3 ] && exit 0
+  }
+  [ "${wdevmenu}" ] && {
+    ${WEBDEV}
+    [ $? -eq 3 ] && exit 0
+  }
 }
 
 debug=
-darg=
 confmenu=
 initplugs=
 menu="conf"
@@ -2402,7 +2497,6 @@ while getopts "dim:u" flag; do
   case $flag in
     d)
       debug=1
-      darg="-d"
       ;;
     i)
       initplugs=1

@@ -1003,6 +1003,13 @@ install_tools() {
     "$PYTHON" -m pip install --user --no-cache-dir --force-reinstall \
       langchain==0.0.177 llama-cpp-python==0.1.48 > /dev/null 2>&1
     [ "$quiet" ] || printf " done"
+    if command -v "flake8" >/dev/null 2>&1; then
+      log "Using previously installed flake8"
+    else
+      log "Installing flake8 ..."
+      ${PYTHON} -m pip install ${PIPARGS} flake8 >/dev/null 2>&1
+    fi
+    [ "$quiet" ] || printf " done"
     if command -v "rich" >/dev/null 2>&1; then
       log "Using previously installed rich-cli"
     else
@@ -1013,6 +1020,37 @@ install_tools() {
       else
         ${PYTHON} -m pip install ${PIPARGS} rich-cli >/dev/null 2>&1
       fi
+    fi
+    [ "$quiet" ] || printf " done"
+    if command -v "trash" >/dev/null 2>&1; then
+      log "Using previously installed trash-cli"
+    else
+      log "Installing trash-cli ..."
+      ${PYTHON} -m pip install ${PIPARGS} trash-cli >/dev/null 2>&1
+    fi
+    [ "$quiet" ] || printf " done"
+    if command -v "codespell" >/dev/null 2>&1; then
+      log "Using previously installed codespell"
+    else
+      log "Installing codespell ..."
+      ${PYTHON} -m pip install ${PIPARGS} codespell >/dev/null 2>&1
+    fi
+    [ "$quiet" ] || printf " done"
+    if command -v "misspell" >/dev/null 2>&1; then
+      log "Using previously installed misspell"
+    else
+      log "Installing misspell ..."
+      MISS_URL="https://git.io/misspell"
+      curl -fsSL "$MISS_URL" >/tmp/miss-$$.sh
+      [ $? -eq 0 ] || {
+        rm -f /tmp/miss-$$.sh
+        curl -kfsSL "$MISS_URL" >/tmp/miss-$$.sh
+      }
+      [ -f /tmp/miss-$$.sh ] && {
+        chmod 755 /tmp/miss-$$.sh
+        /tmp/miss-$$.sh -b ${HOME}/.local/bin >/dev/null 2>&1
+        rm -f /tmp/miss-$$.sh
+      }
     fi
     [ "$quiet" ] || printf " done"
   }
@@ -1045,6 +1083,29 @@ install_tools() {
     ${GEM} install neovim --user-install >/dev/null 2>&1
     [ "$quiet" ] || printf " done"
   }
+
+  if command -v deno >/dev/null 2>&1; then
+    log "Using previously installed deno"
+  else
+    log "Installing deno ..."
+    export DENO_INSTALL="${HOME}/.local"
+    curl -fsSL https://deno.land/x/install/install.sh | sh > /dev/null 2>&1
+    [ "$quiet" ] || printf " done"
+  fi
+
+  if command -v tectonic >/dev/null 2>&1; then
+    log "Using previously installed tectonic"
+  else
+    log "Installing tectonic ..."
+    curl --proto '=https' --tlsv1.2 -fsSL \
+      https://drop-sh.fullyjustified.net |sh > /dev/null 2>&1
+    [ -f tectonic ] && {
+      chmod +x tectonic
+      [ -d ${HOME}/.local/bin ] || mkdir -p ${HOME}/.local/bin
+      mv tectonic ${HOME}/.local/bin
+    }
+    [ "$quiet" ] || printf " done"
+  fi
 
   GHUC="https://raw.githubusercontent.com"
   JETB_URL="${GHUC}/JetBrains/JetBrainsMono/master/install_manual.sh"
