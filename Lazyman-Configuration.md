@@ -20,7 +20,7 @@ configurations, and key bindings of the `nvim-Lazyman` Neovim configuration.
 
 Details of the `nvim-Lazyman` configuration menu system can be viewed in the
 [source code listing](lazyman_config). Similar menu configuration systems can
-be found for the [nvim-LazyIde configuration](lazyide_config) and the
+be found for the [nvim-LazyIde configuration](lzyide_config) and the
 [nvim-Webdev configuration](webdev_config). These may be the first and only
 Neovim menu configuration systems in existence. Let us know if others exist.
 
