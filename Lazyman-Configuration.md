@@ -1,26 +1,32 @@
 <h1 align="center">Lazyman Neovim Configuration</h1>
 
 <div align="center"><p>
-<img src="screenshots/lazyman-plugins.png" style="width:800px;height:600px;">
+<img src="screenshots/plugins.png" style="width:800px;height:600px;">
 </p>
 </div>
 
-The `nvim-lazyman` Neovim configuration is a synthesis of the best features
+The `nvim-Lazyman` Neovim configuration is a synthesis of the best features
 from LazyVim, AstroNvim, the Allaman config, and several others combined
 with some features from my `vim-plug` based Vim configuration.
 
-One of the features of the `nvim-lazyman` Neovim configuration is the
+One of the features of the `nvim-Lazyman` Neovim configuration is the
 `lua/configuration.lua` configuration file which allows the user to
 enable or disable a variety of features. For example, this file controls
 which dashboard is used, whether Noice is enabled, which session manager
 is used, which theme is used, and much more.
 
 This document will attempt to describe the features, options, plugin
-configurations, and key bindings of the `nvim-lazyman` Neovim configuration.
+configurations, and key bindings of the `nvim-Lazyman` Neovim configuration.
+
+Details of the `nvim-Lazyman` configuration menu system can be viewed in the
+[source code listing](lazyman_config). Similar menu configuration systems can
+be found for the [nvim-LazyIde configuration](lazyide_config) and the
+[nvim-Webdev configuration](webdev_config). These may be the first and only
+Neovim menu configuration systems in existence. Let us know if others exist.
 
 ## Features
 
-The primary feature of the `nvim-lazyman` Neovim configuration is the inclusion
+The primary feature of the `nvim-Lazyman` Neovim configuration is the inclusion
 of the `lazyman` command to easily install, initialize, manage, and explore
 multiple Neovim configurations. In addition, the `lazyman` command provides
 a menu interface to manage multiple Neovim configurations and sub-menus to

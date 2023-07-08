@@ -1,4 +1,10 @@
-# Webdev Menu Configuration
+<h1 align="center">Webdev Menu Configuration</h1>
+
+<div align="center">
+<p float="left">
+  <img src="screenshots/webdev.png" style="width:800px;height:600px;">
+</p>
+</div>
 
 The `webdev_config.sh` script is installed in `~/.config/nvim-Lazyman/scripts/`.
 

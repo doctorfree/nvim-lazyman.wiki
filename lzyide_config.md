@@ -1,4 +1,10 @@
-# LazyIde Menu Configuration
+<h1 align="center">LazyIde Menu Configuration</h1>
+
+<div align="center">
+<p float="left">
+  <img src="screenshots/lazyide.png" style="width:800px;height:600px;">
+</p>
+</div>
 
 The `lzyide_config.sh` script is installed in `~/.config/nvim-Lazyman/scripts/`.
 
