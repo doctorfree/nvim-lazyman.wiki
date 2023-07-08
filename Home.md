@@ -28,9 +28,9 @@ it provides its own Neovim configuration.
   - [Neovim Install Source Code](install_neovim)
   - [Neovide Install Source Code](install_neovide)
   - Menu Configuration Interfaces
-    - [Lazyman Configuration Script Source Code](config/lazyman_config)
-    - [LazyIde Configuration Script Source Code](config/lzyide_config)
-    - [Webdev Configuration Script Source Code](config/webdev_config)
+    - [Lazyman Configuration Script Source Code](lazyman_config)
+    - [LazyIde Configuration Script Source Code](lzyide_config)
+    - [Webdev Configuration Script Source Code](webdev_config)
 - [Notes](Notes)
 - [Neovim config fuzzy selector](Nvims)
 - [Lazyman Multiple Neovim Configuration Management](Multiple-Neovim) (TBD)
