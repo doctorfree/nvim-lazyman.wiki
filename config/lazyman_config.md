@@ -1,4 +1,4 @@
-# Lazyman Command
+# Lazyman Menu Configuration
 
 The `lazyman_config.sh` script is installed in `~/.config/nvim-Lazyman/scripts/`.
 

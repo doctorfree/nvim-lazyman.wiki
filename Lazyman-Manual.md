@@ -6,14 +6,14 @@ lazyman - install, initialize, manage, and explore multiple Neovim configuration
 
 ## SYNOPSIS
 
-lazyman [-A] [-a] [-B] [-b branch] [-c] [-d] [-e] [-E config] [-f path] [-F] [-g] [-i] [-j] [-k] [-l] [-m] [-M] [-s] [-S] [-v] [-n] [-p] [-P] [-q] [-Q] [-h] [-H] [-I] [-L cmd] [-rR] [-C url] [-D subdir] [-N nvimdir] [-T] [-U] [-w conf] [-W] [-x conf] [-X] [-y] [-Y] [-z] [-Z] [-u] [install] [open] [remove] [status]
+lazyman [-A] [-a] [-B] [-b branch] [-c] [-d] [-E config] [-e] [-f path] [-F menu] [-g] [-i group] [-j] [-k] [-l] [-m] [-M] [-s] [-S] [-v] [-n] [-o] [-p] [-P] [-q] [-Q] [-h] [-H] [-I] [-J] [-L lang] [-rR] [-C url] [-D subdir] [-N nvimdir] [-G] [-tT] [-U] [-V url] [-w conf] [-W] [-x conf] [-X] [-y] [-z] [-Z] [-u] [health] [init] [install] [open] [remove] [status] [usage]
 
 ## FEATURES
 
 - `lazyman` command to easily install, initialize, manage, and explore multiple Neovim configurations
 - support for Lazy, Packer, and vim-plug plugin managers
 - automated installation of dependencies, tools, language servers, and Neovim 0.9
-- over 40 popular Neovim configurations supported
+- over 70 popular Neovim configurations supported
 - richly configured `nvim-Lazyman` Neovim configuration
 - interactive menu interface for ease of management
 - vimdoc help for `nvim-Lazyman` with `:h nvim-Lazyman`
@@ -143,7 +143,7 @@ The following command line options are available with the `lazyman` command:
 
 `-A` : indicates install all supported Neovim configurations
 
-`-a` : indicates install and initialize the the 'AstroNvim' Neovim configuration
+`-a` : indicates install and initialize the the 'AstroNvimPlus' Neovim configuration
 
 `-B` : indicates install and initialize all 'Base' Neovim configurations
 
@@ -161,7 +161,9 @@ The following command line options are available with the `lazyman` command:
 
 `-f 'path'` : fix treesitter 'help' parser in config file 'path'
 
-`-F` : indicates present the Lazyman Configuration menu
+`-F 'menu'` : indicates present the specified Lazyman menu where 'menu' can be one of 'main', 'conf', 'lsp', 'format', 'plugin', 'lazyide', or 'webdev'
+
+`-G` : indicates no plugin manager, initialize with `:TSUpdate`
 
 `-g` : indicates install and initialize the 'Abstract' Neovim configuration
 
@@ -169,7 +171,7 @@ The following command line options are available with the `lazyman` command:
 
 `-H` : indicates compile and install the nightly Neovim build
 
-`-j` : indicates install and initialize the 'Nv' Neovim configuration
+`-j` : indicates install and initialize the 'BasicIde' Neovim configuration
 
 `-k` : indicates install and initialize the 'Kickstart' Neovim configuration
 
@@ -183,15 +185,19 @@ The following command line options are available with the `lazyman` command:
 
 `-S` : indicates show Neovim configuration fuzzy selector menu
 
-`-T` : indicates no plugin manager, initialize with `:TSUpdate`
+`-t` : indicates list all installed Lazyman Neovim configurations
+
+`-T` : indicates list all uninstalled Lazyman Neovim configurations
 
 `-v` : indicates install and initialize the 'LunarVim' Neovim configuration
 
-`-i` : indicates install language servers and tools for coding diagnostics
+`-i group` : specifies a group to install/remove/update. 'group' can be one of: astronvim kickstart lazyvim lunarvim nvchad packer plug
 
 `-I` : indicates install all language servers and tools for coding diagnostics
 
-`-L cmd` : specifies a Lazy command to run
+`-J` : indicates install indicated repo as an AstroNvim custom configuration
+
+`-L lang` : indicates install the `lang` Language configuration where 'lang' can be one of: All AlanVim Allaman Fennel Go Knvim LaTeX LazyIde LunarIde LvimIde Magidc Python Rust SaleVim Webdev
 
 `-n` : indicates dry run, don't actually do anything, just printf's
 
@@ -213,23 +219,27 @@ The following command line options are available with the `lazyman` command:
 
 `-U` : indicates update an existing configuration
 
-`-w conf` : indicates install and initialize Personal 'conf' configuration. 'conf' can be one of: 'Mini', 'Knvim', 'Roiz', 'Fennel', 'Ember', 'Adib', 'Optixal', 'Plug', 'Simple', 'ONNO', 'LaTeX', or 'Heiker'
+`-V url` : specifies an NvChad user configuration git repository
+
+`-w conf` : indicates install and initialize Personal 'conf' configuration. 'conf' can be one of: All 2k 3rd Adib Brain Charles Craftzdog Dillon Elianiva Enrique Heiker J4de Josean Daniel Metis Mini Nv ONNO OnMyWay Optixal Rafi Roiz Simple Slydragonn Spider Traap Xiao
 
 `-W` : indicates install and initialize all 'Personal' Neovim configurations
 
-`-x conf` : indicates install and initialize nvim-starter 'conf' configuration. 'conf' can be one of: 'Basic', 'Kickstart', 'NvPak', 'Minimal', 'StartBase', 'Opinion', 'Lsp', 'Mason', or 'Modular'
+`-x conf` : indicates install and initialize nvim-starter 'conf' configuration. 'conf' can be one of: All AstroNvimStart Basic CodeArt Cosmic Ember Kabin Kickstart Lamia Micah Normal NvPak HardHacker Modern pde Scratch BasicLsp BasicMason Extralight LspCmp Minimal StartBase Opinion StartLsp StartMason Modular
 
 `-X` : indicates install and initialize all 'Starter' Neovim configurations
 
 `-y` : indicates do not prompt, answer 'yes' to any prompt
-
-`-Y` : indicates install and initialize all 'Custom' Neovim configurations
 
 `-z` : indicates do not run nvim after initialization
 
 `-Z` : indicates do not install Homebrew, Neovim, or any other tools during initialization
 
 `-u` : displays this usage message and exits
+
+`health` : generate and display a health check for a configuration
+
+`init` : initialize specified Neovim configuration and exit
 
 `install` : fuzzy search and select configuration to install
 
@@ -239,6 +249,8 @@ The following command line options are available with the `lazyman` command:
 
 `status` : displays a brief status report and exits
 
+`usage` : displays a usage message and exits
+
 Commands act on `NVIM_APPNAME`, override with '-N nvimdir' or '-A'
 
 Without arguments lazyman installs and initializes nvim-Lazyman or,
@@ -246,17 +258,23 @@ if initialized presents an interactive menu system.
 
 ### EXAMPLES
 
-`lazyman` : installs and initializes the `Lazyman` Neovim configuration in `$HOME/.config/nvim-Lazyman/`. If already initialized, `lazyman` presents an interactive menu interface
+`$HOME/.config/nvim-Lazyman/lazyman.sh` : initializes the `Lazyman` Neovim configuration in `$HOME/.config/nvim-Lazyman/`
 
-`lazyman -a` : installs and initializes the `AstroNvim` Neovim configuration in `$HOME/.config/nvim-AstroNvim/`
+`lazyman` : presents an interactive menu interface
+
+`lazyman install` : fuzzy search and select a configuration to install and initialize
+
+`lazyman open` : fuzzy search and select an initialized configuration to open
+
+`lazyman -a` : installs and initializes the `AstroNvimPlus` Neovim configuration in `$HOME/.config/nvim-AstroNvimPlus/`
+
+`lazyman -c` : installs and initializes the `NvChad` Neovim configuration in `$HOME/.config/nvim-NvChad/`
 
 `lazyman -l` : installs and initializes the `LazyVim` Neovim configuration in `$HOME/.config/nvim-LazyVim/`
 
 `lazyman -A` : installs and initializes all supported Neovim configurations
 
 `lazyman -I` : installs language servers and tools for coding diagnostics
-
-`lazyman -L update` : runs the `:Lazy update` command in the active Neovim configuration (combine with -N or -A to override)
 
 `lazyman -U -N nvim-LazyVim` : updates the `LazyVim` Neovim configuration in `$HOME/.config/nvim-LazyVim/`
 
@@ -393,10 +411,16 @@ below along with their default settings:
   - `conf.enable_coding = true`
 - Enable compile plugin to compile and run current file
   - `conf.enable_compile = false`
+- If coding is enabled, enable Github Copilot
+  - `conf.enable_copilot = false`
+- If coding is enabled, enable Neoai, <https://github.com/Bryley/neoai.nvim>
+  - `conf.enable_neoai = false`
 - Enable dressing plugin for improved default vim.ui interfaces
   - `conf.enable_dressing = true`
-- Enable hop plugin for easy motions
-  - `conf.enable_hop = true`
+- Enable easy motions, can be one of "hop", "leap", or "none"
+  - `conf.enable_motion = "leap"`
+- Enable note making using Markdown preview and Obsidian plugins
+  - `conf.enable_notes = true`
 - Enable renamer plugin for VS Code-like renaming UI
   - `conf.enable_renamer = true`
 - Enable ranger in a floating window
@@ -409,15 +433,13 @@ below along with their default settings:
   - `conf.enable_noice = true`
 - Enable ChatGPT (set `OPENAI_API_KEY` environment variable)
   - `conf.enable_chatgpt = false`
-- Enable the newer rainbow treesitter delimiter highlighting
-  - `conf.enable_rainbow2 = true`
 - Enable the wilder plugin
   - `conf.enable_wilder = false`
 - The statusline (lualine) and tabline can each be enabled or disabled
   - `conf.enable_statusline = true`
   - `conf.enable_tabline = true`
-- The winbar with navic location via lspconfig if available
-  - `conf.enable_winbar = true`
+- The winbar with navic location can be one of barbecue, standard, or none
+  - `conf.enable_winbar = "standard"`
 - Enable the rebelot/terminal.nvim terminal plugin
   - `conf.enable_terminal = true`
 - Enable playing games inside Neovim!
@@ -507,69 +529,3 @@ Submit bug reports online at:
 Full documentation and sources at:
 
 <https://github.com/doctorfree/nvim-lazyman>
-
-foobar
-
-    -A indicates install all supported Neovim configurations
-    -a indicates install and initialize AstroNvim Neovim configuration
-    -B indicates install and initialize all 'Base' Neovim configurations
-    -b 'branch' specifies an nvim-Lazyman git branch to checkout
-    -c indicates install and initialize NvChad Neovim configuration
-    -d indicates debug mode
-    -e indicates install and initialize Ecovim Neovim configuration
-    -E 'config' execute 'nvim' with 'config' Neovim configuration
-       'config' can be one of:
-           'lazyman', 'astronvim', 'kickstart', 'magicvim',
-           'ecovim', 'nvchad', 'lazyvim', 'lunarvim', 'spacevim'
-       or any Neovim configuration directory in '~/.config'
-           (e.g. 'lazyman -E lazyvim foo.lua')
-    -f 'path' fix treesitter 'help' parser in config file 'path'
-    -F indicates present the Lazyman Configuration menu
-    -g indicates install and initialize Abstract Neovim configuration
-    -j indicates install and initialize Nv Neovim configuration
-    -k indicates install and initialize Kickstart Neovim configuration
-    -l indicates install and initialize LazyVim Neovim configuration
-    -m indicates install and initialize MagicVim Neovim configuration
-    -M indicates install and initialize Mini Neovim configuration
-    -s indicates install and initialize SpaceVim Neovim configuration
-    -v indicates install and initialize LunarVim Neovim configuration
-    -S indicates show Neovim configuration fuzzy selector menu
-    -n indicates dry run, don't actually do anything, just printf's
-    -p indicates use vim-plug rather than Lazy to initialize
-    -P indicates use Packer rather than Lazy to initialize
-    -q indicates quiet install
-    -Q indicates exit after performing specified action(s)
-    -h indicates use Homebrew to install rather than native pkg mgr
-        (Pacman is always used on Arch Linux, Homebrew on macOS)
-    -H indicates compile and install the nightly Neovim build
-    -i indicates install language servers and tools for coding diagnostics
-    -I indicates install all language servers and tools for coding diagnostics
-    -L 'cmd' specifies a Lazy command to run in the selected configuration
-    -r indicates remove the previously installed configuration
-    -R indicates remove previously installed configuration and backups
-    -C 'url' specifies a URL to a Neovim configuration git repository
-    -N 'nvimdir' specifies the folder name to use for the config given by -C
-    -T indicates no plugin manager, initialize with :TSUpdate
-    -U indicates update an existing configuration
-    -w 'conf' indicates install and initialize Personal 'conf' config
-       'conf' can be one of:
-           'Mini' 'Knvim' 'Roiz' 'Fennel' 'Ember' 'ONNO'
-           'Adib' 'Optixal' 'Plug' 'Simple' 'Heiker' 'LaTeX'
-    -W indicates install and initialize all 'Personal' Neovim configurations
-    -x 'conf' indicates install and initialize nvim-starter 'conf' config
-       'conf' can be one of:
-           'Basic' 'Kickstart' 'NvPak' 'Minimal' 'StartBase'
-           'Opinion' 'StartLsp' 'StartMason', or 'Modular'
-    -X indicates install and initialize all 'Starter' configs
-    -y indicates do not prompt, answer 'yes' to any prompt
-    -Y indicates install and initialize all 'Custom' configs
-    -z indicates do not run nvim after initialization
-    -Z indicates do not install Homebrew, Neovim, or any other tools
-    -u displays this usage message and exits
-    'install' fuzzy search and select configuration to install
-    'open' fuzzy search and select configuration to open
-    'remove' fuzzy search and select configuration to remove
-    'status' displays a brief status report and exits
-Commands act on NVIM_APPNAME, override with '-N nvimdir' or '-A'
-Without arguments lazyman installs and initializes nvim-Lazyman
-or, if initialized, an interactive menu system is displayed.

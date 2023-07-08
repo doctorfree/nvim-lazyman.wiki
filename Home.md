@@ -12,18 +12,25 @@ Lazyman provides a `lazyman` command to easily install, initialize, manage,
 and explore many popular and powerful Neovim configurations. In addition,
 it provides its own Neovim configuration.
 
-- [Installation](Install)
-- [Supported Configurations](Supported_Configurations)
-- [Lazyman Command Man Page](Lazyman-Manual)
-- [Usage](Usage)
-- [Lazyman Neovim Configuration](Lazyman-Configuration)
-- [Lazyman Neovim Configuration Keymaps](Lazyman-Keymaps)
-- [Lazyman Command Source Code](lazyman_command)
-- [Lazyman Configuration Script Source Code](lazyman_config)
-- [Neovim Install Source Code](install_neovim)
+- Documentation
+  - [Installation](Install)
+  - [Supported Configurations](Supported_Configurations)
+  - [Lazyman Command Man Page](Lazyman-Manual)
+  - [Usage](Usage)
+- Lazyman Neovim Configuration
+  - [Lazyman Neovim Configuration](Lazyman-Configuration)
+  - [Lazyman Neovim Configuration Keymaps](Lazyman-Keymaps)
+  - [Sample Lazy Profile](Lazy-Profile)
+  - [Sample Mason Installed](Mason-Installed)
+  - [Sample Options Output](Options)
+- Source Code
+  - [Lazyman Command Source Code](lazyman_command)
+  - [Neovim Install Source Code](install_neovim)
+  - [Neovide Install Source Code](install_neovide)
+  - Menu Configuration Interfaces
+    - [Lazyman Configuration Script Source Code](config/lazyman_config)
+    - [LazyIde Configuration Script Source Code](config/lzyide_config)
+    - [Webdev Configuration Script Source Code](config/webdev_config)
 - [Notes](Notes)
 - [Neovim config fuzzy selector](Nvims)
 - [Lazyman Multiple Neovim Configuration Management](Multiple-Neovim) (TBD)
-- [Sample Lazy Profile](Lazy-Profile)
-- [Sample Mason Installed](Mason-Installed)
-- [Sample Options Output](Options)
