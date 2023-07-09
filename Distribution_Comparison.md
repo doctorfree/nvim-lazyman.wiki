@@ -30,16 +30,16 @@ Also, they are probably the best :)
 
 ## Distributions included in Lazyman
 
-| Lazyman | Included | Neovim | Configuration | Distributions |
-| ------- | -------- | ------ | ------------- | ------------- |
+| **Lazyman** | **Included** | **Neovim** | **Configuration** | **Distributions** |
+| ----------- | ------------ | ---------- | ----------------- | ----------------- |
 | [Abstract](https://github.com/Abstract-IDE/Abstract) | [AstroNvim](https://github.com/AstroNvim/AstroNvim) | [CodeArt](https://github.com/artart222/CodeArt) | [CosmicNvim](https://github.com/CosmicNvim/CosmicNvim) | [Ecovim](https://github.com/ecosse3/nvim) |
 | [kickstart](https://github.com/nvim-lua/kickstart.nvim) | [LazyVim](https://github.com/LazyVim/LazyVim) | [LunarVim](https://github.com/LunarVim/LunarVim) | [LvimIde](https://github.com/lvim-tech/lvim) | [mini.nvim](https://github.com/echasnovski/mini.nvim) |
 | [NormalNvim](https://github.com/NormalNvim/NormalNvim) | [NvChad](https://github.com/NvChad/NvChad) | [NvPak](https://github.com/EvolveBeyond/NvPak) | [SpaceVim](https://spacevim.org) | |
 
 ## Distributions not yet included in Lazyman
 
-| Excluded | Neovim | Configuration | Distributions |
-| -------- | ------ | ------------- | ------------- |
+| **Excluded** | **Neovim** | **Configuration** | **Distributions** |
+| ------------ | ---------- | ----------------- | ----------------- |
 | [doom.nvim](https://github.com/doom-neovim/doom-nvim) | [dusk.nvim](https://github.com/imbacraft/dusk.nvim) | [lin.nvim](https://github.com/linrongbin16/lin.nvim) | [ModuleVim](https://github.com/JryChn/ModuleVim) |
 | [mood-nvim](https://github.com/otavioschwanck/mood-nvim) | [neovitality](https://github.com/zachcoyle/neovitality) | [nii-nvim](https://github.com/Theory-of-Everything/nii-nvim) | [nv-ide](https://github.com/crivotz/nv-ide) |
 | [nvim](https://github.com/askfiy/nvim) | [nvim](https://github.com/cunderw/nvim) | [nvim-ide](https://github.com/ldelossa/nvim-ide) | [nvoid](https://github.com/nvoid-lua/nvoid) |
