@@ -33,4 +33,5 @@ it provides its own Neovim configuration.
     - [Webdev Configuration Script Source Code](webdev_config)
 - [Notes](Notes)
 - [Neovim config fuzzy selector](Nvims)
+- [Neovim configuration distributions](Distribution_Comparison)
 - [Lazyman Multiple Neovim Configuration Management](Multiple-Neovim) (TBD)
