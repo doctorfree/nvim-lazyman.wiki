@@ -49,6 +49,6 @@ Also, they are probably the best :)
 
 ## See also
 
-- [Preconfigured Configuration](https://neovimcraft.com/?search=tag:preconfigured-configuration) at [Neovimcraft](https://neovimcraft.com).
+- [Preconfigured Configuration](https://github.com/rockerBOO/awesome-neovim#preconfigured-configuration) at [Awesome Neovim](https://github.com/rockerBOO/awesome-neovim)
+- [Preconfigured Configuration](https://neovimcraft.com/?search=tag:preconfigured-configuration) at [Neovimcraft](https://neovimcraft.com)
 - [Medium article exploring the top Neovim distributions](https://medium.com/@adaml.poniatowski/exploring-the-top-neovim-distributions-lazyvim-lunarvim-astrovim-and-nvchad-which-one-reigns-3adcdbfa478d)
-
