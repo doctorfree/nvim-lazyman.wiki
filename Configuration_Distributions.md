@@ -1,4 +1,4 @@
-# Neovim Distributions
+# Neovim Configuration Distributions
 
 [Neovim](https://neovim.io/) refers to itself as "hyperextensible". Much if not
 most of the ability to extend `Neovim` derives from its plugin architecture.
