@@ -32,7 +32,7 @@ it provides its own Neovim configuration.
     - [Lazyman Configuration Script Source Code](lazyman_config)
     - [LazyIde Configuration Script Source Code](lzyide_config)
     - [Webdev Configuration Script Source Code](webdev_config)
-- [Config info docs](infodoc)
+- [Config info docs](infodocs)
 - [Notes](Notes)
 - [Neovim config fuzzy selector](Nvims)
 - [Neovim configuration distributions](Configuration_Distributions)

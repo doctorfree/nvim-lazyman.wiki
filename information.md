@@ -6,7 +6,7 @@ distribution. These documents provide some details about each configuration
 including a brief description, installation command using `lazyman`,
 configuration repository URL, plugins included in the configuration, and more.
 
-View the [supported configurations info docs](infodoc).
+View the [supported configurations info docs](infodocs).
 
 The source code for the
 [information.sh](https://github.com/doctorfree/nvim-lazyman/blob/main/scripts/information.sh)
