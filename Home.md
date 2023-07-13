@@ -27,10 +27,12 @@ it provides its own Neovim configuration.
   - [Lazyman Command Source Code](lazyman_command)
   - [Neovim Install Source Code](install_neovim)
   - [Neovide Install Source Code](install_neovide)
+  - [Info Generation Source Code](information)
   - Menu Configuration Interfaces
     - [Lazyman Configuration Script Source Code](lazyman_config)
     - [LazyIde Configuration Script Source Code](lzyide_config)
     - [Webdev Configuration Script Source Code](webdev_config)
+- [Config info docs](infodoc)
 - [Notes](Notes)
 - [Neovim config fuzzy selector](Nvims)
 - [Neovim configuration distributions](Configuration_Distributions)

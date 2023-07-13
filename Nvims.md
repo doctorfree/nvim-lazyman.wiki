@@ -11,6 +11,25 @@ The `lazyman` installation and configuration automatically configures
 convenience aliases and an `nvims` shell function for the installed
 Lazyman Neovim configurations. See `~/.config/nvim-Lazyman/.lazymanrc`.
 
+The `nvims` shell function, when executed, presents a fuzzy searchable menu
+of the `lazyman` installed Neovim configurations. The `lazyman` installed
+Neovim configurations are maintained in the file
+`~/.config/nvim-Lazyman/.nvimdirs`. Entries in this file are what `nvims`
+uses for its fuzzy selection menu. When Neovim configurations are installed
+or removed with `lazyman` this file is updated accordingly.
+
+Note also that a convenience key binding has been created to launch
+`nvims` with `ctrl-n`.
+
+The `nvims` Neovim configuration switching shell function was created by
+[Elijah Manor](https://github.com/elijahmanor). He created an excellent
+[Neovim Config Switcher](https://youtu.be/LkHjJlSgKZY) video in which
+he provides details on use and customization of the `nvims` shell function.
+
+Lazyman has incorporated and adapted the `nvims` shell function for use
+with the Lazyman installed Neovim configurations. The `nvims` shell
+function is automatically configured during `lazyman` installation.
+
 <details><summary>View the .lazymanrc shell aliases and zsh nvims function</summary>
 
 ```bash
@@ -18,6 +37,10 @@ Lazyman Neovim configurations. See `~/.config/nvim-Lazyman/.lazymanrc`.
 # This file should be sourced from the shell initialization file
 # e.g. $HOME/.bashrc or $HOME/.zshrc
 #
+# Bob neovim version manager path
+[ -d ${HOME}/.local/share/bob/nvim-bin ] && {
+  export PATH="${HOME}/.local/share/bob/nvim-bin${PATH:+:${PATH}}"
+}
 # Aliases for lsd, tldr, and bat if they exist
 command -v lsd > /dev/null && alias ls='lsd --group-dirs first' && \
 	alias tree='lsd --tree' && alias lss='lsd --group-dirs first'
@@ -65,7 +88,7 @@ command -v nvim > /dev/null && {
       ndirs+=("nvim-Lazyman")
     }
     [ -d ${HOME}/.config/nvim-LazyVim ] && {
-      alias nvim-lazy="NVIM_APPNAME=nvim-LazyVim nvim"
+      alias nvim-lvim="NVIM_APPNAME=nvim-LazyVim nvim"
       items+=("LazyVim")
       ndirs+=("nvim-LazyVim")
     }
@@ -79,10 +102,10 @@ command -v nvim > /dev/null && {
       items+=("NvChad")
       ndirs+=("nvim-NvChad")
     }
-    [ -d ${HOME}/.config/nvim-AstroNvim ] && {
-      alias nvim-astro="NVIM_APPNAME=nvim-AstroNvim nvim"
-      items+=("AstroNvim")
-      ndirs+=("nvim-AstroNvim")
+    [ -d ${HOME}/.config/nvim-AstroNvimPlus ] && {
+      alias nvim-astro="NVIM_APPNAME=nvim-AstroNvimPlus nvim"
+      items+=("AstroNvimPlus")
+      ndirs+=("nvim-AstroNvimPlus")
     }
     [ -d ${HOME}/.config/nvim-Ecovim ] && {
       alias nvim-eco="NVIM_APPNAME=nvim-Ecovim nvim"
@@ -105,6 +128,43 @@ command -v nvim > /dev/null && {
       ndirs+=("nvim-SpaceVim")
     }
   fi
+
+  function runconfig() {
+    cfg="$1"
+    neo="$2"
+    shift
+    comm="nvim"
+    [ "${neo}" ] && [ "${neo}" == "neovide" ] && {
+      comm='neovide --'
+      shift
+    }
+
+    [ -d "${HOME}/.config/${cfg}" ] || {
+      [ -d "${HOME}/.config/nvim-${cfg}" ] && cfg="nvim-${cfg}"
+    }
+
+    # Use a file tree explorer for configurations without a dashboard
+    case ${cfg} in
+      nvim-BasicLsp|nvim-BasicMason|nvim-Enrique|nvim-Extralight|nvim-LspCmp|nvim-Minimal|nvim-Simple)
+        NVIM_APPNAME="${cfg}" ${comm} -c 'Lexplore' $@
+        ;;
+      nvim-Kabin|nvim-Lamia|nvim-Kickstart|nvim-Maddison|nvim-Rafi|nvim-SingleFile|nvim-Slydragonn)
+        NVIM_APPNAME="${cfg}" ${comm} -c 'Neotree' $@
+        ;;
+      nvim-Cosmic|nvim-Fennel|nvim-Opinion|nvim-Optixal|nvim-Xiao)
+        NVIM_APPNAME="${cfg}" ${comm} -c 'NvimTreeOpen' $@
+        ;;
+      nvim-Basic|nvim-Go|nvim-Metis|nvim-Modular|nvim-Python|nvim-Rust|nvim-Scratch|nvim-StartLsp|nvim-StartMason)
+        NVIM_APPNAME="${cfg}" ${comm} -c 'NvimTreeToggle' $@
+        ;;
+      nvim-3rd)
+        NVIM_APPNAME="${cfg}" ${comm} -c 'lua local api = require("nvim-tree.api") local tree = require("nvim-tree") api.tree.toggle(true)' $@
+        ;;
+      *)
+        NVIM_APPNAME="${cfg}" ${comm} $@
+        ;;
+    esac
+  }
 
   function nvimselect() {
     action="Open"
@@ -141,7 +201,7 @@ command -v nvim > /dev/null && {
         config=$(printf "%s\n" "${items[@]}" | fzf --prompt=" ${action} Neovim Config  " --height=${height}% --layout=reverse --border --exit-0)
       fi
     fi
-    if [[ -z $config ]]; then
+    if [[ -z ${config} ]]; then
       echo "Nothing selected"
       return 0
     else
@@ -159,7 +219,7 @@ command -v nvim > /dev/null && {
     then
       lazyman -R -N ${config}
     else
-      NVIM_APPNAME=$config nvim $@
+        runconfig "${config}" $@
     fi
   }
 
@@ -188,7 +248,7 @@ command -v nvim > /dev/null && {
         config=$(printf "%s\n" "${items[@]}" | fzf --prompt=" ${action} Neovim Config  " --height=${height}% --layout=reverse --border --exit-0)
       fi
     fi
-    if [[ -z $config ]]; then
+    if [[ -z ${config} ]]; then
       echo "Nothing selected"
       return 0
     else
@@ -206,7 +266,7 @@ command -v nvim > /dev/null && {
     then
       lazyman -R -N ${config}
     else
-      NVIM_APPNAME=$config neovide $@
+      runconfig "${config}" "neovide" $@
     fi
   }
 }
@@ -223,25 +283,12 @@ command -v nvim > /dev/null && {
     export PATH="$PATH:$HOME/.cargo/bin"
   }
 }
+# Add ~/.luarocks/bin to PATH if it exists
+[ -d $HOME/.luarocks/bin ] && {
+  [[ ":$PATH:" == *":$HOME/.luarocks/bin:"* ]] || {
+    export PATH="$PATH:$HOME/.luarocks/bin"
+  }
+}
 ```
 
 </details>
-
-The `nvims` shell function, when executed, presents a fuzzy searchable menu
-of the `lazyman` installed Neovim configurations. The `lazyman` installed
-Neovim configurations are maintained in the file
-`~/.config/nvim-Lazyman/.nvimdirs`. Entries in this file are what `nvims`
-uses for its fuzzy selection menu. When Neovim configurations are installed
-or removed with `lazyman` this file is updated accordingly.
-
-Note also that a convenience key binding has been created to launch
-`nvims` with `ctrl-n`.
-
-The `nvims` Neovim configuration switching shell function was created by
-[Elijah Manor](https://github.com/elijahmanor). He created an excellent
-[Neovim Config Switcher](https://youtu.be/LkHjJlSgKZY) video in which
-he provides details on use and customization of the `nvims` shell function.
-
-Lazyman has incorporated and adapted the `nvims` shell function for use
-with the Lazyman installed Neovim configurations. The `nvims` shell
-function is automatically configured during `lazyman` installation.
