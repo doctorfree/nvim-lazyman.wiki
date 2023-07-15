@@ -247,6 +247,8 @@ make_info() {
     MagicVim)
       GH_URL="https://gitlab.com/GitMaster210/magicvim"
       CF_CAT="Base"
+      PL_MAN="Packer"
+      C_DESC="Custom Neovim configuration designed to be light and fast. LSP, Treesitter & Code Completion all work out of the box and auto install when you open a file type that doesn't have code completion for it yet."
       C_INST="lazyman -m"
       ;;
     AlanVim)
@@ -281,6 +283,7 @@ make_info() {
     Go2one)
       GH_URL="https://github.com/leoluz/go2one"
       CF_CAT="Language"
+      PL_MAN="Packer"
       C_DESC="Neovim Go development environment that does not touch standard Neovim configuration folders"
       C_INST="lazyman -L Go2one"
       ;;
@@ -882,6 +885,8 @@ make_info() {
   fi
   echo "- Installation location:  \`~/.config/nvim-${nvimconf}\`" >> "${OUTF}"
   echo "" >> "${OUTF}"
+  echo "[Links to all Lazyman supported configuration documents](https://github.com/doctorfree/nvim-lazyman/wiki/infodocs)" >> "${OUTF}"
+  echo "" >> "${OUTF}"
   [ "${WS_URL}" ] && {
     echo "### Website" >> "${OUTF}"
     echo "" >> "${OUTF}"
@@ -889,7 +894,7 @@ make_info() {
     echo "" >> "${OUTF}"
   }
   [ "${GH_URL}" ] && {
-    echo "### Github repository" >> "${OUTF}"
+    echo "### Git repository" >> "${OUTF}"
     echo "" >> "${OUTF}"
     echo "[${GH_URL}](${GH_URL})" >> "${OUTF}"
     echo "" >> "${OUTF}"
