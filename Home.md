@@ -28,6 +28,7 @@ it provides its own Neovim configuration.
   - [Neovim Install Source Code](install_neovim)
   - [Neovide Install Source Code](install_neovide)
   - [Info Generation Source Code](information)
+  - [Keymaps Generation Source Code](keymaps)
   - Menu Configuration Interfaces
     - [Lazyman Configuration Script Source Code](lazyman_config)
     - [LazyIde Configuration Script Source Code](lzyide_config)
