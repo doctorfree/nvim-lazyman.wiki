@@ -7,11 +7,14 @@ the configuration info documents.
 
 View the [supported configurations info docs](infodocs).
 
+View the [CSS styling](#css-styling) used in the generated HTML documents.
+
 ## Keymaps script source
 
-The source code for the
-[keymaps.sh](https://github.com/doctorfree/nvim-lazyman/blob/main/scripts/keymaps.sh)
-script:
+The [scripts/keymaps.sh](https://github.com/doctorfree/nvim-lazyman/blob/main/scripts/keymaps.sh)
+script is used to retrieve keymaps in each Lazyman Neovim configuration.
+
+<details><summary>View the `scripts/keymaps.sh` source code</summary>
 
 ```bash
 #!/usr/bin/env bash
@@ -123,6 +126,8 @@ done
 rm -f "${KEYTMP}"/${CFNAME}.lua
 rm -f /tmp/${CFNAME}$$.lua
 ```
+
+</details>
 
 ## CSS styling
 
