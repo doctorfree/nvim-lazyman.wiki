@@ -338,6 +338,15 @@ make_info() {
       C_DESC="Neovim Go development environment that does not touch standard Neovim configuration folders"
       C_INST="lazyman -L Go2one"
       ;;
+    Insis)
+      GH_URL="https://github.com/nshen/InsisVim"
+      NC_URL="http://neovimcraft.com/plugin/nshen/InsisVim"
+      DF_URL="https://dotfyle.com/nshen/insisvim"
+      CF_CAT="Language"
+      PL_MAN="Packer"
+      C_DESC="An out-of-the-box Neovim IDE solution with simple development environment setup"
+      C_INST="lazyman -L Insis"
+      ;;
     Knvim)
       GH_URL="https://github.com/knmac/knvim"
       DF_URL="https://dotfyle.com/knmac/knvim"
@@ -402,6 +411,13 @@ make_info() {
       C_DESC="Configuration oriented for web developers (rails, ruby, php, html, css, SCSS, javascript)"
       C_INST="lazyman -L NV-IDE"
       ;;
+    Orange)
+      GH_URL="https://github.com/bitterteasweetorange/nvim"
+      NC_URL="http://neovimcraft.com/plugin/bitterteasweetorange/nvim"
+      CF_CAT="Language"
+      C_DESC="Modern Neovim configuration for coding React and TypeScript"
+      C_INST="lazyman -L Orange"
+      ;;
     Python)
       GH_URL="https://github.com/dreamsofcode-io/neovim-python"
       WS_URL="https://nvchad.com"
@@ -409,7 +425,7 @@ make_info() {
       CF_CAT="Language"
       CF_TYP="[NvChad](https://nvchad.com)"
       C_DESC="'NvChad' based Neovim config with Python formatting, debugging, and diagnostics. Dreams of Code [video tutorial](https://youtu.be/4BnVeOUeZxc). These features are included in the Base 'NvChad' custom add-on (lazyman -c)"
-      C_INST="-L Python"
+      C_INST="lazyman -L Python"
       ;;
     Rust)
       GH_URL="https://github.com/dreamsofcode-io/neovim-rust"
@@ -634,6 +650,14 @@ make_info() {
       CF_TYP="[LazyVim](https://lazyvim.github.io)"
       C_DESC="[Introductory video](https://youtu.be/aD9j6d9pgtc)"
       C_INST="lazyman -w Traap"
+      ;;
+    Wuelner)
+      GH_URL="https://github.com/wuelnerdotexe/nvim"
+      NC_URL="http://neovimcraft.com/plugin/wuelnerdotexe/nvim"
+      DF_URL="https://dotfyle.com/wuelnerdotexe/nvim"
+      CF_CAT="Personal"
+      C_DESC="Wuelner's Neovim setup follows a well-defined philosophy governed by coherence and minimalism"
+      C_INST="lazyman -w Wuelner"
       ;;
     xero)
       GH_URL="https://github.com/xero/dotfiles"

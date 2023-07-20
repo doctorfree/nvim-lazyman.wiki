@@ -44,8 +44,8 @@ if [ -f "${CONFIGRC}" ]; then
   source "${CONFIGRC}"
 else
   BASECFGS="Abstract AstroNvimPlus BasicIde Ecovim LazyVim LunarVim NvChad Penguin SpaceVim MagicVim"
-  LANGUCFGS="AlanVim Allaman CatNvim Cpp Go Go2one Knvim LaTeX LazyIde LunarIde LvimIde Magidc Nv NV-IDE Python Rust SaleVim Shuvro Webdev"
-  PRSNLCFGS="Adib Artur Brain Charles Craftzdog Daniel Dillon Elianiva Enrique Heiker J4de Josean Kodo LvimAdib Maddison Metis Mini ONNO OnMyWay Optixal Orhun Rafi Roiz Simple Slydragonn Spider Traap xero Xiao"
+  LANGUCFGS="AlanVim Allaman CatNvim Cpp Go Go2one Insis Knvim LaTeX LazyIde LunarIde LvimIde Magidc Nv NV-IDE Orange Python Rust SaleVim Shuvro Webdev"
+  PRSNLCFGS="Adib Artur Brain Charles Craftzdog Daniel Dillon Elianiva Enrique Heiker J4de Josean Kodo LvimAdib Maddison Metis Mini ONNO OnMyWay Optixal Orhun Rafi Roiz Simple Slydragonn Spider Traap Wuelner xero Xiao"
   MINIMCFGS="BasicLsp BasicMason Extralight LspCmp Minimal StartBase Opinion StartLsp StartMason Modular"
   STARTCFGS="2k AstroNvimStart Basic CodeArt Cosmic Ember Fennel HardHacker JustinLvim JustinNvim Kabin Kickstart Lamia Micah Normal NvPak Modern pde Rohit Scratch SingleFile ${MINIMCFGS}"
   LAZYVIMCFGS="CatNvim JustinNvim LazyIde LazyVim Nv Penguin Traap Webdev"
@@ -53,7 +53,7 @@ else
   ASTROCFGS="AstroNvimStart AstroNvimPlus Normal Micah Kabin Lamia Orhun Spider"
   KICKSTARTCFGS="Kickstart"
   LUNARVIMCFGS="JustinLvim LunarIde LunarVim Daniel LvimAdib Shuvro"
-  PACKERCFGS="Abstract AlanVim CodeArt Fennel Go2one Josean LaTeX MagicVim Nyoom SaleVim Simple SingleFile Slydragonn"
+  PACKERCFGS="Abstract AlanVim CodeArt Fennel Go2one Insis Josean LaTeX MagicVim Nyoom SaleVim Simple SingleFile Slydragonn"
   PLUGCFGS="Optixal Plug"
 fi
 SPDIR="${HOME}/.SpaceVim.d"
@@ -178,6 +178,11 @@ xtimeout() {
       if ps -p $runnerpid >/dev/null; then
         kill -SIGKILL $runnerpid 2>/dev/null
       fi
+      ps -ef | grep nvim | grep headless | grep -v grep | while read l
+      do
+        pid=$(echo "$l" | awk ' { print $2 } ')
+        kill ${pid}
+      done
     ) &
     killerpid=$!
     wait $runnerpid
@@ -866,9 +871,6 @@ update_config() {
       [ "${ndir}" == "nvim-JustinLvim" ] ||
       [ "${ndir}" == "nvim-Daniel" ] && fix_lvim_dir "${ndir}"
     apply_patch "${ndir}"
-    [ "${ndir}" == "${onnovimdir}" ] && {
-      fix_help_file "${HOME}/.config/${ndir}/${fix_onno}"
-    }
     [ "${ndir}" == "${latexvimdir}" ] && {
       fix_help_file "${HOME}/.config/${ndir}/${fix_latex}"
     }
@@ -1392,13 +1394,13 @@ install_config() {
   Nyoom)
     lazyman ${darg} -K Nyoom -z -y -Q -q
     ;;
-  AlanVim | Allaman | CatNvim | Cpp | Go | Go2one | LunarIde | Knvim | LaTeX | LazyIde | LvimIde | Magidc | Nv | NV-IDE | Python | Rust | SaleVim | Shuvro | Webdev)
+  AlanVim | Allaman | CatNvim | Cpp | Go | Go2one | LunarIde | Insis | Knvim | LaTeX | LazyIde | LvimIde | Magidc | Nv | NV-IDE | Orange | Python | Rust | SaleVim | Shuvro | Webdev)
     lazyman ${darg} -L ${confname} -z -y -Q -q
     ;;
   2k | AstroNvimStart | Basic | Modern | pde | CodeArt | Cosmic | Ember | Fennel | JustinNvim | JustinLvim | Kabin | Lamia | Micah | Normal | NvPak | HardHacker | Rohit | Scratch | SingleFile | StartBase | Opinion | StartLsp | StartMason | Modular | BasicLsp | BasicMason | Extralight | LspCmp | Minimal)
     lazyman ${darg} -x ${confname} -z -y -Q -q
     ;;
-  Adib | Artur | ONNO | Charles | Craftzdog | Dillon | Daniel | Kodo | LvimAdib | Maddison | Metis | Roiz | OnMyWay | Optixal | Plug | Heiker | Simple | Brain | Elianiva | Enrique | J4de | Josean | Rafi | Slydragonn | Traap | xero | Xiao)
+  Adib | Artur | ONNO | Charles | Craftzdog | Dillon | Daniel | Kodo | LvimAdib | Maddison | Metis | Roiz | OnMyWay | Optixal | Plug | Heiker | Simple | Brain | Elianiva | Enrique | J4de | Josean | Rafi | Slydragonn | Traap | Wuelner | xero | Xiao)
     lazyman ${darg} -w ${confname} -z -y -Q -q
     ;;
   *)
@@ -2755,11 +2757,9 @@ kickstartdir="nvim-Kickstart"
 lazyvimdir="nvim-LazyVim"
 lunarvimdir="nvim-LunarVim"
 minivimdir="nvim-Mini"
-onnovimdir="nvim-ONNO"
 moderndir="nvim-Modern"
 pdedir="nvim-pde"
 penguinvimdir="nvim-Penguin"
-fix_onno="lua/tvl/core/resources/treesitter.lua"
 latexvimdir="nvim-LaTeX"
 fix_latex="lua/user/treesitter.lua"
 menu="main"
@@ -3216,6 +3216,12 @@ install_remove() {
         -N nvim-LunarIde ${quietflag} -z ${yesflag}
       show_alias "nvim-LunarIde"
       action="Installing"
+      [ -d ${HOME}/.config/nvim-Insis ] && action="Updating"
+      printf "\n${action} Insis Neovim configuration"
+      lazyman ${darg} -C https://github.com/nshen/InsisVim \
+        -N nvim-Insis -P ${quietflag} -z ${yesflag}
+      show_alias "nvim-Insis"
+      action="Installing"
       [ -d ${HOME}/.config/nvim-Knvim ] && action="Updating"
       printf "\n${action} Knvim Neovim configuration"
       lazyman ${darg} -C https://github.com/knmac/knvim \
@@ -3251,6 +3257,12 @@ install_remove() {
       lazyman ${darg} -C https://github.com/crivotz/nv-ide \
         -N nvim-NV-IDE ${quietflag} -z ${yesflag}
       show_alias "nvim-NV-IDE"
+      action="Installing"
+      [ -d ${HOME}/.config/nvim-Orange ] && action="Updating"
+      printf "\n${action} Orange Neovim configuration"
+      lazyman ${darg} -C https://github.com/bitterteasweetorange/nvim \
+        -N nvim-Orange ${quietflag} -z ${yesflag}
+      show_alias "nvim-Orange"
       action="Installing"
       [ -d ${HOME}/.config/nvim-Python ] && action="Updating"
       printf "\n${action} Python Neovim configuration"
@@ -3319,6 +3331,10 @@ install_remove() {
       LunarIde)
         lang_url="-C https://github.com/doctorfree/lvim-Christian"
         ;;
+      Insis)
+        lang_url="-C https://github.com/nshen/InsisVim"
+        lang_opt="-P"
+        ;;
       Knvim)
         lang_url="-C https://github.com/knmac/knvim"
         ;;
@@ -3339,6 +3355,9 @@ install_remove() {
         ;;
       NV-IDE)
         lang_url="-C https://github.com/crivotz/nv-ide"
+        ;;
+      Orange)
+        lang_url="-C https://github.com/bitterteasweetorange/nvim"
         ;;
       Python)
         lang_url="-V https://github.com/dreamsofcode-io/neovim-python"
@@ -3465,7 +3484,7 @@ install_remove() {
       [ -d ${HOME}/.config/nvim-ONNO ] && action="Updating"
       printf "\n${action} ONNO Neovim configuration"
       lazyman ${darg} -C https://github.com/loctvl842/nvim -N nvim-ONNO \
-        -f "${fix_onno}" ${quietflag} -z ${yesflag}
+        -G ${quietflag} -z ${yesflag}
       show_alias "nvim-ONNO"
       action="Installing"
       [ -d ${HOME}/.config/nvim-OnMyWay ] && action="Updating"
@@ -3552,6 +3571,12 @@ install_remove() {
         -N nvim-Traap ${quietflag} -z ${yesflag}
       show_alias "nvim-Traap"
       action="Installing"
+      [ -d ${HOME}/.config/nvim-Wuelner ] && action="Updating"
+      printf "\n${action} Wuelner Neovim configuration"
+      lazyman ${darg} -C https://github.com/wuelnerdotexe/nvim \
+        -N nvim-Wuelner ${quietflag} -z ${yesflag}
+      show_alias "nvim-Wuelner"
+      action="Installing"
       [ -d ${HOME}/.config/nvim-xero ] && action="Updating"
       printf "\n${action} xero Neovim configuration"
       lazyman ${darg} -b main -C https://github.com/xero/dotfiles \
@@ -3609,6 +3634,9 @@ install_remove() {
       Traap)
         prsnl_url="https://github.com/Traap/nvim"
         ;;
+      Wuelner)
+        prsnl_url="https://github.com/wuelnerdotexe/nvim"
+        ;;
       xero)
         prsnl_url="https://github.com/xero/dotfiles"
         prsnl_opt="-b main"
@@ -3661,7 +3689,7 @@ install_remove() {
         ;;
       ONNO)
         prsnl_url="https://github.com/loctvl842/nvim"
-        help_opt="-f ${fix_onno}"
+        prsnl_opt="-G"
         ;;
       OnMyWay)
         prsnl_url="https://github.com/RchrdAlv/NvimOnMy_way"
