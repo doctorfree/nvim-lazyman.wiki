@@ -26,9 +26,9 @@ The `nvims` Neovim configuration switching shell function was created by
 [Neovim Config Switcher](https://youtu.be/LkHjJlSgKZY) video in which
 he provides details on use and customization of the `nvims` shell function.
 
-Lazyman has incorporated and adapted the `nvims` shell function for use
-with the Lazyman installed Neovim configurations. The `nvims` shell
-function is automatically configured during `lazyman` installation.
+Lazyman has incorporated, extensively enhanced, and adapted the `nvims` shell
+function for use with the Lazyman installed Neovim configurations. The `nvims`
+shell function is automatically configured during `lazyman` installation.
 
 <details><summary>View the .lazymanrc shell aliases and zsh nvims function</summary>
 
@@ -36,6 +36,17 @@ function is automatically configured during `lazyman` installation.
 # $HOME/.config/nvim-Lazyman/.lazymanrc
 # This file should be sourced from the shell initialization file
 # e.g. $HOME/.bashrc or $HOME/.zshrc
+#
+# Command to open a URL
+# Set this to override the defaults:
+#   On macOS the default is the 'open' command
+#   Linux default is 'python3 -m webbrowser' then 'xdg-open' then 'gio open'
+# export URL_OPEN_COMMAND="your custom command"
+# For example, to use 'gio' rather than Python's webbrowser module on Linux:
+# export URL_OPEN_COMMAND="gio open"
+#
+# To specify the browser, set the BROWSER environment variable. For example:
+# export BROWSER="w3m"
 #
 # Bob neovim version manager path
 [ -d ${HOME}/.local/share/bob/nvim-bin ] && {
@@ -57,20 +68,21 @@ command -v batcat > /dev/null && \
 command -v vim > /dev/null && alias vi='vim'
 # To use Neovim
 command -v nvim > /dev/null && {
+  # For compatibility with earlier versions of .lazymanrc
+  if alias nvim >/dev/null 2>&1; then
+    unalias nvim
+  fi
+  if alias nvims >/dev/null 2>&1; then
+    unalias nvims
+  fi
+  if alias neovides >/dev/null 2>&1; then
+    unalias neovides
+  fi
   alias vi='nvim'
   # Uncomment this line to use Neovim even when you type vim
   # Leave commented to use vim as a backup editor if nvim not found
   # alias vim='nvim'
-  alias nvims='source ~/.config/nvim-Lazyman/.lazymanrc; nvimselect'
-  alias neovides='source ~/.config/nvim-Lazyman/.lazymanrc; neovselect'
-  items=()
-  ndirs=()
-  [ -d ${HOME}/.config/nvim ] && {
-    alias nvim-default="NVIM_APPNAME=nvim nvim"
-  }
-  # Add all previously installed Neovim configurations
-  if [ -f ${HOME}/.config/nvim-Lazyman/.nvimdirs ]
-  then
+  function set_items() {
     while IFS= read -r ndir
     do
       [ -d ${HOME}/.config/${ndir} ] && {
@@ -80,65 +92,24 @@ command -v nvim > /dev/null && {
         ndirs+=("${ndir}")
       }
     done < "${HOME}/.config/nvim-Lazyman/.nvimdirs"
-  else
-    # Add any supported config we find
-    [ -d ${HOME}/.config/nvim-Lazyman ] && {
-      alias nvim-lazy="NVIM_APPNAME=nvim-Lazyman nvim"
-      items+=("Lazyman")
-      ndirs+=("nvim-Lazyman")
-    }
-    [ -d ${HOME}/.config/nvim-LazyVim ] && {
-      alias nvim-lvim="NVIM_APPNAME=nvim-LazyVim nvim"
-      items+=("LazyVim")
-      ndirs+=("nvim-LazyVim")
-    }
-    [ -d ${HOME}/.config/nvim-Kickstart ] && {
-      alias nvim-kick="NVIM_APPNAME=nvim-Kickstart nvim"
-      items+=("Kickstart")
-      ndirs+=("nvim-Kickstart")
-    }
-    [ -d ${HOME}/.config/nvim-NvChad ] && {
-      alias nvim-chad="NVIM_APPNAME=nvim-NvChad nvim"
-      items+=("NvChad")
-      ndirs+=("nvim-NvChad")
-    }
-    [ -d ${HOME}/.config/nvim-AstroNvimPlus ] && {
-      alias nvim-astro="NVIM_APPNAME=nvim-AstroNvimPlus nvim"
-      items+=("AstroNvimPlus")
-      ndirs+=("nvim-AstroNvimPlus")
-    }
-    [ -d ${HOME}/.config/nvim-Ecovim ] && {
-      alias nvim-eco="NVIM_APPNAME=nvim-Ecovim nvim"
-      items+=("Ecovim")
-      ndirs+=("nvim-Ecovim")
-    }
-    [ -d ${HOME}/.config/nvim-LunarVim ] && {
-      alias nvim-lunar="NVIM_APPNAME=nvim-LunarVim nvim"
-      items+=("LunarVim")
-      ndirs+=("nvim-LunarVim")
-    }
-    [ -d ${HOME}/.config/nvim-MultiVim ] && {
-      alias nvim-multi="NVIM_APPNAME=nvim-MultiVim nvim"
-      items+=("MultiVim")
-      ndirs+=("nvim-MultiVim")
-    }
-    [ -d ${HOME}/.config/nvim-SpaceVim ] && {
-      alias nvim-space="NVIM_APPNAME=nvim-SpaceVim nvim"
-      items+=("SpaceVim")
-      ndirs+=("nvim-SpaceVim")
-    }
-  fi
+  }
+  items=()
+  ndirs=()
+  [ -d ${HOME}/.config/nvim ] && {
+    alias nvim-default="NVIM_APPNAME=nvim nvim"
+  }
+  # Add all previously installed Neovim configurations
+  [ -f ${HOME}/.config/nvim-Lazyman/.nvimdirs ] && set_items
 
   function runconfig() {
     cfg="$1"
-    neo="$2"
     shift
     comm="nvim"
-    [ "${neo}" ] && [ "${neo}" == "neovide" ] && {
-      comm='neovide --'
-      shift
+    dash=
+    [ "${USE_NEOVIDE}" ] && {
+      comm="neovide"
+      dash='--'
     }
-
     [ -d "${HOME}/.config/${cfg}" ] || {
       [ -d "${HOME}/.config/nvim-${cfg}" ] && cfg="nvim-${cfg}"
     }
@@ -146,56 +117,114 @@ command -v nvim > /dev/null && {
     # Use a file tree explorer for configurations without a dashboard
     case ${cfg} in
       nvim-BasicLsp|nvim-BasicMason|nvim-Enrique|nvim-Extralight|nvim-LspCmp|nvim-Minimal|nvim-Simple)
-        NVIM_APPNAME="${cfg}" ${comm} -c 'Lexplore' $@
+        explore="Lexplore"
         ;;
       nvim-Kabin|nvim-Lamia|nvim-Kickstart|nvim-Maddison|nvim-Rafi|nvim-SingleFile|nvim-Slydragonn)
-        NVIM_APPNAME="${cfg}" ${comm} -c 'Neotree' $@
+        explore="Neotree"
         ;;
       nvim-Cosmic|nvim-Fennel|nvim-Opinion|nvim-Optixal|nvim-Xiao)
-        NVIM_APPNAME="${cfg}" ${comm} -c 'NvimTreeOpen' $@
+        explore="NvimTreeOpen"
         ;;
-      nvim-Basic|nvim-Go|nvim-Metis|nvim-Modular|nvim-Python|nvim-Rust|nvim-Scratch|nvim-StartLsp|nvim-StartMason)
-        NVIM_APPNAME="${cfg}" ${comm} -c 'NvimTreeToggle' $@
+      nvim-Basic|nvim-Cpp|nvim-Go|nvim-Metis|nvim-Modular|nvim-Python|nvim-Rust|nvim-Scratch|nvim-StartLsp|nvim-StartMason)
+        explore="NvimTreeToggle"
         ;;
       nvim-3rd)
-        NVIM_APPNAME="${cfg}" ${comm} -c 'lua local api = require("nvim-tree.api") local tree = require("nvim-tree") api.tree.toggle(true)' $@
+        explore='lua local api = require("nvim-tree.api") local tree = require("nvim-tree") api.tree.toggle(true)'
         ;;
       *)
-        NVIM_APPNAME="${cfg}" ${comm} $@
+        explore=
         ;;
     esac
+    if (( ${#@} )); then
+      NVIM_APPNAME="${cfg}" ${comm} ${dash} ${srcopt} ${nvimsrc} ${cmdopt} ${nvimcmd} $@
+    else
+      if [[ "${explore}" ]]; then
+        NVIM_APPNAME="${cfg}" ${comm} ${dash} -c "${explore}"
+      else
+        NVIM_APPNAME="${cfg}" ${comm}
+      fi
+    fi
   }
 
-  function nvimselect() {
+  function nvims_usage() {
+    printf "\n\nUsage: $1 [-c command] [-C filter] [-I] [-R] [-S file] [-U] [file1 [file2] ...]"
+    printf "\nWhere:"
+    printf "\n\t'-c command' : specifies an 'Ex' command to be executed after the first file has been read"
+    printf "\n\t'-C filter' : specifies a filter to use when generating the list to select from"
+    printf "\n\t'-I' : indicates display of the selected Neovim configuration information document"
+    printf "\n\t'-R' : indicates removal of the selected Neovim configurations"
+    printf "\n\t'-S file' : Executes 'Vimscript' or 'Lua' in 'file' after the first file has been read. If no '-S' argument is provided then '~/.config/nvim-Lazyman/overrides.lua' is used if not empty"
+    printf "\n\t'-U' : displays a usage message and exits"
+    printf "\n\nWithout arguments 'nvims' and 'neovides' generate a fuzzy search and selectable"
+    printf "\nmenu of all Lazyman installed Neovim configurations. Neovim or neovide will be"
+    printf "\nopened using the selected configuration.\n\n"
+    return
+  }
+
+  function nvims() {
     action="Open"
+    info=
+    filter=
     remove=
-    if [[ "$1" == "-r" ]]
-    then
-      action="Remove"
-      remove=1
-      for i in "${!items[@]}"; do
-        if [[ ${items[i]} = "Lazyman" ]]; then
-          unset 'items[i]'
-        fi
-      done
-      for i in "${!items[@]}"; do
-        new_items+=( "${items[i]}" )
-      done
-      items=("${new_items[@]}")
-      unset new_items
-      shift
+    cmdopt=
+    nvimcmd=
+    srcopt=
+    nvimsrc=
+    overfile="${HOME}/.config/nvim-Lazyman/overrides.lua"
+    oversize=$(grep -v '^--' "${overfile}")
+    [[ -z "${oversize}" ]] || {
+      srcopt="-S"
+      nvimsrc="${overfile}"
+    }
+    local OPTIND o a
+    while getopts ":c:C:IRS:U" o; do
+      case "${o}" in
+        c)
+          cmdopt="-c"
+          nvimcmd="${OPTARG}"
+          ;;
+        C)
+          filter="${OPTARG}"
+          ;;
+        I)
+          info=1
+          action="View Info for"
+          ;;
+        R)
+          remove=1
+          action="Remove"
+          ;;
+        S)
+          [ -s "${OPTARG}" ] && {
+            srcopt="-S"
+            nvimsrc="${OPTARG}"
+          }
+          ;;
+        U)
+          nvims_usage nvims
+          return
+          ;;
+        \?)
+          printf "\nInvalid nvims option"
+          nvims_usage nvims
+          return
+          ;;
+      esac
+    done
+    shift $((OPTIND-1))
+    if [ -f ${HOME}/.config/nvim-Lazyman/.nvimdirs ]; then
+      items=()
+      ndirs=()
+      set_items
     fi
-    filter="$1"
     numitems=${#items[@]}
-    if [ ${numitems} -eq 1 ]
-    then
+    if [ ${numitems} -eq 1 ]; then
       config="${items[@]:0:1}"
     else
       height=$((numitems * 6))
       [ ${height} -gt 100 ] && height=100
       [ ${height} -lt 20 ] && height=20
-      if [ "${filter}" ]
-      then
+      if [ "${filter}" ]; then
         config=$(printf "%s\n" "${items[@]}" | grep -i ${filter} | fzf --prompt=" ${action} Neovim Config  " --height=${height}% --layout=reverse --border --exit-0)
       else
         config=$(printf "%s\n" "${items[@]}" | fzf --prompt=" ${action} Neovim Config  " --height=${height}% --layout=reverse --border --exit-0)
@@ -205,9 +234,11 @@ command -v nvim > /dev/null && {
       echo "Nothing selected"
       return 0
     else
-      if [ -d ${HOME}/.config/nvim-${config} ]
-      then
+      if [ -d ${HOME}/.config/nvim-${config} ]; then
         config="nvim-${config}"
+        [[ -z ${remove} ]] && [[ -z ${info} ]] && {
+          alias vi="NVIM_APPNAME=${NVIM_APPNAME:-${config}} nvim"
+        }
       else
         [ -d ${HOME}/.config/${config} ] || {
           echo "Cannot locate ${config} Neovim configuration directory"
@@ -215,34 +246,82 @@ command -v nvim > /dev/null && {
         }
       fi
     fi
-    if [ "${remove}" ]
-    then
-      lazyman -R -N ${config}
-    else
+    if [[ -z ${remove} ]]; then
+      if [[ -z ${info} ]]; then
+        export USE_NEOVIDE=
         runconfig "${config}" $@
+      else
+        lazyman -N "${config}" info
+      fi
+    else
+      [[ "${config}" == "nvim-Lazyman" ]] || lazyman -R -N ${config}
     fi
   }
 
-  function neovselect() {
+  function neovides() {
     action="Open"
+    info=
+    filter=
     remove=
-    if [[ "$1" == "-r" ]]
-    then
-      action="Remove"
-      remove=1
-      shift
+    cmdopt=
+    nvimcmd=
+    srcopt=
+    nvimsrc=
+    overfile="${HOME}/.config/nvim-Lazyman/overrides.lua"
+    oversize=$(grep -v '^--' "${overfile}")
+    [[ -z "${oversize}" ]] || {
+      srcopt="-S"
+      nvimsrc="${overfile}"
+    }
+    local OPTIND o a
+    while getopts ":c:C:IRS:U" o; do
+      case "${o}" in
+        c)
+          cmdopt="-c"
+          nvimcmd="${OPTARG}"
+          ;;
+        C)
+          filter="${OPTARG}"
+          ;;
+        I)
+          info=1
+          action="View Info for"
+          ;;
+        R)
+          remove=1
+          action="Remove"
+          ;;
+        S)
+          [ -s "${OPTARG}" ] && {
+            srcopt="-S"
+            nvimsrc="${OPTARG}"
+          }
+          ;;
+        U)
+          nvims_usage neovides
+          return
+          ;;
+        \?)
+          printf "\nInvalid neovides option"
+          nvims_usage neovides
+          return
+          ;;
+      esac
+    done
+    shift $((OPTIND-1))
+    if [ -f ${HOME}/.config/nvim-Lazyman/.nvimdirs ]; then
+      items=()
+      ndirs=()
+      set_items
     fi
-    filter="$1"
     numitems=${#items[@]}
-    if [ ${numitems} -eq 1 ]
-    then
+    if [ ${numitems} -eq 1 ]; then
       config="${items[@]:0:1}"
     else
       height=$((numitems * 6))
       [ ${height} -gt 100 ] && height=100
       [ ${height} -lt 20 ] && height=20
-      if [ "${filter}" ]
-      then
+      if [ "${filter}" ]; then
         config=$(printf "%s\n" "${items[@]}" | grep -i ${filter} | fzf --prompt=" ${action} Neovim Config  " --height=${height}% --layout=reverse --border --exit-0)
       else
         config=$(printf "%s\n" "${items[@]}" | fzf --prompt=" ${action} Neovim Config  " --height=${height}% --layout=reverse --border --exit-0)
@@ -252,9 +331,11 @@ command -v nvim > /dev/null && {
       echo "Nothing selected"
       return 0
     else
-      if [ -d ${HOME}/.config/nvim-${config} ]
-      then
+      if [ -d ${HOME}/.config/nvim-${config} ]; then
         config="nvim-${config}"
+        [[ -z ${remove} ]] && [[ -z ${info} ]] && {
+          alias neovide="NVIM_APPNAME=${NVIM_APPNAME:-${config}} neovide"
+        }
       else
         [ -d ${HOME}/.config/${config} ] || {
           echo "Cannot locate ${config} Neovim configuration directory"
@@ -262,11 +343,15 @@ command -v nvim > /dev/null && {
         }
       fi
     fi
-    if [ "${remove}" ]
-    then
-      lazyman -R -N ${config}
+    if [[ -z ${remove} ]]; then
+      if [[ -z ${info} ]]; then
+        export USE_NEOVIDE=1
+        runconfig "${config}" $@
+      else
+        lazyman -N "${config}" info
+      fi
     else
-      runconfig "${config}" "neovide" $@
+      [[ "${config}" == "nvim-Lazyman" ]] || lazyman -R -N ${config}
     fi
   }
 }
