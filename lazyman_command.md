@@ -45,10 +45,10 @@ if [ -f "${CONFIGRC}" ]; then
 else
   BASECFGS="Abstract AstroNvimPlus BasicIde Ecovim LazyVim LunarVim NvChad Penguin SpaceVim MagicVim"
   LANGUCFGS="AlanVim Allaman CatNvim Cpp Go Go2one Insis Knvim LaTeX LazyIde LunarIde LvimIde Magidc Nv NV-IDE Orange Python Rust SaleVim Shuvro Webdev"
-  PRSNLCFGS="Adib Artur Brain Charles Craftzdog Daniel Dillon Elianiva Enrique Heiker J4de Josean Kodo LvimAdib Maddison Metis Mini ONNO OnMyWay Optixal Orhun Rafi Roiz Simple Slydragonn Spider Traap Wuelner xero Xiao"
+  PRSNLCFGS="Adib Artur Brain Charles Craftzdog Daniel Dillon Elianiva Elijah Enrique Kristijan Heiker J4de Josean Kodo LvimAdib Maddison Metis Mini ONNO OnMyWay Optixal Orhun Rafi Roiz Simple Slydragonn Spider Traap Wuelner xero Xiao"
   MINIMCFGS="BasicLsp BasicMason Extralight LspCmp Minimal StartBase Opinion StartLsp StartMason Modular"
   STARTCFGS="2k AstroNvimStart Basic CodeArt Cosmic Ember Fennel HardHacker JustinLvim JustinNvim Kabin Kickstart Lamia Micah Normal NvPak Modern pde Rohit Scratch SingleFile ${MINIMCFGS}"
-  LAZYVIMCFGS="CatNvim JustinNvim LazyIde LazyVim Nv Penguin Traap Webdev"
+  LAZYVIMCFGS="CatNvim Elijah JustinNvim LazyIde LazyVim Nv Penguin Traap Webdev"
   NVCHADCFGS="Cpp Go NvChad Python Rust"
   ASTROCFGS="AstroNvimStart AstroNvimPlus Normal Micah Kabin Lamia Orhun Spider"
   KICKSTARTCFGS="Kickstart"
@@ -68,9 +68,9 @@ showinstalled=1
 brief_usage() {
   printf "\nUsage: lazyman [-A] [-a] [-B] [-b branch] [-c] [-d] [-E config] [-e]"
   printf "\n   [-f path] [-F menu] [-g] [-i group] [-j] [-k] [-l] [-m] [-M] [-s]"
-  printf "\n   [-S] [-v] [-n] [-o] [-p] [-P] [-q] [-Q] [-h] [-H] [-I] [-J] [-L lang]"
-  printf "\n   [-rR] [-C url] [-D subdir] [-N nvimdir] [-G] [-tT] [-U] [-V url]"
-  printf "\n   [-w conf] [-W] [-x conf] [-X] [-y] [-z] [-Z] [-K conf] [-u]"
+  printf "\n   [-S] [-v] [-n] [-o] [-O name] [-p] [-P] [-q] [-Q] [-h] [-H] [-I] [-J]"
+  printf "\n   [-L lang] [-rR] [-C url] [-D subdir] [-N nvimdir] [-G] [-tT] [-U]"
+  printf "\n   [-V url] [-w conf] [-W] [-x conf] [-X] [-y] [-Y] [-z] [-Z] [-K conf] [-u]"
   printf "\n   [health] [info] [init] [install] [open] [remove] [search] [status] [usage]"
   [ "$1" == "noexit" ] || exit 1
 }
@@ -104,6 +104,8 @@ usage() {
   printf "\n    -m indicates install and initialize MagicVim Neovim configuration"
   printf "\n    -M indicates install and initialize Mini Neovim configuration"
   printf "\n    -o indicates install and initialize penguinVim Neovim configuration"
+  printf "\n    -O 'name' indicates set Lazyman configuration to namespace 'name'"
+  printf "\n       'name' can be one of: free onno toggle"
   printf "\n    -s indicates install and initialize SpaceVim Neovim configuration"
   printf "\n    -v indicates install and initialize LunarVim Neovim configuration"
   printf "\n    -S indicates show Neovim configuration fuzzy selector menu"
@@ -140,6 +142,9 @@ usage() {
   printf "\n           All ${STARTCFGS}"
   printf "\n    -X indicates install and initialize all 'Starter' configs"
   printf "\n    -y indicates do not prompt, answer 'yes' to any prompt"
+  printf "\n    -Y indicates use the following arguments as 'name'/'value' to set Lazyman config"
+  printf "\n       For example: lazyman -Y theme kanagawa"
+  printf "\n       If the 'name' argument is 'get' then the current value is returned"
   printf "\n    -z indicates do not run nvim after initialization"
   printf "\n    -Z indicates do not install Homebrew, Neovim, or any other tools"
   printf "\n    -K 'conf' indicates install 'conf' in development unsupported config"
@@ -478,7 +483,7 @@ init_neovim() {
             else
               [ "${neodir}" == "${minivimdir}" ] || {
                 [ "${neodir}" == "nvim-Nyoom" ] || {
-                  xtimeout ${timeout} nvim --headless "+Lazy! sync" +qa >>${LOG} 2>&1
+                  xtimeout ${timeout} nvim --headless -c 'set nomore' "+Lazy! sync" +qa >>${LOG} 2>&1
                   [ "${neodir}" == "${nvchaddir}" ] ||
                     [ "${neodir}" == "nvim-Cpp" ] ||
                     [ "${neodir}" == "nvim-Go" ] ||
@@ -541,7 +546,7 @@ init_neovim() {
             else
               [ "${neodir}" == "${minivimdir}" ] || {
                 [ "${neodir}" == "nvim-Nyoom" ] || {
-                  xtimeout ${timeout} nvim --headless \
+                  xtimeout ${timeout} nvim --headless -c 'set nomore' \
                     "+Lazy! sync" +qa >/dev/null 2>&1
                   [ "${neodir}" == "${nvchaddir}" ] ||
                     [ "${neodir}" == "nvim-Cpp" ] ||
@@ -1284,28 +1289,6 @@ show_alias() {
   }
 }
 
-check_python_version() {
-  have_python3=$(type -p python3)
-  [ "${have_python3}" ] || {
-    echo "NO"
-    return 3
-  }
-  major=$(python3 -c 'import sys; print(sys.version_info.major)')
-  if [ ${major} -eq 3 ]; then
-    minor=$(python3 -c 'import sys; print(sys.version_info.minor)')
-    if [ ${minor} -ge 9 ]; then
-      echo "OK"
-      return 0
-    else
-      echo "NO"
-      return 1
-    fi
-  else
-    echo "NO"
-    return 2
-  fi
-}
-
 install_astronvim() {
   base_dir="$1"
   user_url="$2"
@@ -1400,7 +1383,7 @@ install_config() {
   2k | AstroNvimStart | Basic | Modern | pde | CodeArt | Cosmic | Ember | Fennel | JustinNvim | JustinLvim | Kabin | Lamia | Micah | Normal | NvPak | HardHacker | Rohit | Scratch | SingleFile | StartBase | Opinion | StartLsp | StartMason | Modular | BasicLsp | BasicMason | Extralight | LspCmp | Minimal)
     lazyman ${darg} -x ${confname} -z -y -Q -q
     ;;
-  Adib | Artur | ONNO | Charles | Craftzdog | Dillon | Daniel | Kodo | LvimAdib | Maddison | Metis | Roiz | OnMyWay | Optixal | Plug | Heiker | Simple | Brain | Elianiva | Enrique | J4de | Josean | Rafi | Slydragonn | Traap | Wuelner | xero | Xiao)
+  Adib | Artur | ONNO | Charles | Craftzdog | Dillon | Daniel | Kodo | LvimAdib | Maddison | Metis | Roiz | OnMyWay | Optixal | Plug | Kristijan | Heiker | Simple | Brain | Elianiva | Elijah | Enrique | J4de | Josean | Rafi | Slydragonn | Traap | Wuelner | xero | Xiao)
     lazyman ${darg} -w ${confname} -z -y -Q -q
     ;;
   *)
@@ -1640,7 +1623,7 @@ show_vers_menu() {
     "OK"*,* | *,"OK"* | "ok"*,* | *,"ok"* | "Ok"*,* | *,"Ok"*)
       break
       ;;
-    "Quit",* | *,"Quit" | "quit",* | *,"quit")
+    "Quit"*,* | *,"Quit"* | "quit"*,* | *,"quit"*)
       printf "\nExiting Lazyman\n"
       exit 0
       ;;
@@ -2598,7 +2581,7 @@ show_main_menu() {
         printf " done"
         break
         ;;
-      "Quit",* | *,"Quit" | "quit",* | *,"quit")
+      "Quit"*,* | *,"Quit"* | "quit"*,* | *,"quit"*)
         printf "\nExiting Lazyman\n"
         exit 0
         ;;
@@ -2763,6 +2746,7 @@ penguinvimdir="nvim-Penguin"
 latexvimdir="nvim-LaTeX"
 fix_latex="lua/user/treesitter.lua"
 menu="main"
+setconf=
 nvchaddir="nvim-NvChad"
 spacevimdir="nvim-SpaceVim"
 magicvimdir="nvim-MagicVim"
@@ -2772,7 +2756,7 @@ neovimdir=()
   [ "$1" == "-F" ] && set -- "$@" 'config'
   [ "$1" == "-U" ] && neovimdir=("${LAZYMAN}")
 }
-while getopts "aAb:BcC:dD:eE:f:F:gGhHi:IjJkK:lL:mMnN:opPqQrRsStTUvV:w:Wx:XyzZu" flag; do
+while getopts "aAb:BcC:dD:eE:f:F:gGhHi:IjJkK:lL:mMnN:oO:pPqQrRsStTUvV:w:Wx:XyYzZu" flag; do
   case $flag in
   a)
     astronvim=1
@@ -2905,6 +2889,26 @@ while getopts "aAb:BcC:dD:eE:f:F:gGhHi:IjJkK:lL:mMnN:opPqQrRsStTUvV:w:Wx:XyzZu" 
   n)
     tellme=1
     ;;
+  O)
+    namespace="$OPTARG"
+    case ${namespace} in
+      free|Free|FREE)
+        ${SUBMENUS} -s namespace free
+        ;;
+      onno|Onno|ONNO)
+        ${SUBMENUS} -s namespace onno
+        ;;
+      toggle|Toggle)
+        ${SUBMENUS} -t namespace
+        ;;
+      *)
+        printf "\nUnsupported namespace: ${namespace}"
+        printf "\nSupported namespaces: free onno\n"
+        brief_usage
+        ;;
+    esac
+    exit 0
+    ;;
   o)
     penguinvim=1
     neovimdir=("$penguinvimdir")
@@ -2986,6 +2990,9 @@ while getopts "aAb:BcC:dD:eE:f:F:gGhHi:IjJkK:lL:mMnN:opPqQrRsStTUvV:w:Wx:XyzZu" 
     proceed=1
     yes="-y"
     ;;
+  Y)
+    setconf=1
+    ;;
   z)
     runvim=
     ;;
@@ -3002,6 +3009,11 @@ while getopts "aAb:BcC:dD:eE:f:F:gGhHi:IjJkK:lL:mMnN:opPqQrRsStTUvV:w:Wx:XyzZu" 
   esac
 done
 shift $((OPTIND - 1))
+
+[ "${setconf}" ] && {
+  ${SUBMENUS} -s "$1" "$2"
+  exit 0
+}
 
 [ "$1" == "init" ] && {
   initdir="${LAZYMAN}"
@@ -3499,6 +3511,12 @@ install_remove() {
         -N nvim-Optixal -p ${quietflag} -z ${yesflag}
       show_alias "nvim-Optixal"
       action="Installing"
+      [ -d ${HOME}/.config/nvim-Kristijan ] && action="Updating"
+      printf "\n${action} Kristijan Neovim configuration"
+      lazyman ${darg} -C https://github.com/kristijanhusak/neovim-config \
+        -D nvim -N nvim-Kristijan ${quietflag} -z ${yesflag}
+      show_alias "nvim-Kristijan"
+      action="Installing"
       [ -d ${HOME}/.config/nvim-Heiker ] && action="Updating"
       printf "\n${action} VonHeikemen Neovim configuration"
       lazyman ${darg} -C https://github.com/VonHeikemen/dotfiles \
@@ -3534,6 +3552,12 @@ install_remove() {
       lazyman ${darg} -C https://github.com/elianiva/dotfiles \
         -D nvim/.config/nvim -N nvim-Elianiva ${quietflag} -z ${yesflag}
       show_alias "nvim-Elianiva"
+      action="Installing"
+      [ -d ${HOME}/.config/nvim-Elijah ] && action="Updating"
+      printf "\n${action} Elijah Neovim configuration"
+      lazyman ${darg} -C https://github.com/elijahmanor/dotfiles \
+        -D nvim/.config/nvim -N nvim-Elijah ${quietflag} -z ${yesflag}
+      show_alias "nvim-Elijah"
       action="Installing"
       [ -d ${HOME}/.config/nvim-Enrique ] && action="Updating"
       printf "\n${action} Enrique Neovim configuration"
@@ -3608,6 +3632,10 @@ install_remove() {
         ;;
       Elianiva)
         prsnl_url="https://github.com/elianiva/dotfiles"
+        prsnl_dir="-D nvim/.config/nvim"
+        ;;
+      Elijah)
+        prsnl_url="https://github.com/elijahmanor/dotfiles"
         prsnl_dir="-D nvim/.config/nvim"
         ;;
       Enrique)
@@ -3701,6 +3729,10 @@ install_remove() {
       Plug)
         prsnl_url="https://github.com/doctorfree/nvim-plug"
         prsnl_opt="-p"
+        ;;
+      Kristijan)
+        prsnl_url="https://github.com/kristijanhusak/neovim-config"
+        prsnl_dir="-D nvim"
         ;;
       Heiker)
         prsnl_url="https://github.com/VonHeikemen/dotfiles"
