@@ -97,6 +97,7 @@ Distinguishing features of the top Neovim configuration distributions:
     - `~/.config/nvim-Lamia` install with `lazyman -x Lamia`
     - `~/.config/nvim-Micah` install with `lazyman -x Micah`
     - `~/.config/nvim-Normal` install with `lazyman -x Normal`
+    - `~/.config/nvim-Orhun` install with `lazyman -w Orhun`
     - `~/.config/nvim-Spider` install with `lazyman -w Spider`
 - [CodeArt](https://github.com/artart222/CodeArt)
   - [Neovimcraft description](https://neovimcraft.com/plugin/artart222/CodeArt/index.html)
@@ -120,7 +121,10 @@ Distinguishing features of the top Neovim configuration distributions:
   - Lazyman LazyVim configurations
     - `~/.config/nvim-LazyVim` install with `lazyman -l`
     - `~/.config/nvim-Penguin` install with `lazyman -o`
-    - `~/.config/nvim-JustinNvim` install with `lazyman -x JustinNvim`
+    - `~/.config/nvim-CatNvim` install with `lazyman -L CatNvim`
+    - `~/.config/nvim-Elijah` install with `lazyman -w Elijah`
+    - `~/.config/nvim-JustinNvim` install with `lazyman -w JustinNvim`
+    - `~/.config/nvim-JustinOhMy` install with `lazyman -x JustinOhMy`
     - `~/.config/nvim-LazyIde` install with `lazyman -L LazyIde`
     - `~/.config/nvim-Nv` install with `lazyman -L Nv`
     - `~/.config/nvim-Traap` install with `lazyman -w Traap`
@@ -131,7 +135,7 @@ Distinguishing features of the top Neovim configuration distributions:
   - Lazyman LunarVim configurations
     - `~/.config/nvim-LunarVim` install with `lazyman -v`
     - `~/.config/nvim-Daniel` install with `lazyman -w Daniel`
-    - `~/.config/nvim-JustinLvim` install with `lazyman -x JustinLvim`
+    - `~/.config/nvim-JustinLvim` install with `lazyman -w JustinLvim`
     - `~/.config/nvim-LunarIde` install with `lazyman -L LunarIde`
     - `~/.config/nvim-LvimAdib` install with `lazyman -w LvimAdib`
     - `~/.config/nvim-Shuvro` install with `lazyman -L Shuvro`
@@ -153,6 +157,7 @@ Distinguishing features of the top Neovim configuration distributions:
   - Install all Lazyman NvChad configurations with `lazyman -i nvchad -y`
   - Lazyman NvChad configurations
     - `~/.config/nvim-NvChad` install with `lazyman -c`
+    - `~/.config/nvim-Cpp` install with `lazyman -L Cpp`
     - `~/.config/nvim-Go` install with `lazyman -L Go`
     - `~/.config/nvim-Python` install with `lazyman -L Python`
     - `~/.config/nvim-Rust` install with `lazyman -L Rust`
