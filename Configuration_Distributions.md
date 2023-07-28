@@ -26,7 +26,43 @@ By far, the top 5 Neovim configuration distributions are
 [LunarVim](https://github.com/LunarVim/LunarVim), and
 [NvChad](https://github.com/NvChad/NvChad). That is not to say these are the
 "best" configuration distributions, simply that they are the most popular.
-Also, they are probably the best :)
+
+Each of these configuration distributions has value. They all provide
+excellent starting points for crafting your own custom configuration,
+they are all extensible and fairly easy to learn, and they all provide
+an out-of-the-box setup that can be used effectively without modification.
+
+Distinguishing features of the top Neovim configuration distributions:
+
+### AstroNvim
+
+- An excellent [community repository](https://github.com/AstroNvim/astrocommunity)
+- Fully featured out-of-the-box
+- Good documentation
+
+### kickstart
+
+- Minimal out-of-the-box setup
+- Easy to extend and widely used as a starting point
+- A good choice if your goal is hand-crafting your own config
+
+### LazyVim
+
+- Very well maintained by the author of `lazy.nvim`
+- Nice architecture, it's a plugin with which you can `import` preconfigured plugins
+- Good documentation
+
+### LunarVim
+
+- Well maintained and mature
+- Custom installation processs installs LunarVim in an isolated location
+- Been around a while, large community, widespread presence on the web
+
+### NvChad
+
+- Really great `base46` plugin enables easy theme/colorscheme management
+- Includes an impressive mappings `cheatsheet`
+- `ui` plugin and `nvim-colorizer`
 
 ## Distributions included in Lazyman
 
