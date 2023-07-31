@@ -54,7 +54,7 @@ shell function is automatically configured during `lazyman` installation.
 }
 # Aliases for lsd, tldr, and bat if they exist
 command -v lsd > /dev/null && alias ls='lsd --group-dirs first' && \
-	alias tree='lsd --tree' && alias lss='lsd --group-dirs first'
+ alias tree='lsd --tree' && alias lss='lsd --group-dirs first'
 command -v tldr > /dev/null && {
   command -v fzf > /dev/null && {
     alias tldrf='tldr --list | fzf --preview "tldr {1} --color=always" --preview-window=right:70% | xargs tldr --color=always'
@@ -62,8 +62,8 @@ command -v tldr > /dev/null && {
 }
 command -v bat > /dev/null && alias less='bat'
 command -v batcat > /dev/null && \
-	alias bat='batcat' && \
-	alias less='batcat'
+ alias bat='batcat' && \
+ alias less='batcat'
 # To use Vim
 command -v vim > /dev/null && alias vi='vim'
 # To use Neovim
@@ -116,16 +116,16 @@ command -v nvim > /dev/null && {
 
     # Use a file tree explorer for configurations without a dashboard
     case ${cfg} in
-      nvim-BasicLsp|nvim-BasicMason|nvim-Enrique|nvim-Extralight|nvim-LspCmp|nvim-Minimal|nvim-Simple)
+      nvim-BasicLsp|nvim-BasicMason|nvim-Enrique|nvim-Extralight|nvim-LspCmp|nvim-Minimal|nvim-Primeagen|nvim-Simple)
         explore="Lexplore"
         ;;
-      nvim-Kabin|nvim-Lamia|nvim-Kickstart|nvim-Maddison|nvim-Rafi|nvim-SingleFile|nvim-Slydragonn|nvim-Wuelner)
+      nvim-Kabin|nvim-Lamia|nvim-Kickstart|nvim-Lukas|nvim-Maddison|nvim-Rafi|nvim-SingleFile|nvim-Slydragonn|nvim-Wuelner)
         explore="Neotree"
         ;;
-      nvim-Cosmic|nvim-Fennel|nvim-Opinion|nvim-Optixal|nvim-Orange|nvim-Xiao)
+      nvim-Beethoven|nvim-Cosmic|nvim-Fennel|nvim-Opinion|nvim-Optixal|nvim-Orange|nvim-Xiao)
         explore="NvimTreeOpen"
         ;;
-      nvim-Basic|nvim-Cpp|nvim-Go|nvim-Metis|nvim-Modular|nvim-Python|nvim-Rust|nvim-Scratch|nvim-StartLsp|nvim-StartMason)
+      nvim-Basic|nvim-Cpp|nvim-Go|nvim-Kristijan|nvim-Metis|nvim-Modular|nvim-Python|nvim-Rust|nvim-Scratch|nvim-StartLsp|nvim-StartMason)
         explore="NvimTreeToggle"
         ;;
       nvim-3rd)
@@ -235,9 +235,17 @@ command -v nvim > /dev/null && {
       [ ${height} -gt 100 ] && height=100
       [ ${height} -lt 20 ] && height=20
       if [ "${filter}" ]; then
-        config=$(printf "%s\n" "${items[@]}" | grep -i ${filter} | fzf --prompt=" ${action} Neovim Config  " --height=${height}% --layout=reverse --border --exit-0)
+        if [[ -z ${remove} ]]; then
+          config=$(printf "%s\n" "${items[@]}" | grep -i ${filter} | fzf --prompt=" ${action} Neovim Config  " --height=${height}% --layout=reverse --border --exit-0)
+        else
+          config=$(printf "%s\n" "${items[@]}" | grep -i ${filter} | grep -v Lazyman | fzf --prompt=" ${action} Neovim Config  " --height=${height}% --layout=reverse --border --exit-0)
+        fi
       else
-        config=$(printf "%s\n" "${items[@]}" | fzf --prompt=" ${action} Neovim Config  " --height=${height}% --layout=reverse --border --exit-0)
+        if [[ -z ${remove} ]]; then
+          config=$(printf "%s\n" "${items[@]}" | fzf --prompt=" ${action} Neovim Config  " --height=${height}% --layout=reverse --border --exit-0)
+        else
+          config=$(printf "%s\n" "${items[@]}" | grep -v Lazyman | fzf --prompt=" ${action} Neovim Config  " --height=${height}% --layout=reverse --border --exit-0)
+        fi
       fi
     fi
     if [[ -z ${config} ]]; then
