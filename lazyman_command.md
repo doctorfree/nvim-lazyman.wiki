@@ -753,9 +753,11 @@ remove_config() {
 
 apply_patch() {
   patchdir="$1"
-  [ -f "${LMANDIR}"/scripts/patches/${patchdir}.patch ] && {
-    [ -x "${LMANDIR}"/scripts/patch_config.sh ] && {
-      "${LMANDIR}"/scripts/patch_config.sh "${patchdir}"
+  [ "${nopatch}" ] || {
+    [ -f "${LMANDIR}"/scripts/patches/${patchdir}.patch ] && {
+      [ -x "${LMANDIR}"/scripts/patch_config.sh ] && {
+        "${LMANDIR}"/scripts/patch_config.sh "${patchdir}"
+      }
     }
   }
 }
@@ -1741,10 +1743,10 @@ install_config() {
   AlanVim | Allaman | CatNvim | Cpp | Go | Go2one | LunarIde | Insis | Knvim | LaTeX | LazyIde | LvimIde | Magidc | Nv | NV-IDE | Orange | Python | Rust | SaleVim | Shuvro | Webdev)
     lazyman ${darg} -L ${confname} -z -y -Q -q
     ;;
-  2k | AstroNvimStart | Basic | Modern | pde | CodeArt | Cosmic | Ember | Fennel | JustinOhMy | Kabin | Lamia | Micah | Normal | NvPak | HardHacker | Rohit | Scratch | SingleFile | StartBase | Opinion | StartLsp | StartMason | Modular | BasicLsp | BasicMason | Extralight | LspCmp | Minimal)
+  2k | AstroNvimStart | Barebones | Basic | Modern | pde | CodeArt | Cosmic | Ember | Fennel | JustinOhMy | Kabin | Lamia | Micah | Normal | NvPak | HardHacker | Rohit | Scratch | SingleFile | StartBase | Opinion | StartLsp | StartMason | Modular | BasicLsp | BasicMason | Extralight | LspCmp | Minimal)
     lazyman ${darg} -x ${confname} -z -y -Q -q
     ;;
-  Adib | Artur | ONNO | Charles | Craftzdog | Dillon | Daniel | JustinNvim | JustinLvim | Kodo | Lukas | LvimAdib | Maddison | Metis | Roiz | OnMyWay | Optixal | Plug | Kristijan | Heiker | Simple | Beethoven | Brain | Elianiva | Elijah | Enrique | J4de | Josean | Orhun | Primeagen | Rafi | Slydragonn | Spider | Traap | Wuelner | xero | Xiao)
+  Adib | Artur | ONNO | Charles | Craftzdog | Dillon | Daniel | JustinNvim | JustinLvim | Kodo | LamarVim | Lukas | LvimAdib | Maddison | Metis | Roiz | OnMyWay | Optixal | Plug | Kristijan | Heiker | Simple | Beethoven | Brain | Elianiva | Elijah | Enrique | J4de | Josean | Orhun | Primeagen | Rafi | Slydragonn | Spider | Traap | Wuelner | xero | Xiao)
     lazyman ${darg} -w ${confname} -z -y -Q -q
     ;;
   *)
@@ -3281,6 +3283,7 @@ latexvimdir="nvim-LaTeX"
 fix_latex="lua/user/treesitter.lua"
 menu="main"
 setconf=
+nopatch=
 nvchaddir="nvim-NvChad"
 spacevimdir="nvim-SpaceVim"
 magicvimdir="nvim-MagicVim"
@@ -3290,8 +3293,11 @@ neovimdir=()
   [ "$1" == "-F" ] && set -- "$@" 'config'
   [ "$1" == "-U" ] && neovimdir=("${LAZYMAN}")
 }
-while getopts "aAb:BcC:dD:eE:f:F:gGhHi:IjJkK:lL:mMnN:oO:pPqQrRsStTUvV:w:Wx:XyYzZu" flag; do
+while getopts "9aAb:BcC:dD:eE:f:F:gGhHi:IjJkK:lL:mMnN:oO:pPqQrRsStTUvV:w:Wx:XyYzZu" flag; do
   case $flag in
+  9)
+    nopatch=1
+    ;;
   a)
     astronvim=1
     neovimdir=("$astronvimdir")
@@ -3326,7 +3332,6 @@ while getopts "aAb:BcC:dD:eE:f:F:gGhHi:IjJkK:lL:mMnN:oO:pPqQrRsStTUvV:w:Wx:XyYzZ
     ;;
   d)
     debug=1
-    darg="-d"
     ;;
   e)
     ecovim=1
@@ -3542,6 +3547,23 @@ while getopts "aAb:BcC:dD:eE:f:F:gGhHi:IjJkK:lL:mMnN:oO:pPqQrRsStTUvV:w:Wx:XyYzZ
   esac
 done
 shift $((OPTIND - 1))
+
+if [ "${debug}" ]
+then
+  if [ "${nopatch}" ]
+  then
+    darg="-9 -d"
+  else
+    darg="-d"
+  fi
+else
+  if [ "${nopatch}" ]
+  then
+    darg="-9"
+  else
+    darg=
+  fi
+fi
 
 [ "${setconf}" ] && {
   ${SUBMENUS} -s "$1" "$2"
@@ -4097,6 +4119,11 @@ install_remove() {
         lazyman ${darg} -C https://github.com/chadcat7/kodo \
           -N nvim-Kodo ${quietflag} -z ${yesflag}
       }
+      [ "$(getok nvim-LamarVim)" == "ok" ] && {
+        printf "\n${action} LamarVim Neovim configuration"
+        lazyman ${darg} -C https://github.com/Lamarcke/dotfiles \
+          -D .config/nvim -N nvim-LamarVim -b main ${quietflag} -z ${yesflag}
+      }
       [ "$(getok nvim-Lukas)" == "ok" ] && {
         printf "\n${action} Lukas Neovim configuration"
         lazyman ${darg} -C https://github.com/lukas-reineke/dotfiles \
@@ -4339,6 +4366,11 @@ install_remove() {
       Kodo)
         prsnl_url="https://github.com/chadcat7/kodo"
         ;;
+      LamarVim)
+        prsnl_url="https://github.com/Lamarcke/dotfiles"
+        prsnl_opt="-b main"
+        prsnl_dir="-D .config/nvim"
+        ;;
       Lukas)
         prsnl_url="https://github.com/lukas-reineke/dotfiles"
         prsnl_opt="-P"
@@ -4445,6 +4477,11 @@ install_remove() {
       printf "\n${action} AstroNvimStart Neovim configuration"
       lazyman ${darg} -C https://github.com/doctorfree/AstroNvimStart \
         -J -N nvim-AstroNvimStart ${quietflag} -z ${yesflag}
+      action="Installing"
+      [ -d ${HOME}/.config/nvim-Barebones ] && action="Updating"
+      printf "\n${action} Barebones Neovim configuration"
+      lazyman ${darg} -C https://github.com/Traap/barebones \
+        -N nvim-Barebones ${quietflag} -z ${yesflag}
       action="Installing"
       [ -d ${HOME}/.config/nvim-Basic ] && action="Updating"
       printf "\n${action} Basic Neovim configuration"
@@ -4565,6 +4602,9 @@ install_remove() {
       AstroNvimStart)
         start_url="https://github.com/doctorfree/AstroNvimStart"
         start_opt="-J"
+        ;;
+      Barebones)
+        start_url="https://github.com/Traap/barebones"
         ;;
       Basic)
         start_url="https://github.com/NvChad/basic-config"
