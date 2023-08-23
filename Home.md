@@ -8,6 +8,8 @@
 
 Welcome to the [nvim-lazyman](https://github.com/doctorfree/nvim-lazyman#readme) wiki!
 
+Visit the [Lazyman website](https://lazyman.dev) at https://lazyman.dev
+
 Lazyman provides a `lazyman` command to easily install, initialize, manage,
 and explore many popular and powerful Neovim configurations. In addition,
 it provides its own Neovim configuration.
@@ -23,6 +25,8 @@ it provides its own Neovim configuration.
   - [Sample Lazy Profile](Lazy-Profile)
   - [Sample Mason Installed](Mason-Installed)
   - [Sample Options Output](Options)
+- Website
+  - [https://lazyman.dev](https://lazyman.dev)
 - Source Code
   - [Lazyman Command Source Code](lazyman_command)
   - [Neovim Install Source Code](install_neovim)
