@@ -619,6 +619,44 @@ remove_config() {
   [ -d "${HOME}/.config/${ndir}" ] || {
     [ -d "${HOME}/.config/nvim-${ndir}" ] && ndir="nvim-${ndir}"
   }
+
+  remove_lazyman=
+  if [ "${ndir}" == "${LAZYMAN}" ]; then
+    if [ -f ${NVIMDIRS} ]
+    then
+      numinst=$(grep -v nvim-Lazyman ${NVIMDIRS} | grep -v ^$ | wc -l)
+    else
+      numinst=0
+    fi
+    printf "\nYou have requested removal of the Lazyman Neovim configuration at:"
+    printf "\n\t${HOME}/.config/nvim-Lazyman\n"
+    if [ ${numinst} -gt 0 ]
+    then
+      printf "\nThis will remove Lazyman and ${numinst} Neovim configurations installed with lazyman."
+      printf "\nConfirm removal of Lazyman and ${numinst} Neovim configuratioins\n"
+    else
+      printf "\nThis will remove Lazyman and $HOME/.local/bin/lazyman"
+      printf "\nConfirm removal of Lazyman\n"
+    fi
+    while true; do
+      read -r -p "Remove Lazyman ? (y/n) " yn
+      case $yn in
+      [Yy]*)
+        proceed=1
+        removeall=1
+        remove_lazyman=1
+        break
+        ;;
+      [Nn]*)
+        printf "\nAborting removal of Lazyman and exiting\n"
+        exit 0
+        ;;
+      *)
+        printf "\nPlease answer yes or no.\n"
+        ;;
+      esac
+    done
+  fi
   [ "$proceed" ] || {
     printf "\nYou have requested removal of the Neovim configuration at:"
     printf "\n\t${HOME}/.config/${ndir}\n"
@@ -638,6 +676,10 @@ remove_config() {
         ;;
       esac
     done
+  }
+
+  [ "$remove_lazyman" ] && {
+    [ "$tellme" ] || lazyman -R -A -y -q
   }
 
   if [ "${ndir}" == "${spacevimdir}" ]; then
@@ -748,6 +790,10 @@ remove_config() {
   }
   [ "$tellme" ] || {
     remove_nvimdirs_entry "$ndir"
+  }
+
+  [ "$remove_lazyman" ] && {
+    [ "$tellme" ] || rm -f "${HOME}/.local/bin/lazyman"
   }
 }
 
@@ -1286,7 +1332,28 @@ show_health() {
 
 open_info() {
   nviminfo="$1"
-  infourl="${LMANDIR}/info/html/${nviminfo}.html"
+  use_local=
+  infourl="https://lazyman.dev/info/${nviminfo}.html"
+  have_curl=$(type -p curl)
+  if [ "${have_curl}" ]
+  then
+    curl --head --silent --fail ${infourl} > /dev/null 2>&1 || {
+      infourl="${LMANDIR}/info/html/${nviminfo}.html"
+      use_local=1
+    }
+  else
+    have_wget=$(type -p wget)
+    if [ "${have_wget}" ]
+    then
+      wget --spider ${PAGE} 2>/dev/null || {
+        infourl="${LMANDIR}/info/html/${nviminfo}.html"
+        use_local=1
+      }
+    else
+      infourl="${LMANDIR}/info/html/${nviminfo}.html"
+      use_local=1
+    fi
+  fi
   platform=$(uname -s)
   if [ "${platform}" == "Darwin" ]; then
     if [ "${URL_OPEN_COMMAND}" ]; then
@@ -1308,10 +1375,12 @@ open_info() {
     # https://bugs.launchpad.net/snapd/+bug/1972762
     # It won't open documents in /tmp or hidden folders in $HOME
     # Copy the HTML documents to $HOME/tmp to open
-    [ -d "${HOME}/tmp" ] || mkdir -p "${HOME}/tmp"
-    [ -d "${HOME}/tmp/lazyman_html" ] || mkdir "${HOME}/tmp/lazyman_html"
-    cp "${LMANDIR}/info/html/${nviminfo}.html" "${HOME}/tmp/lazyman_html"
-    infourl="${HOME}/tmp/lazyman_html/${nviminfo}.html"
+    [ "${use_local}" ] && {
+      [ -d "${HOME}/tmp" ] || mkdir -p "${HOME}/tmp"
+      [ -d "${HOME}/tmp/lazyman_html" ] || mkdir "${HOME}/tmp/lazyman_html"
+      cp "${LMANDIR}/info/html/${nviminfo}.html" "${HOME}/tmp/lazyman_html"
+      infourl="${HOME}/tmp/lazyman_html/${nviminfo}.html"
+    }
     if [ "${URL_OPEN_COMMAND}" ]; then
       ${URL_OPEN_COMMAND} "${infourl}"
     else
@@ -1971,7 +2040,7 @@ show_vers_menu() {
     fi
   }
   nveropts+=("OK")
-  nveropts+=("Quit")
+  nveropts+=("Quit (q)")
   select opt in "${nveropts[@]}"; do
     case "$opt,$REPLY" in
     "h",* | *,"h" | "H",* | *,"H" | "help",* | *,"help" | "Help",* | *,"Help")
@@ -1984,7 +2053,7 @@ show_vers_menu() {
     "OK"*,* | *,"OK"* | "ok"*,* | *,"ok"* | "Ok"*,* | *,"Ok"*)
       break
       ;;
-    "Quit"*,* | *,"Quit"* | "quit"*,* | *,"quit"*)
+    "Quit"*,* | *,"Quit"* | "quit"*,* | *,"quit"* | "q",* | *,"q")
       printf "\nExiting Lazyman\n"
       exit 0
       ;;
@@ -2013,7 +2082,10 @@ show_main_help() {
   fi
   printf "\nSelect and install/open/remove Neovim configurations managed by Lazyman."
   printf "\nEnter a menu option number or keywords to select an option."
-  printf "\nKeywords include: ${BOLD}help, info, install, open, remove search update${NORM}"
+  printf "\nKeywords include: ${BOLD}help, info, install, open, remove, search, update${NORM}"
+  printf "\nAll shortcuts have single key support:"
+  printf "\n  'h' = help, 'I' = info, 'i' = install, 'o' = open, 'q' = quit"
+  printf "\n  'r' = remove, 's' = search, 'u' = update, 'c' = Lazyman Config menu"
   printf "\nIn the fuzzy selection dialogs, enter a few letters to fuzzy select from the options"
   printf "\nor use the <Up-Arrow> and <Down-Arrow> keys to move through the options."
   printf "\nPress <Enter> to select the highlighted option.\n"
@@ -2221,9 +2293,9 @@ show_main_menu() {
     fi
 
     if [ "${iushort}" == "update" ]; then
-      shortcuts="help info open search update"
+      shortcuts="help/h info/I open/o search/s update/u"
     else
-      shortcuts="help info install open search update"
+      shortcuts="help/h info/I install/i open/o search/s update/u"
     fi
     [ ${numitems} -gt 1 ] && {
       options+=("Select and Remove")
@@ -2231,9 +2303,9 @@ show_main_menu() {
       options+=("Select and Update")
       options+=("Update Category")
       if [ "${iushort}" == "update" ]; then
-        shortcuts="help info open remove search update"
+        shortcuts="help/h info/I open/o remove/r search/s update/u"
       else
-        shortcuts="help info install open remove search update"
+        shortcuts="help/h info/I install/i open/o remove/r search/s update/u"
       fi
     }
     instcats=
@@ -2422,7 +2494,7 @@ show_main_menu() {
     if [ "${have_neovide}" ]; then
       options+=("Toggle UI [${use_gui}]")
     fi
-    options+=("Quit")
+    options+=("Quit (q)")
 
     if [ ${showinstalled} -gt 0 ]; then
       neovims=""
@@ -2604,14 +2676,14 @@ show_main_menu() {
         fi
         break
         ;;
-      "Select and Install"*,* | *,"Select and Install"* | "install",* | *,"install" | "Install",* | *,"Install")
+      "Select and Install"*,* | *,"Select and Install"* | "install",* | *,"install" | "Install",* | *,"Install"| "i",* | *,"i")
         [ ${numunins} -gt 0 ] && {
           choice=$(printf "%s\n" "${uninstalled[@]}" | fzf --prompt=" Install Neovim Configuration  " --layout=reverse --border --exit-0)
           [ "${choice}" ] && install_config "${choice}"
         }
         break
         ;;
-      "Select and Update"*,* | *,"Select and Update"* | "update",* | *,"update" | "Update",* | *,"Update")
+      "Select and Update"*,* | *,"Select and Update"* | "update",* | *,"update" | "Update",* | *,"Update" | "u",* | *,"u")
         choice=$(printf "%s\n" "${sorted[@]}" | fzf --prompt=" Update Neovim Config  " --layout=reverse --border --exit-0)
         [ "${choice}" ] && update_config "${choice}"
         break
@@ -2777,7 +2849,7 @@ show_main_menu() {
         fi
         break
         ;;
-      "Select and Open"*,* | *,"Select and Open"* | "open",* | *,"open" | "Open",* | *,"Open")
+      "Select and Open"*,* | *,"Select and Open"* | "open",* | *,"open" | "Open",* | *,"Open" | "o",* | *,"o")
         tput reset
         if [ "${USEGUI}" ]; then
           neovides
@@ -2786,7 +2858,7 @@ show_main_menu() {
         fi
         break
         ;;
-      "Select and Remove"*,* | *,"Select and Remove"* | "remove",* | *,"remove" | "Remove",* | *,"Remove")
+      "Select and Remove"*,* | *,"Select and Remove"* | "remove",* | *,"remove" | "Remove",* | *,"Remove" | "r",* | *,"r")
         if [ "${USEGUI}" ]; then
           neovides -R
         else
@@ -3047,11 +3119,11 @@ show_main_menu() {
         fi
         break
         ;;
-      "Config Info",* | *,"Config Info" | "info",* | *,"info" | "Info",* | *,"Info")
+      "Config Info",* | *,"Config Info" | "info",* | *,"info" | "Info",* | *,"Info" | "I",* | *,"I")
         show_info select
         break
         ;;
-      "Plugin Search",* | *,"Plugin Search" | "search"*,* | *,"search"* | "Search"*,* | *,"Search"*)
+      "Plugin Search",* | *,"Plugin Search" | "search"*,* | *,"search"* | "Search"*,* | *,"Search"* | "s",* | *,"s")
         select_search noexit
         break
         ;;
@@ -3072,16 +3144,16 @@ show_main_menu() {
         ${KILLNVIM}
         break
         ;;
-      "Lazyman Config",* | *,"Lazyman Config")
+      "Lazyman Config",* | *,"Lazyman Config" | "c",* | *,"c")
         confmenu=1
         break
         ;;
-      "LazyIde Config",* | *,"LazyIde Config")
-        lidemenu=1
+      "LazyIde Config",* | *,"LazyIde Config" | "L",* | *,"L")
+        [ -f ${HOME}/.config/nvim-LazyIde/lua/configuration.lua ] && lidemenu=1
         break
         ;;
-      "Webdev Config",* | *,"Webdev Config")
-        wdevmenu=1
+      "Webdev Config",* | *,"Webdev Config" | "W",* | *,"W")
+        [ -f ${HOME}/.config/nvim-Webdev/lua/configuration.lua ] && wdevmenu=1
         break
         ;;
       "Check for Updates",* | *,"Check for Updates")
@@ -3113,7 +3185,7 @@ show_main_menu() {
         printf " done"
         break
         ;;
-      "Quit"*,* | *,"Quit"* | "quit"*,* | *,"quit"*)
+      "Quit"*,* | *,"Quit"* | "quit"*,* | *,"quit"* | "q",* | *,"q")
         printf "\nExiting Lazyman\n"
         exit 0
         ;;

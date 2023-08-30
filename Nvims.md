@@ -54,7 +54,7 @@ shell function is automatically configured during `lazyman` installation.
 }
 # Aliases for lsd, tldr, and bat if they exist
 command -v lsd > /dev/null && alias ls='lsd --group-dirs first' && \
- alias tree='lsd --tree' && alias lss='lsd --group-dirs first'
+	alias tree='lsd --tree' && alias lss='lsd --group-dirs first'
 command -v tldr > /dev/null && {
   command -v fzf > /dev/null && {
     alias tldrf='tldr --list | fzf --preview "tldr {1} --color=always" --preview-window=right:70% | xargs tldr --color=always'
@@ -62,8 +62,8 @@ command -v tldr > /dev/null && {
 }
 command -v bat > /dev/null && alias less='bat'
 command -v batcat > /dev/null && \
- alias bat='batcat' && \
- alias less='batcat'
+	alias bat='batcat' && \
+	alias less='batcat'
 # To use Vim
 command -v vim > /dev/null && alias vi='vim'
 # To use Neovim

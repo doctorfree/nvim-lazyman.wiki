@@ -197,7 +197,7 @@ make_info() {
       GH_URL="https://github.com/doctorfree/nvim-lazyman"
       NC_URL="http://neovimcraft.com/plugin/doctorfree/nvim-lazyman"
       DF_URL="https://dotfyle.com/doctorfree/nvim-lazyman"
-      WS_URL="https://ronrecord.com"
+      WS_URL="https://lazyman.dev"
       YT_URL="https://www.youtube.com/@doctorfree"
       CF_CAT="Default"
       C_DESC="The Lazyman Neovim configuration serves as a reference implementation of a configuration with multiple namespaces and managed via a command line menu interface. Currently the Lazyman Neovim configuration provides two separate and distinct namespaces ('free' and 'onno'). To switch between namespaces, set the 'namespace' value in 'lua/configuration.lua'."
@@ -222,7 +222,7 @@ make_info() {
       ;;
     AstroNvimPlus)
       GH_URL="https://github.com/doctorfree/astronvim"
-      WS_URL="https://astronvim.com"
+      WS_URL="https://astronvim.lazyman.dev"
       CF_CAT="Base"
       CF_TYP="[AstroNvim](https://astronvim.com)"
       C_DESC="An example [AstroNvim community](https://github.com/AstroNvim/astrocommunity) plugins configuration"
@@ -243,7 +243,7 @@ make_info() {
       ;;
     LazyVim)
       GH_URL="https://github.com/LazyVim LazyVim/starter"
-      WS_URL="https://www.lazyvim.org"
+      WS_URL="https://lazyvim.lazyman.dev"
       CF_CAT="Base"
       CF_TYP="[LazyVim](https://lazyvim.github.io)"
       C_DESC="The [LazyVim starter](https://github.com/LazyVim/starter) configuration"
@@ -251,7 +251,7 @@ make_info() {
       ;;
     LunarVim)
       GH_URL="https://github.com/IfCodingWereNatural/minimal-nvim"
-      WS_URL="https://www.lunarvim.org"
+      WS_URL="https://lunarvim.lazyman.dev"
       CF_CAT="Base"
       CF_TYP="[LunarVim](https://www.lunarvim.org)"
       C_DESC="Installs LunarVim plus the [IfCodingWereNatural custom user config](https://youtu.be/Qf9gfx7gWEY)"
@@ -259,7 +259,7 @@ make_info() {
       ;;
     NvChad)
       GH_URL="https://github.com/doctorfree/NvChad-custom"
-      WS_URL="https://nvchad.com"
+      WS_URL="https://nvchad.lazyman.dev"
       YT_URL="https://www.youtube.com/@siduck_og"
       CF_CAT="Base"
       CF_TYP="[NvChad](https://nvchad.com)"
@@ -304,6 +304,14 @@ make_info() {
       C_DESC="One of the inspirations for Lazyman. Excellent support for Python, Golang, Rust, YAML, and more"
       C_INST="lazyman -L Allaman"
       ;;
+    Barebones)
+      GH_URL="https://github.com/Traap/barebones"
+      YT_URL="https://www.youtube.com/@traap."
+      CF_CAT="Starter"
+      CF_TYP="[LazyVim](https://lazyvim.github.io)"
+      C_DESC="Bare bones LazyVim configuration by Traap with a [video introduction](https://youtu.be/xpBoiTIiepc)"
+      C_INST="lazyman -x Barebones"
+      ;;
     CatNvim)
       GH_URL="https://github.com/nullchilly/CatNvim"
       WS_URL="https://www.lazyvim.org"
@@ -323,7 +331,7 @@ make_info() {
       C_INST="lazyman -L Cpp"
       ;;
     Folke)
-      GH_URL="https://github.com/folke/dot"
+      GH_URL="https://github.com/doctorfree/nvim-Folke"
       WS_URL="https://www.lazyvim.org"
       DF_URL="https://dotfyle.com/folke/dot-nvim"
       CF_CAT="Personal"
@@ -381,7 +389,7 @@ make_info() {
       ;;
     LazyIde)
       GH_URL="https://github.com/doctorfree/nvim-LazyIde"
-      WS_URL="https://www.lazyvim.org"
+      WS_URL="https://ide.lazyman.dev"
       CF_CAT="Language"
       CF_TYP="[LazyVim](https://lazyvim.github.io)"
       C_DESC="LazyVim IDE config for Neovim"
@@ -469,7 +477,7 @@ make_info() {
       ;;
     Webdev)
       GH_URL="https://github.com/doctorfree/nvim-webdev"
-      WS_URL="https://www.lazyvim.org"
+      WS_URL="https://webdev.lazyman.dev"
       CF_CAT="Language"
       CF_TYP="[LazyVim](https://lazyvim.github.io)"
       C_DESC="LazyVim based config for web developers. JavaScript, Typescript, React, and Tailwind CSS support"
@@ -489,6 +497,13 @@ make_info() {
       CF_CAT="Personal"
       C_DESC="Personal Neovim configuration of Adib Hanna. Tips, distros, and configuration [demo video](https://youtu.be/8SVPOKZVaMU)"
       C_INST="lazyman -w Adib"
+      ;;
+    Beethoven)
+      GH_URL="https://github.com/Elteoremadebeethoven/nvim-config"
+      YT_URL="https://www.youtube.com/@TheoremofBeethoven"
+      CF_CAT="Personal"
+      C_DESC="Personal Neovim configuration of mechanical engineering student Alexander Vazquez. See the videos on [plugin setup](https://youtu.be/f5-XZadSFBc) and [workstation setup](https://youtu.be/adODck89qVk)."
+      C_INST="lazyman -w Beethoven"
       ;;
     Brain)
       GH_URL="https://github.com/brainfucksec/neovim-lua"
@@ -512,8 +527,10 @@ make_info() {
       ;;
     Dillon)
       GH_URL="https://github.com/dmmulroy/dotfiles"
+      DF_URL="https://dotfyle.com/dmmulroy/dotfiles-config-nvim"
       CF_CAT="Personal"
       C_DESC="Author of [tsc.nvim](https://github.com/dmmulroy/tsc.nvim), asynchronous TypeScript type-checking"
+      PL_MAN="Packer"
       C_INST="lazyman -w Dillon"
       ;;
     Elianiva)
@@ -572,6 +589,20 @@ make_info() {
       C_DESC="Personal Neovim configuration of chadcat, a high school student with no life. Kodo is a Neovim configuration that looks good and is fast (startuptime < 0.035s)."
       C_INST="lazyman -w Kodo"
       ;;
+    LamarVim)
+      GH_URL="https://github.com/Lamarcke/dotfiles"
+      CF_CAT="Personal"
+      DF_URL="https://dotfyle.com/Lamarcke/dotfiles-config-nvim"
+      C_DESC="Personal Neovim configuration of Cassio Lamarck"
+      C_INST="lazyman -w LamarVim"
+      ;;
+    Lukas)
+      GH_URL="https://github.com/lukas-reineke/dotfiles"
+      CF_CAT="Personal"
+      PL_MAN="Packer"
+      C_DESC="Personal Neovim configuration of Lukas Reineke, author of many excellent Neovim plugins. Requires an externally installed \`lua-language-server\` and \`efm-langserver\`"
+      C_INST="lazyman -w Lukas"
+      ;;
     LvimAdib)
       GH_URL="https://github.com/adibhanna/lvim-config"
       WS_URL="https://www.lunarvim.org"
@@ -628,6 +659,14 @@ make_info() {
       CF_TYP="[AstroNvim](https://astronvim.com)"
       C_DESC="AstroNvim based configuration of open source developer Orhun Parmaksiz"
       C_INST="lazyman -w Orhun"
+      ;;
+    Primeagen)
+      GH_URL="https://github.com/ThePrimeagen/init.lua"
+      YT_URL="https://www.youtube.com/@ThePrimeagen"
+      CF_CAT="Personal"
+      PL_MAN="Packer"
+      C_DESC="[Config from scratch](https://youtu.be/w7i4amO_zaE) by ThePrimeagen"
+      C_INST="lazyman -w Primeagen"
       ;;
     Rafi)
       GH_URL="https://github.com/rafi/vim-config"
@@ -821,19 +860,28 @@ make_info() {
       GH_URL="https://github.com/justinsgithub/dotfiles"
       WS_URL="https://www.lunarvim.org"
       YT_URL="https://www.youtube.com/@justindevelops"
-      CF_CAT="Starter"
+      CF_CAT="Personal"
       CF_TYP="[LunarVim](https://www.lunarvim.org)"
       C_DESC="LunarVim based Neovim configuration by Justin Angeles"
-      C_INST="lazyman -x JustinLvim"
+      C_INST="lazyman -w JustinLvim"
       ;;
     JustinNvim)
       GH_URL="https://github.com/justinsgithub/dotfiles"
       WS_URL="https://www.lazyvim.org"
       YT_URL="https://www.youtube.com/@justindevelops"
-      CF_CAT="Starter"
+      CF_CAT="Personal"
       CF_TYP="[LazyVim](https://lazyvim.github.io)"
       C_DESC="LazyVim based Neovim configuration by Justin Angeles. Justin has created a series of YouTube videos on configuring LazyVim: [Part 1 - Colorschemne](https://youtu.be/LznwxUSZz_8), [Part 2 - Options](https://youtu.be/I4flypojhUk), [Part 3 - Keymaps](https://youtu.be/Vc_5feJ9F5k), [Part 4 - Final Thoughts](https://youtu.be/eRQHWeJ3D7I)"
-      C_INST="lazyman -x JustinNvim"
+      C_INST="lazyman -w JustinNvim"
+      ;;
+    JustinOhMy)
+      GH_URL="https://github.com/justinsgithub/Oh-My-LazyVim"
+      WS_URL="https://www.lazyvim.org"
+      YT_URL="https://www.youtube.com/@justindevelops"
+      CF_CAT="Starter"
+      CF_TYP="[LazyVim](https://lazyvim.github.io)"
+      C_DESC="Full featured starter LazyVim based Neovim configuration by Justin Angeles. Justin has a [YouTube video](https://youtu.be/mpSuIfBKP-s) describing this config"
+      C_INST="lazyman -x JustinOhMy"
       ;;
     Kabin)
       GH_URL="https://github.com/kabinspace/AstroNvim_user"
@@ -976,22 +1024,22 @@ make_info() {
   }
   case ${CF_CAT} in
     Base)
-      caturl="https://github.com/doctorfree/nvim-lazyman#base-configurations"
+      caturl="https://lazyman.dev/configurations/#base-configurations"
       ;;
     Custom)
-      caturl="https://github.com/doctorfree/nvim-lazyman#custom-configurations"
+      caturl="https://lazyman.dev/configurations/#custom-configurations"
       ;;
     Default)
-      caturl="https://github.com/doctorfree/nvim-lazyman#lazyman-neovim-configuration-features"
+      caturl="https://lazyman.dev/features"
       ;;
     Language)
-      caturl="https://github.com/doctorfree/nvim-lazyman#language-configurations"
+      caturl="https://lazyman.dev/configurations/#language-configurations"
       ;;
     Personal)
-      caturl="https://github.com/doctorfree/nvim-lazyman#personal-configurations"
+      caturl="https://lazyman.dev/configurations/#personal-configurations"
       ;;
     Starter)
-      caturl="https://github.com/doctorfree/nvim-lazyman#starter-configurations"
+      caturl="https://lazyman.dev/configurations/#starter-configurations"
       ;;
     *)
       caturl=
@@ -1031,8 +1079,6 @@ make_info() {
     echo "- Plugin manager:         ${PL_MAN}" >> "${OUTF}"
   fi
   echo "- Installation location:  **\`~/.config/nvim-${nvimconf}\`**" >> "${OUTF}"
-  echo "" >> "${OUTF}"
-  echo "[Links to all Lazyman supported configuration documents](https://github.com/doctorfree/nvim-lazyman/wiki/infodocs)" >> "${OUTF}"
   echo "" >> "${OUTF}"
   [ "${GH_URL}" ] && {
     echo "### Git repository" >> "${OUTF}"
