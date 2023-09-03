@@ -34,6 +34,7 @@ it provides its own Neovim configuration.
   - [Info Generation Source Code](information)
   - [Keymaps Generation Source Code](keymaps)
   - [Health Check Generation Source Code](healthcheck)
+  - [Lazyman Neovim Configuration get_conf.lua](get_conf)
   - Menu Configuration Interfaces
     - [Lazyman Configuration Script Source Code](lazyman_config)
     - [LazyIde Configuration Script Source Code](lzyide_config)
