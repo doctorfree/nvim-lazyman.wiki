@@ -6,8 +6,9 @@
 </div>
 
 The `nvim-Lazyman` Neovim configuration is a synthesis of the best features
-from LazyVim, AstroNvim, the Allaman config, and several others combined
-with some features from my `vim-plug` based Vim configuration.
+from `LazyVim`, `AstroNvim`, the `Allaman`, `ONNO`, and `Ecovim` configs, and
+several others combined with some features from my `vim-plug` based Vim
+configuration and many enhancements.
 
 One of the features of the `nvim-Lazyman` Neovim configuration is the
 `lua/configuration.lua` configuration file which allows the user to
@@ -51,6 +52,7 @@ easily configure and manage the Lazyman Neoovim configuration.
 </div>
 
 - Package management and plugin configuration via [lazy.nvim](https://github.com/folke/lazy.nvim)
+- Multiple namespaces, it is really 3 configurations in one. Switch between namespaces with the `conf.namespace` setting in `lua/configuration.lua` or via the Lazyman menu system (`lazyman -F`).
 - Easily configure theme, active plugins, and their configuration via [configuration.lua](lua/configuration.lua)
 - Preconfigured themes: [catppuccin](https://github.com/catppuccin/nvim), [tokyonight](https://github.com/folke/tokyonight.nvim), [nightfox](https://github.com/EdenEast/nightfox.nvim), [tundra](https://github.com/sam4llis/nvim-tundra), [dracula](https://github.com/Mofiqul/dracula.nvim), [kanagawa](https://github.com/rebelot/kanagawa.nvim), [onedarkpro](https://github.com/olimorris/onedarkpro.nvim), [everforest](https://github.com/neanias/everforest-nvim), [monokai-pro](https://github.com/loctvl842/monokai-pro.nvim)
   - Keymap to toggle transparency for several color schemes (`,ut`)
@@ -134,6 +136,35 @@ This preconfigured Neovim terminal capability is only available in the
 ![](./screenshots/dap.png)
 
 </details>
+
+#### Multiple namespace support
+
+The Lazyman Neovim configuration supports multiple namespaces, each of which
+has its own separate and distinct configuration, options, plugins, and style.
+
+Use the Lazyman configuration menu to select a namespace (`lazyman -F`).
+
+The default namespace is `free`. This was the traditional namespace used by
+all previous versions of Lazyman:
+
+<div align="center"><p>
+<img src="screenshots/free.png" style="width:1040px;height:643px;">
+</p>
+</div>
+
+The `onno` namespace is based on the `ONNO` Lazyman Neovim configuration:
+
+<div align="center"><p>
+<img src="screenshots/onno.png" style="width:1040px;height:643px;">
+</p>
+</div>
+
+The `candy` namespace is based on the `Ecovim` Lazyman Neovim configuration:
+
+<div align="center"><p>
+<img src="screenshots/candy.png" style="width:1040px;height:643px;">
+</p>
+</div>
 
 ## Key bindings
 
