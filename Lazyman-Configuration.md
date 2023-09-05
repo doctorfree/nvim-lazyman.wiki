@@ -64,7 +64,7 @@ easily configure and manage the Lazyman Neoovim configuration.
 - Replace the UI for messages, cmdline and popup menu via [noice.nvim](https://github.com/folke/noice.nvim)
 - Fully featured status line via [lualine](https://github.com/nvim-lualine/lualine.nvim) and [tabline](https://github.com/kdheepak/tabline.nvim)
 - Terminal integration via [nvim-toggleterm.lua](https://github.com/akinsho/nvim-toggleterm.lua)
-- Terminal management via [terminal.nvim](https://github.com/rebelot/terminal.nvim)
+- [Terminal management](#lazyman-neovim-terminal) via [terminal.nvim](https://github.com/rebelot/terminal.nvim)
   - Preconfigured Neovim terminal execution of `lazyman` command (`<leader>lm`)
   - Preconfigured Neovim terminal execution of `asciiville` command (`<leader>A`)
   - Preconfigured Neovim terminal execution of `htop` command (`<leader>H`)
@@ -102,6 +102,20 @@ easily configure and manage the Lazyman Neoovim configuration.
 - Outlining symbols with [symbols-outline.nvim](https://github.com/simrat39/symbols-outline.nvim)
 - Snippets provided by [Luasnip](https://github.com/L3MON4D3/LuaSnip) and [friendly snippets](https://github.com/rafamadriz/friendly-snippets) with autocompletion
 
+<details>
+<summary>Go development</summary>
+
+![](./screenshots/go-dev.png)
+
+</details>
+
+<details>
+<summary>Debugging via DAP</summary>
+
+![](./screenshots/dap.png)
+
+</details>
+
 #### Lazyman Neovim Terminal
 
 The `Lazyman` Neovim configuration includes Neovim Terminal management via
@@ -122,20 +136,6 @@ monitor in a floating Neovim terminal window.
 
 This preconfigured Neovim terminal capability is only available in the
 `Lazyman` Neovim configuration and not in the other configs.
-
-<details>
-<summary>Go development</summary>
-
-![](./screenshots/go-dev.png)
-
-</details>
-
-<details>
-<summary>Debugging via DAP</summary>
-
-![](./screenshots/dap.png)
-
-</details>
 
 #### Multiple namespace support
 
