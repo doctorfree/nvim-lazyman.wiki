@@ -52,7 +52,7 @@ easily configure and manage the Lazyman Neoovim configuration.
 </div>
 
 - Package management and plugin configuration via [lazy.nvim](https://github.com/folke/lazy.nvim)
-- Multiple namespaces, it is really 3 configurations in one. Switch between namespaces with the `conf.namespace` setting in `lua/configuration.lua` or via the Lazyman menu system (`lazyman -F`).
+- [Multiple namespaces](#multiple-namespace-support), it is really 3 configurations in one. Switch between namespaces with the `conf.namespace` setting in `lua/configuration.lua` or via the Lazyman menu system (`lazyman -F`).
 - Easily configure theme, active plugins, and their configuration via [configuration.lua](lua/configuration.lua)
 - Preconfigured themes: [catppuccin](https://github.com/catppuccin/nvim), [tokyonight](https://github.com/folke/tokyonight.nvim), [nightfox](https://github.com/EdenEast/nightfox.nvim), [tundra](https://github.com/sam4llis/nvim-tundra), [dracula](https://github.com/Mofiqul/dracula.nvim), [kanagawa](https://github.com/rebelot/kanagawa.nvim), [onedarkpro](https://github.com/olimorris/onedarkpro.nvim), [everforest](https://github.com/neanias/everforest-nvim), [monokai-pro](https://github.com/loctvl842/monokai-pro.nvim)
   - Keymap to toggle transparency for several color schemes (`,ut`)
