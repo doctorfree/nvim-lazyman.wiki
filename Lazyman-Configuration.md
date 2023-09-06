@@ -159,10 +159,10 @@ The `onno` namespace is based on the `ONNO` Lazyman Neovim configuration:
 </p>
 </div>
 
-The `candy` namespace is based on the `Ecovim` Lazyman Neovim configuration:
+The `ecovim` namespace is based on the `Ecovim` Lazyman Neovim configuration:
 
 <div align="center"><p>
-<img src="screenshots/candy.png" style="width:1040px;height:643px;">
+<img src="screenshots/ecovim.png" style="width:1040px;height:643px;">
 </p>
 </div>
 
