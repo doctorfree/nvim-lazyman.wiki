@@ -4,6 +4,33 @@ The `lazyman_config.sh` script is installed in `~/.config/nvim-Lazyman/scripts/`
 
 This script is used to display the `nvim-Lazyman` configuration sub-menus in `lazyman`.
 
+## Usage
+
+```
+Usage: lazyman_config [-a] [-d] [-i] [-m menu] [-s name value] [-u]
+Where:
+    -a lists all configuration names and exits
+    -d specifies debug mode
+    -i indicates initialize conditional plugin configurations and exit
+    -m 'menu' specifies the menu to display (conf, form, lsp, plugins)
+    -s 'name value' indicates set the value of configuration 'name' to 'value'
+      if 'name' is 'get' then 'value' is the configuration name to get
+      if 'name' is a table then 'value' is the table entry to set
+      follow 'value' with 'enable' or 'disable'
+    -u displays this usage message and exits
+Examples:
+  Display the 'Formatters' menu
+    lazyman_config -m form
+  Set the theme to 'kanagawa'
+    lazyman_config -s theme kanagawa
+  Get the theme setting
+    lazyman_config -s get theme
+  Disable 'gopls' language server
+    lazyman_config -s lsp_servers gopls disable
+```
+
+## Source code
+
 The source code for the `lazyman_config.sh` script:
 
 ```bash
@@ -1425,20 +1452,30 @@ show_plugin_menu() {
           break
           ;;
         "Enable Motion"*,* | *,"Enable Motion"*)
-          choices=("Hop" "Leap" "None")
+          if [ "${use_namespace}" == "onno" ]; then
+            choices=("Hop" "Leap" "None")
+          else
+            choices=("Hop" "Flash" "Leap" "None")
+          fi
           choice=$(printf "%s\n" "${choices[@]}" | fzf --prompt=" Neovim Motion Plugin  " --layout=reverse --border --exit-0)
           if [[ " ${choices[*]} " =~ " ${choice} " ]]; then
-            if [ "${choice}" == "Hop" ]; then
-              set_conf_value "enable_motion" "hop"
-            else
-              if [ "${choice}" == "Leap" ]; then
+            case ${choice} in
+              Hop|hop)
+                set_conf_value "enable_motion" "hop"
+                ;;
+              Flash|flash)
+                set_conf_value "enable_motion" "flash"
+                ;;
+              Leap|leap)
                 set_conf_value "enable_motion" "leap"
-              else
-                if [ "${choice}" == "None" ]; then
-                  set_conf_value "enable_motion" "none"
-                fi
-              fi
-            fi
+                ;;
+              None|none)
+                set_conf_value "enable_motion" "none"
+                ;;
+              *)
+                break
+                ;;
+            esac
             pluginit=1
           fi
           break
