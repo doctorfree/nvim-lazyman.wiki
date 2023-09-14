@@ -259,6 +259,12 @@ Additional plugin configuration and options are available in `configuration.lua`
 ```lua
 local conf = {}
 
+-- Namespace to use, available namespaces are "ecovim", free", and "onno"
+-- Switching namespace changes to a completely different configuration
+-- This is an example of how to incorporate multiple Neovim configurations
+-- into a single configuration.
+conf.namespace = "ecovim"
+--
 -- THEME CONFIGURATION
 -- Available themes:
 --   nightfox, tokyonight, dracula, kanagawa, catppuccin,
@@ -285,13 +291,12 @@ conf.maplocalleader = ","
 -- Toggle global status line
 conf.global_statusline = true
 -- set numbered lines
-conf.number = false
+conf.number = true
 -- enable mouse see :h mouse
 conf.mouse = "nv"
 -- set relative numbered lines
-conf.relative_number = false
+conf.relative_number = true
 -- always show tabs; 0 never, 1 only if at least two tab pages, 2 always
--- see enable_tabline below to disable or enable the tabline
 conf.showtabline = 2
 -- enable or disable listchars
 conf.list = true
@@ -307,60 +312,135 @@ conf.listchars = {
 conf.grepprg = "rg --hidden --vimgrep --smart-case --"
 
 -- ENABLE/DISABLE/SELECT PLUGINS
--- neovim session manager to use, either persistence or possession
-conf.session_manager = "possession"
--- neo-tree or nvim-tree, false will enable nvim-tree
-conf.enable_neotree = true
--- Replace the UI for messages, cmdline and the popupmenu
-conf.enable_noice = true
+--
+-- AI coding assistants - ChatGPT, Code Explain, Codeium, Copilot, NeoAI
+-- Enable Github Copilot if you have an account, it is superior
+--
 -- Enable ChatGPT (set OPENAI_API_KEY environment variable)
 conf.enable_chatgpt = false
--- Enable the newer rainbow treesitter delimiter highlighting
-conf.enable_rainbow2 = true
--- Enable fancy lualine components
-conf.enable_fancy = true
+-- Enable Code Explain (requires 3.5GB model, uses GPT4ALL)
+conf.enable_codeexplain = false
+-- Enable Codeium
+conf.enable_codeium = false
+-- Enable Github Copilot
+conf.enable_copilot = false
+-- Enable Neoai, https://github.com/Bryley/neoai.nvim
+conf.enable_neoai = false
+-- Enable tabnine, https://github.com/Bryley/neoai.nvim
+conf.enable_tabnine = false
+--
+-- Enable display of ascii art
+conf.enable_asciiart = false
+-- Delete buffers and close files without closing your windows
+conf.enable_bbye = true
+-- Enable display of custom cheatsheets
+conf.enable_cheatsheet = true
+-- Enable coding plugins for diagnostics, debugging, and language servers
+conf.enable_coding = true
+-- Enable compile plugin to compile and run current file
+conf.enable_compile = false
+-- Enable dressing plugin for improved default vim.ui interfaces
+conf.enable_dressing = true
+-- Enable easy motions, can be one of "hop", "flash", "leap", or "none"
+conf.enable_motion = "leap"
+-- Enable note making using Markdown preview and Obsidian plugins
+conf.enable_notes = false
+-- If notes enabled, markdown preview to use (preview, peek, none)
+conf.markdown_preview = "peek"
+-- If notes enabled, Neorg notes folders, multiple folders supported
+conf.neorg_notes = {
+  "~/Documents/Notes/Neorg", -- NEORG_NOTES
+  -- "XXXXX", -- NEORG_NOTES
+  -- "YYYYY", -- NEORG_NOTES
+  -- "ZZZZZ", -- NEORG_NOTES
+}
+-- Enable note making using Obsidian
+conf.enable_obsidian = false
+-- If Obsidian enabled, Obsidian vault folder (relative to HOME)
+conf.obsidian_vault = "Documents/Notes/Obsidian"
+-- Enable renamer plugin for VS Code-like renaming UI
+conf.enable_renamer = true
+-- Enable ranger in a floating window
+conf.enable_ranger_float = true
+-- Highlight sections of code which might have security or quality issues
+conf.enable_securitree = false
+-- neovim session manager to use: persistence, possession, or none
+conf.session_manager = "persistence"
+-- File explorer tree plugin: neo-tree, nvim-tree, or none
+conf.file_tree = "neo-tree"
+-- Replace the UI for messages, cmdline and the popupmenu
+conf.enable_noice = true
+-- Enable smart column display
+conf.enable_smartcolumn = true
+-- Enable 'StartupTime' command
+conf.enable_startuptime = true
+-- Add/change/delete surrounding delimiter pairs with ease
+conf.enable_surround = true
 -- Enable the wilder plugin
 conf.enable_wilder = false
+--
+-- Lualine, Tabline, and Winbar configuration
+--
+-- The Lualine style can be "free" or "onno"
+conf.lualine_style = "free"
+-- Separator for 'onno' style lualine components, can be "bubble" or "arrow"
+conf.lualine_separator = "bubble"
+-- Enable fancy lualine components
+conf.enable_fancy = false
 -- The statusline (lualine), tabline, and winbar can each be enabled or disabled
 -- Enable statusline (lualine)
 conf.enable_statusline = true
--- Enable tabline
-conf.enable_tabline = true
--- Enable winbar with navic location via lspconfig
-conf.enable_winbar = true
+-- Enable status in tabline
+conf.enable_status_in_tab = false
+-- Enable winbar with navic location
+-- Can be one of "barbecue", "standard", or "none"
+-- Barbecue provides a clickable navic location, standard has more info
+conf.enable_winbar = "barbecue"
+-- Enable LSP progress in winbar
+conf.enable_lualine_lsp_progress = true
 -- Enable rebelot/terminal.nvim
+--
 conf.enable_terminal = true
+-- Enable toggleterm plugin
+conf.enable_toggleterm = true
+-- Enable window animations (mini.animate)
+conf.enable_animate = true
+-- Enable ducks, cats, dinosaurs, and other animals wandering around
+conf.enable_duck = true
+-- Enable window animations (flirt)
+conf.enable_flirt = false
 -- Enable playing games inside Neovim!
 conf.enable_games = true
---
--- Enable preferred dashboard, disable all for no dashboard
---
--- Enable the Alpha dashboard
-conf.enable_alpha = true
--- Enable the dashboard-nvim dashboard
-conf.enable_dashboard = false
--- Enable the Mini Starter dashboard
-conf.enable_mini_starter = false
---
--- TODO: fix startup dashboard configuration
--- Enable the Startup dashboard
--- conf.enable_startup = false
--- Startup dashboard theme ("dashboard", "lazyman", or "startify")
--- conf.startup_theme = "lazyman"
---
+-- Enable the WakaTime metrics dashboard (requires API key)
+conf.enable_wakatime = false
+-- Enable zen mode distraction-free coding
+conf.enable_zenmode = true
+-- if zenmode enabled then enable terminal support as well
+conf.enable_kitty = false
+conf.enable_alacritty = false
+conf.enable_wezterm = false
+-- Enable a dashboard, can be one of "alpha", "dash", "mini", or "none"
+conf.dashboard = "alpha"
 -- Number of recent files, dashboard header and quick links settings
 -- only apply to the Alpha dashboard
 -- Number of recent files shown in dashboard
 -- 0 disables showing recent files
 conf.dashboard_recent_files = 3
 -- Enable the header of the dashboard
-conf.enable_dashboard_header = false
+conf.enable_dashboard_header = true
 -- Enable quick links of the dashboard
 conf.enable_dashboard_quick_links = true
---
--- enable the Neovim bookmarks plugin (https://github.com/ldelossa/nvim-ide)
+-- Enable either the Drop screensaver or the Zone screensaver
+-- Drop can be one of xmas, stars, leaves, snow, spring, summer, or drop
+-- Zone can be one of treadmill, matrix, epilepsy, vanish, or zone
+-- 'drop' indicates a random drop, 'zone' a random zone
+-- 'random' to randomly select between the two, 'none' to disable
+conf.enable_screensaver = "none"
+-- Screensaver timeout in minutes
+conf.screensaver_timeout = 15
+-- Enable the Neovim bookmarks plugin (https://github.com/ldelossa/nvim-ide)
 conf.enable_bookmarks = false
--- enable the Neovim IDE plugin (https://github.com/ldelossa/nvim-ide)
+-- Enable the Neovim IDE plugin (https://github.com/ldelossa/nvim-ide)
 conf.enable_ide = false
 -- Enable Navigator
 conf.enable_navigator = true
@@ -370,31 +450,85 @@ conf.enable_project = true
 conf.enable_picker = true
 -- Enable smooth scrolling with neoscroll plugin
 conf.enable_smooth_scrolling = true
+-- Enable the Neotest plugin
+conf.enable_neotest = false
 
 -- PLUGINS CONFIGURATION
--- media backend, one of "ueberzug"|"viu"|"chafa"|"jp2a"|catimg
+-- media backend, one of "ueberzug"|"viu"|"chafa"|"jp2a"|"catimg"|"none"
 conf.media_backend = "jp2a"
--- Enable colored indentation lines if theme supports it
-conf.enable_color_indentline = true
+-- Style of indentation, can be one of:
+-- 'background' colored' 'context' 'listchars' 'mini' 'simple' 'none'
+conf.indentline_style = "mini"
 -- treesitter parsers to be installed
 conf.treesitter_ensure_installed = {
-  "bash", "go", "html", "java", "json", "lua", "markdown", "markdown_inline",
-  "query", "python", "regex", "toml", "vim", "vimdoc", "yaml",
+  "bash",
+  "c",
+  "lua",
+  "markdown",
+  "markdown_inline",
+  "query",
+  "regex",
+  "vim",
+  "vimdoc",
 }
--- Enable clangd or ccls will be used for C/C++ diagnostics
+-- Enable clangd or ccls for C/C++ diagnostics
+-- Note: if enabled then the tool must be installed and in the execution path
+conf.enable_ccls = true
 conf.enable_clangd = false
 -- LSPs that should be installed by Mason-lspconfig
+-- Leave the 'LSP_SERVERS' trailing comment, it is used by lazyman
 conf.lsp_servers = {
-  "bashls", "cssmodules_ls", "denols", "dockerls", "eslint", "gopls",
-  "graphql", "html", "jdtls", "jsonls", "julials", "ltex", "lua_ls",
-  "marksman", "pylsp", "pyright", "sqlls", "tailwindcss", "terraformls",
-  "texlab", "tsserver", "vimls", "yamlls",
+  "bashls",        -- LSP_SERVERS
+  "cssls",         -- LSP_SERVERS
+  "cssmodules_ls", -- LSP_SERVERS
+  "denols",        -- LSP_SERVERS
+  "dockerls",      -- LSP_SERVERS
+  "emmet_ls",      -- LSP_SERVERS
+  "eslint",        -- LSP_SERVERS
+  -- "gopls",      -- LSP_SERVERS
+  "graphql",       -- LSP_SERVERS
+  "html",          -- LSP_SERVERS
+  "jdtls",         -- LSP_SERVERS
+  "jsonls",        -- LSP_SERVERS
+  "julials",       -- LSP_SERVERS
+  "ltex",          -- LSP_SERVERS
+  "lua_ls",        -- LSP_SERVERS
+  "marksman",      -- LSP_SERVERS
+  "prismals",      -- LSP_SERVERS
+  "pylsp",         -- LSP_SERVERS
+  "pyright",       -- LSP_SERVERS
+  "sqlls",         -- LSP_SERVERS
+  "tailwindcss",   -- LSP_SERVERS
+  "texlab",        -- LSP_SERVERS
+  "tsserver",      -- LSP_SERVERS
+  "vimls",         -- LSP_SERVERS
+  "vuels",         -- LSP_SERVERS
+  "yamlls",        -- LSP_SERVERS
 }
 -- Formatters and linters installed by Mason
 conf.formatters_linters = {
-  "actionlint", "goimports", "gofumpt", "golangci-lint",
-  "google-java-format", "latexindent", "markdownlint", "prettier",
-  "sql-formatter", "shellcheck", "shfmt", "stylua", "tflint", "yamllint",
+  "actionlint",      -- FORMATTERS_LINTERS
+  "gofumpt",         -- FORMATTERS_LINTERS
+  "goimports",       -- FORMATTERS_LINTERS
+  "golines",         -- FORMATTERS_LINTERS
+  "golangci-lint",   -- FORMATTERS_LINTERS
+  "google-java-format", -- FORMATTERS_LINTERS
+  "latexindent",     -- FORMATTERS_LINTERS
+  "markdownlint",    -- FORMATTERS_LINTERS
+  "prettier",        -- FORMATTERS_LINTERS
+  "sql-formatter",   -- FORMATTERS_LINTERS
+  -- "shellcheck",   -- FORMATTERS_LINTERS
+  "shfmt",           -- FORMATTERS_LINTERS
+  "stylua",          -- FORMATTERS_LINTERS
+  "tflint",          -- FORMATTERS_LINTERS
+  "yamllint",        -- FORMATTERS_LINTERS
+}
+-- Formatters and linters installed externally
+conf.external_formatters = {
+  "beautysh",        -- FORMATTERS_LINTERS
+  "black",           -- FORMATTERS_LINTERS
+  "flake8",          -- FORMATTERS_LINTERS
+  "ruff",            -- FORMATTERS_LINTERS
 }
 -- enable greping in hidden files
 conf.telescope_grep_hidden = true
@@ -402,7 +536,7 @@ conf.telescope_grep_hidden = true
 --   "none":  diagnostics are disabled but still underlined
 --   "icons": only an icon will show, use ',de' to see the diagnostic
 --   "popup": an icon will show and a popup with the diagnostic will appear
-conf.show_diagnostics = "icons"
+conf.show_diagnostics = "popup"
 -- Enable semantic highlighting
 conf.enable_semantic_highlighting = true
 -- Convert semantic highlights to treesitter highlights
